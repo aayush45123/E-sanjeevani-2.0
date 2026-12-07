@@ -2,7 +2,8 @@ import { AnalyticsRepository } from "../repositories/analytics.repository.js";
 
 export class AnalyticsService {
   static async getDoctorAnalytics(doctorId, { range = 30 } = {}) {
-    const days = Number(range) === 7 ? 7 : 30;
+    const isOverall = range === "all" || range === "overall";
+    const effectiveRange = isOverall ? "all" : Number(range) === 7 ? 7 : 30;
     const now = new Date();
 
     const [
@@ -17,16 +18,16 @@ export class AnalyticsService {
       rxData,
       summaryCards,
     ] = await Promise.all([
-      AnalyticsRepository.getBasicStats(doctorId),
-      AnalyticsRepository.getTrendRows(doctorId, days),
-      AnalyticsRepository.getModalityRows(doctorId),
-      AnalyticsRepository.getPeakHoursRows(doctorId),
-      AnalyticsRepository.getDemographicsRows(doctorId),
+      AnalyticsRepository.getBasicStats(doctorId, effectiveRange),
+      AnalyticsRepository.getTrendRows(doctorId, effectiveRange),
+      AnalyticsRepository.getModalityRows(doctorId, effectiveRange),
+      AnalyticsRepository.getPeakHoursRows(doctorId, effectiveRange),
+      AnalyticsRepository.getDemographicsRows(doctorId, effectiveRange),
       AnalyticsRepository.getFollowUps(doctorId),
-      AnalyticsRepository.getTriageAnalytics(doctorId),
-      AnalyticsRepository.getDiseaseAnalytics(doctorId),
-      AnalyticsRepository.getPrescriptionAnalytics(doctorId),
-      AnalyticsRepository.getSummaryCards(doctorId),
+      AnalyticsRepository.getTriageAnalytics(doctorId, effectiveRange),
+      AnalyticsRepository.getDiseaseAnalytics(doctorId, effectiveRange),
+      AnalyticsRepository.getPrescriptionAnalytics(doctorId, effectiveRange),
+      AnalyticsRepository.getSummaryCards(doctorId, effectiveRange),
     ]);
 
     const stats = basicStats || {
@@ -50,24 +51,42 @@ export class AnalyticsService {
       consultations: d.count,
     }));
 
-    // Build day-by-day continuous timeline
+    // Build continuous timeline for 7/30 days, or full chronological series for Overall
     const trend = [];
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(now.getDate() - i);
-      const dateStr = d.toISOString().split("T")[0];
-
-      const found = trendRows.find((t) => t.date === dateStr);
-      trend.push({
-        date: dateStr,
-        displayDate: d.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
-        total: found ? found.count : 0,
-        completed: found ? found.completed : 0,
-        cancelled: found ? found.cancelled : 0,
+    if (isOverall) {
+      trendRows.forEach((row) => {
+        const d = new Date(`${row.date}T00:00:00`);
+        trend.push({
+          date: row.date,
+          displayDate: Number.isNaN(d.getTime())
+            ? row.date
+            : d.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              }),
+          total: row.count,
+          completed: row.completed,
+          cancelled: row.cancelled,
+        });
       });
+    } else {
+      for (let i = effectiveRange - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(now.getDate() - i);
+        const dateStr = d.toISOString().split("T")[0];
+
+        const found = trendRows.find((t) => t.date === dateStr);
+        trend.push({
+          date: dateStr,
+          displayDate: d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }),
+          total: found ? found.count : 0,
+          completed: found ? found.completed : 0,
+          cancelled: found ? found.cancelled : 0,
+        });
+      }
     }
 
     let retention = { new: 0, returning: 0, firstTime: 0 };

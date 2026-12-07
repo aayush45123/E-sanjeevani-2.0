@@ -2,7 +2,13 @@ import { AnalyticsService } from "../services/analytics.service.js";
 
 export const getDoctorAnalytics = async (req, res, next) => {
   try {
-    const range = req.query.range ? parseInt(req.query.range, 10) : 30;
+    const rawRange = req.query.range;
+    const range =
+      rawRange === "all" || rawRange === "overall"
+        ? "all"
+        : rawRange
+          ? parseInt(rawRange, 10)
+          : 30;
     const data = await AnalyticsService.getDoctorAnalytics(req.user.id, {
       range,
     });

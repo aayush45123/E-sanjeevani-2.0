@@ -34,7 +34,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [timeRange, setTimeRange] = useState(30); // 7 or 30 days
+  const [timeRange, setTimeRange] = useState(30); // 7, 30, or "all"
 
   const [analyticsData, setAnalyticsData] = useState({
     stats: {
@@ -216,6 +216,15 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             >
               Last 30 days
             </button>
+            <button
+              type="button"
+              className={`${styles.rangeBtn} ${
+                timeRange === "all" ? styles.rangeBtnActive : ""
+              }`}
+              onClick={() => setTimeRange("all")}
+            >
+              Overall
+            </button>
           </div>
         </div>
 
@@ -228,7 +237,9 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                 <Calendar className={styles.statIconAccent} size={18} strokeWidth={1.5} />
               </div>
               <p className={styles.statValue}>{stats.total}</p>
-              <p className={styles.statSubtitle}>All time recorded</p>
+              <p className={styles.statSubtitle}>
+                {timeRange === "all" ? "All time recorded" : `Last ${timeRange} days`}
+              </p>
             </div>
 
             <div className={styles.statCard}>
@@ -264,7 +275,9 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             <div className={styles.cardHeader}>
               <div>
                 <div className={styles.cardTitle}>
-                  Consultations over time ({timeRange} days)
+                  {timeRange === "all"
+                    ? "Consultations over time (Overall)"
+                    : `Consultations over time (${timeRange} days)`}
                 </div>
                 <div className={styles.cardSubtitle}>
                   Daily volume of scheduled vs completed consultations

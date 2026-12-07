@@ -1002,7 +1002,9 @@ export default function VideoCall() {
   const handleIssuePrescription = async () => {
     setRxError("");
     if (!rxDiagnosis.trim()) {
-      setRxError("Diagnosis is required before issuing a prescription.");
+      const msg = "Diagnosis is required before issuing a prescription.";
+      setRxError(msg);
+      NotificationService.showToast(msg, "error");
       return;
     }
 
@@ -1051,8 +1053,9 @@ export default function VideoCall() {
         });
       }
     } catch (err) {
-      const msg = err.response?.data?.message || "Failed to issue prescription.";
+      const msg = err.response?.data?.message || err.message || "Failed to issue prescription.";
       setRxError(msg);
+      NotificationService.showToast(msg, "error");
     } finally {
       setRxSubmitting(false);
     }
@@ -2336,11 +2339,11 @@ export default function VideoCall() {
                           />
                         </div>
 
-                        {rxError && <div className={styles.rxErrorMsg}>{rxError}</div>}
-
                         {/* Sticky Action Footer */}
                         <div className={styles.rxActionsSticky}>
+                          {rxError && <div className={styles.rxErrorMsg}>{rxError}</div>}
                           <button
+                            type="button"
                             className={styles.rxIssueBtn}
                             onClick={handleIssuePrescription}
                             disabled={rxSubmitting}

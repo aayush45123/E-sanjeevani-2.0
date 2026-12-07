@@ -10,7 +10,24 @@ import {
 } from "../database/schema/index.js";
 
 export class AnalyticsRepository {
-  static async getBasicStats(doctorId) {
+  static _getRangeStartDate(rangeDays) {
+    if (rangeDays === "all" || rangeDays === "overall" || rangeDays === null || rangeDays === undefined) {
+      return null;
+    }
+    const days = Number(rangeDays);
+    if (!Number.isFinite(days) || days <= 0) return null;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (days - 1));
+    startDate.setHours(0, 0, 0, 0);
+    return startDate;
+  }
+
+  static async getBasicStats(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     const result = await db
       .select({
         total: sql`count(*)`.mapWith(Number),
@@ -44,13 +61,15 @@ export class AnalyticsRepository {
           ),
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId));
+      .where(whereClause);
     return result[0];
   }
 
-  static async getTrendRows(doctorId, days = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+  static async getTrendRows(doctorId, rangeDays = 30) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
 
     return db
       .select({
@@ -66,40 +85,50 @@ export class AnalyticsRepository {
           ),
       })
       .from(consultations)
-      .where(
-        and(
-          eq(consultations.doctorId, doctorId),
-          gte(consultations.consultationDate, startDate),
-        ),
-      )
+      .where(whereClause)
       .groupBy(sql`to_char(${consultations.consultationDate}, 'YYYY-MM-DD')`)
       .orderBy(sql`to_char(${consultations.consultationDate}, 'YYYY-MM-DD') asc`);
   }
 
-  static async getModalityRows(doctorId) {
+  static async getModalityRows(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     return db
       .select({
         type: consultations.consultationType,
         value: sql`count(*)`.mapWith(Number),
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId))
+      .where(whereClause)
       .groupBy(consultations.consultationType);
   }
 
-  static async getPeakHoursRows(doctorId) {
+  static async getPeakHoursRows(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     return db
       .select({
         hour: sql`substr(${consultations.startTime}, 1, 2)`.as("hour"),
         count: sql`count(*)`.mapWith(Number),
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId))
+      .where(whereClause)
       .groupBy(sql`substr(${consultations.startTime}, 1, 2)`)
       .orderBy(sql`substr(${consultations.startTime}, 1, 2) asc`);
   }
 
-  static async getDemographicsRows(doctorId) {
+  static async getDemographicsRows(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     return db
       .select({
         patientId: consultations.patientId,
@@ -109,7 +138,7 @@ export class AnalyticsRepository {
       })
       .from(consultations)
       .leftJoin(patientProfiles, eq(patientProfiles.userId, consultations.patientId))
-      .where(eq(consultations.doctorId, doctorId))
+      .where(whereClause)
       .groupBy(
         consultations.patientId,
         patientProfiles.gender,
@@ -234,7 +263,12 @@ export class AnalyticsRepository {
    * TRIAGE / URGENCY ANALYTICS
    * Urgency distribution scored for consultations conducted with this doctor
    */
-  static async getTriageAnalytics(doctorId) {
+  static async getTriageAnalytics(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const whereClause = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     const doctorConsultations = await db
       .select({
         id: consultations.id,
@@ -244,7 +278,7 @@ export class AnalyticsRepository {
         symptoms: consultations.symptoms,
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId));
+      .where(whereClause);
 
     if (doctorConsultations.length === 0) {
       return {
@@ -358,19 +392,26 @@ export class AnalyticsRepository {
    * Clearly separates Diagnosed Conditions (doctor verified) vs AI-Predicted Conditions
    * Scoped to consultations conducted by this doctor
    */
-  static async getDiseaseAnalytics(doctorId) {
+  static async getDiseaseAnalytics(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const rxWhere = startDate
+      ? and(
+          eq(prescriptions.doctorId, doctorId),
+          gte(prescriptions.createdAt, startDate),
+          sql`${prescriptions.diagnosis} IS NOT NULL AND TRIM(${prescriptions.diagnosis}) != ''`,
+        )
+      : and(
+          eq(prescriptions.doctorId, doctorId),
+          sql`${prescriptions.diagnosis} IS NOT NULL AND TRIM(${prescriptions.diagnosis}) != ''`,
+        );
+
     // 1. Diagnosed Conditions (from prescriptions issued by doctor, normalized for title case)
     const rawDiagnoses = await db
       .select({
         diagnosis: prescriptions.diagnosis,
       })
       .from(prescriptions)
-      .where(
-        and(
-          eq(prescriptions.doctorId, doctorId),
-          sql`${prescriptions.diagnosis} IS NOT NULL AND TRIM(${prescriptions.diagnosis}) != ''`,
-        ),
-      );
+      .where(rxWhere);
 
     const diagMap = {};
     rawDiagnoses.forEach((d) => {
@@ -390,6 +431,10 @@ export class AnalyticsRepository {
       .slice(0, 8);
 
     // 2. AI-Predicted Conditions (scoped to consultations conducted with this doctor)
+    const consultWhere = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     const doctorConsultations = await db
       .select({
         id: consultations.id,
@@ -398,7 +443,7 @@ export class AnalyticsRepository {
         consultationDate: consultations.consultationDate,
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId));
+      .where(consultWhere);
 
     const patientIds = [
       ...new Set(doctorConsultations.map((c) => c.patientId)),
@@ -461,7 +506,12 @@ export class AnalyticsRepository {
   /**
    * PRESCRIPTION / MEDICATION ANALYTICS
    */
-  static async getPrescriptionAnalytics(doctorId) {
+  static async getPrescriptionAnalytics(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const rxWhere = startDate
+      ? and(eq(prescriptions.doctorId, doctorId), gte(prescriptions.createdAt, startDate))
+      : eq(prescriptions.doctorId, doctorId);
+
     const rxStats = await db
       .select({
         total: sql`count(*)`.mapWith(Number),
@@ -479,7 +529,7 @@ export class AnalyticsRepository {
           ),
       })
       .from(prescriptions)
-      .where(eq(prescriptions.doctorId, doctorId));
+      .where(rxWhere);
 
     // Medication item statuses
     const itemStats = await db
@@ -502,7 +552,7 @@ export class AnalyticsRepository {
         prescriptions,
         eq(prescriptionItems.prescriptionId, prescriptions.id),
       )
-      .where(eq(prescriptions.doctorId, doctorId));
+      .where(rxWhere);
 
     return {
       prescriptions: {
@@ -522,17 +572,22 @@ export class AnalyticsRepository {
   /**
    * COMPREHENSIVE SUMMARY CARDS
    */
-  static async getSummaryCards(doctorId) {
+  static async getSummaryCards(doctorId, rangeDays = null) {
+    const startDate = this._getRangeStartDate(rangeDays);
+    const consultWhere = startDate
+      ? and(eq(consultations.doctorId, doctorId), gte(consultations.consultationDate, startDate))
+      : eq(consultations.doctorId, doctorId);
+
     const totalPatientsResult = await db
       .select({
         count: sql`count(distinct ${consultations.patientId})`.mapWith(Number),
       })
       .from(consultations)
-      .where(eq(consultations.doctorId, doctorId));
+      .where(consultWhere);
 
-    const basicStats = await this.getBasicStats(doctorId);
+    const basicStats = await this.getBasicStats(doctorId, rangeDays);
     const followUps = await this.getFollowUps(doctorId);
-    const triageData = await this.getTriageAnalytics(doctorId);
+    const triageData = await this.getTriageAnalytics(doctorId, rangeDays);
 
     const followUpsDueCount = followUps.filter(
       (f) =>
