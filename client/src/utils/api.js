@@ -20,15 +20,27 @@ export const getFullFileUrl = (url) => {
   return `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
-// ─── In-Memory Access Token (REQ-SEC-AUTH-01, REQ-SEC-AUTH-02) ───────────────
-let accessTokenInMemory = null;
+// ─── In-Memory + Tab-Scoped Session Access Token ──────────────────────────────
+const SESSION_TOKEN_KEY = "esanjeevani_at";
+let accessTokenInMemory =
+  typeof window !== "undefined" ? sessionStorage.getItem(SESSION_TOKEN_KEY) : null;
 
 export const getAccessToken = () => accessTokenInMemory;
 export const setAccessToken = (token) => {
   accessTokenInMemory = token || null;
+  if (typeof window !== "undefined") {
+    if (token) {
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    } else {
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+  }
 };
 export const clearAccessToken = () => {
   accessTokenInMemory = null;
+  if (typeof window !== "undefined") {
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+  }
 };
 
 // Backward compatibility wrappers
@@ -49,18 +61,24 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-let isRefreshing = false;
-let failedQueue = [];
+let refreshPromise = null;
 
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
+export const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = apiClient
+      .post("/auth/refresh")
+      .then((res) => {
+        const newAccessToken = res.data?.accessToken;
+        if (newAccessToken) {
+          setAccessToken(newAccessToken);
+        }
+        return newAccessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
 };
 
 // Response interceptor for error handling & silent cookie refresh
@@ -84,52 +102,29 @@ apiClient.interceptors.response.use(
       !isRefreshRequest &&
       !isLoginRequest
     ) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            if (token) {
-              originalRequest.headers = originalRequest.headers || {};
-              originalRequest.headers["Authorization"] = `Bearer ${token}`;
-            }
-            return apiClient(originalRequest);
-          })
-          .catch((err) => {
-            return Promise.reject(err);
-          });
-      }
-
       originalRequest._retry = true;
-      isRefreshing = true;
 
       try {
-        const refreshRes = await apiClient.post("/auth/refresh");
-        const newAccessToken = refreshRes.data?.accessToken;
-        if (newAccessToken) {
-          setAccessToken(newAccessToken);
-        }
-        isRefreshing = false;
-        processQueue(null, newAccessToken);
+        const newAccessToken = await refreshAccessToken();
         if (newAccessToken) {
           originalRequest.headers = originalRequest.headers || {};
           originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
         }
         return apiClient(originalRequest);
       } catch (refreshError) {
-        isRefreshing = false;
-        processQueue(refreshError, null);
+        const status = refreshError?.response?.status;
+        if (status === 401 || status === 403) {
+          // Full logout state clearing only when server explicitly rejects refresh
+          clearAccessToken();
+          localStorage.removeItem("userRole");
+          localStorage.removeItem("user");
+          localStorage.removeItem("userId");
+          localStorage.removeItem("doctorProfileCompleted");
+          localStorage.removeItem("access_token_local");
+          localStorage.removeItem("refresh_token_local");
 
-        // Full logout state clearing
-        clearAccessToken();
-        localStorage.removeItem("userRole");
-        localStorage.removeItem("user");
-        localStorage.removeItem("userId");
-        localStorage.removeItem("doctorProfileCompleted");
-        localStorage.removeItem("access_token_local");
-        localStorage.removeItem("refresh_token_local");
-
-        window.dispatchEvent(new Event("authChange"));
+          window.dispatchEvent(new Event("authChange"));
+        }
         return Promise.reject(refreshError);
       }
     }
@@ -163,9 +158,8 @@ export const authApi = {
     }
   },
   refresh: async () => {
-    const res = await apiClient.post("/auth/refresh");
-    if (res.data?.accessToken) setAccessToken(res.data.accessToken);
-    return res;
+    const token = await refreshAccessToken();
+    return { data: { accessToken: token } };
   },
   me: () => apiClient.get("/auth/me"),
   updateProfile: (data) => apiClient.put("/auth/patient/update", data),

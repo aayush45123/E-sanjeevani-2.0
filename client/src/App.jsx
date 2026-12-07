@@ -66,7 +66,7 @@ IMPORTANT FIX:
 added apiClient import
 instead of checking profile using authApi.me()
 */
-import { doctorProfileApi, authApi, apiClient } from "./utils/api";
+import { doctorProfileApi, authApi, apiClient, getAccessToken } from "./utils/api";
 
 const App = () => {
   const location = useLocation();
@@ -100,6 +100,10 @@ const App = () => {
     if (!userJson) {
       setIsChecking(false);
       return;
+    }
+
+    if (!getAccessToken()) {
+      await authApi.refresh().catch(() => null);
     }
 
     let parsedUser = null;
