@@ -103,22 +103,43 @@ export class DoctorAssistantService {
     const patientName = data.patientBasicInfo?.name || "Patient";
     const doctorName = data.consultationDetails?.doctor?.name || "Doctor";
     const profile = data.patientProfile || {};
+    const overview = history.patientOverview || {};
     const consultation = data.consultationDetails || {};
     const triage = data.latestAITriage || {};
-    const history = data.patientHistory || {};
     const longitudinal = data.longitudinalIntelligence || {};
     const trajAlert = longitudinal.symptom_intelligence?.trajectory_alert;
     const worseningVitals = longitudinal.parameters_intelligence?.worsening_trends || [];
 
-    // 1. Visit History with this Doctor specifically
-    const docStats = history.patientOverview?.doctorStats;
-    const hasVisitedThisDocBefore = docStats && docStats.consultationCount > 1;
-    const priorVisitsWithThisDoctor = (history.previousConsultations || [])
-      .filter((c) => c.doctorId === doctorId && c.id !== consultationId);
+    const resolvedAge = overview.age && overview.age !== "N/A" ? overview.age : (profile.age || "N/A");
+    const resolvedGender = profile.gender || overview.gender || "N/A";
+    const resolvedBloodGroup = profile.bloodGroup || overview.bloodGroup || "N/A";
+    const resolvedAllergies = profile.allergies || overview.knownAllergies || "None reported";
+    const resolvedChronic = profile.chronicConditions || profile.medicalHistory || overview.existingConditions || "None recorded";
+    const resolvedCurrentMeds = profile.currentMedications || profile.currentMedication || overview.currentMedications || "None recorded";
+    const resolvedPhone = data.patientBasicInfo?.phone || overview.phone || "N/A";
+    const resolvedEmail = data.patientBasicInfo?.email || overview.email || "N/A";
+
+    const fmtDate = (val) => {
+      if (!val) return "Date N/A";
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? String(val) : d.toISOString().slice(0, 10);
+    };
+
+    // 1. All Previous Consultations (across all doctors, excluding current call)
+    const allPriorConsultations = (history.previousConsultations || [])
+      .filter((c) => c.id !== consultationId);
+    const priorVisitsWithThisDoctor = allPriorConsultations
+      .filter((c) => c.doctorId === doctorId);
+
+    const allConsultationsText = allPriorConsultations.length > 0
+      ? allPriorConsultations.map((c, i) =>
+          `  - Visit ${i + 1} on ${fmtDate(c.consultationDate)} with ${c.doctorName || "Doctor"} (${c.consultationType || "video"}, status: ${c.status || "N/A"}): Symptoms: "${c.symptoms || c.currentProblem || "N/A"}", Diagnosis: "${c.diagnosis || "N/A"}", Follow-up: "${c.followUp || "None"}"`
+        ).join("\n")
+      : "  - No prior consultations recorded.";
 
     const docVisitHistoryText = priorVisitsWithThisDoctor.length > 0
       ? priorVisitsWithThisDoctor.map((c, i) =>
-          `  - Visit ${i + 1} on ${c.consultationDate}: Symptoms: "${c.symptoms || "N/A"}", Diagnosis: "${c.diagnosis || "N/A"}", Follow-up: "${c.followUp || "None"}"`
+          `  - Visit ${i + 1} on ${fmtDate(c.consultationDate)}: Symptoms: "${c.symptoms || c.currentProblem || "N/A"}", Diagnosis: "${c.diagnosis || "N/A"}", Follow-up: "${c.followUp || "None"}"`
         ).join("\n")
       : "  - This is the first recorded consultation between this patient and Dr. " + doctorName;
 
@@ -126,18 +147,18 @@ export class DoctorAssistantService {
     const prescriptionsText = (history.prescriptions || []).length > 0
       ? history.prescriptions.map((rx, i) => {
           const medList = (rx.items || [])
-            .map((m) => `${m.medicineName} (${m.dosage}, ${m.frequency}, ${m.duration})`)
+            .map((m) => `${m.medicineName} (${m.dosage || ""}${m.frequency ? `, ${m.frequency}` : ""}${m.duration ? `, ${m.duration}` : ""})`)
             .join("; ");
-          return `  - Rx #${i + 1} (${rx.createdAt?.toISOString?.()?.slice(0, 10) || "Past"} by Dr. ${rx.doctorName || "Doctor"}): Diagnosis: ${rx.diagnosis || "N/A"}. Medicines: [${medList}]. Advice: ${rx.advice || "None"}`;
+          return `  - Rx #${i + 1} (${fmtDate(rx.createdAt)} by Dr. ${rx.doctorName || "Doctor"}, status: ${rx.status || "finalized"}): Diagnosis: ${rx.diagnosis || "N/A"}. Medicines: [${medList || "None listed"}]. Advice: ${rx.advice || "None"}`;
         }).join("\n")
       : "  - No prior prescriptions recorded in the system.";
 
-    // 3. Uploaded medical documents / lab reports
+    // 3. Uploaded medical documents / clinical records
     const docsText = (history.documents || []).length > 0
       ? history.documents.map((d, i) =>
-          `  - Document #${i + 1} (${d.recordDate || "Date N/A"}): [${d.recordType || "Medical Record"}] ${d.recordTitle || d.description || "Uploaded by patient"}`
+          `  - Record #${i + 1} (${fmtDate(d.recordDate)}): [${d.recordType || "Medical Record"}] ${d.recordTitle || "Untitled"}${d.description ? ` — ${d.description}` : ""}${d.doctorName ? ` (Doctor: ${d.doctorName})` : ""}`
         ).join("\n")
-      : "  - No external lab reports/documents uploaded.";
+      : "  - No external lab reports/clinical records uploaded.";
 
     // 4. Clinical profile details
     const clinicalDossier = `
@@ -145,32 +166,37 @@ export class DoctorAssistantService {
 PATIENT CLINICAL DOSSIER
 =========================================
 Patient Name: ${patientName}
-Age: ${profile.age || "N/A"}
-Gender: ${profile.gender || "N/A"}
-Blood Group: ${profile.bloodGroup || "N/A"}
+Age: ${resolvedAge}
+Date of Birth: ${profile.dateOfBirth ? fmtDate(profile.dateOfBirth) : "N/A"}
+Gender: ${resolvedGender}
+Phone: ${resolvedPhone} | Email: ${resolvedEmail}
+Blood Group: ${resolvedBloodGroup}
 Blood Pressure: ${profile.bloodPressure || "Not measured"}
 Height: ${profile.height ? `${profile.height} cm` : "N/A"} | Weight: ${profile.weight ? `${profile.weight} kg` : "N/A"}
 Smoking: ${profile.smoking || "N/A"} | Alcohol: ${profile.alcohol || "N/A"} | Diet: ${profile.diet || "N/A"} | Exercise: ${profile.exercise || "N/A"}
 
-CHRONIC CONDITIONS:
-${profile.chronicConditions || "None recorded"}
+CHRONIC CONDITIONS / MEDICAL HISTORY:
+${resolvedChronic}
 
 PAST SURGERIES / PROCEDURES:
 ${profile.pastSurgeries || "None recorded"}
 
 KNOWN ALLERGIES:
-${profile.allergies || "None reported"}
+${resolvedAllergies}
 
 CURRENT REGULAR MEDICATIONS:
-${profile.currentMedications || "None recorded"}
+${resolvedCurrentMeds}
 
-RELATIONSHIP WITH DR. ${doctorName.toUpperCase()}:
+ALL PREVIOUS CONSULTATIONS (${allPriorConsultations.length} total):
+${allConsultationsText}
+
+VISITS SPECIFICALLY WITH DR. ${doctorName.toUpperCase()} (${priorVisitsWithThisDoctor.length} prior):
 ${docVisitHistoryText}
 
-ALL PAST PRESCRIPTIONS ISSUED TO PATIENT:
+ALL PAST PRESCRIPTIONS ISSUED TO PATIENT (${(history.prescriptions || []).length} total):
 ${prescriptionsText}
 
-SUPPORTING MEDICAL RECORDS & LAB TESTS:
+CLINICAL RECORDS & UPLOADED MEDICAL DOCUMENTS (${(history.documents || []).length} total):
 ${docsText}
 
 CURRENT CONSULTATION (LIVE NOW):
@@ -186,24 +212,19 @@ ${worseningVitals.length > 0 ? `Worsening Physiological Trends: ${worseningVital
 =========================================
 `;
 
-    const systemPrompt = `You are a world-class Clinical Decision Support System (CDSS) AI Assistant for Dr. ${doctorName}.
-You are assisting Dr. ${doctorName} during an ongoing live telemedicine consultation with patient ${patientName}.
+    const systemPrompt = `You are a Clinical Decision Support AI Assistant for Dr. ${doctorName} during a live telemedicine consultation with patient ${patientName}.
 
 ${clinicalDossier}
 
-GUIDELINES FOR YOUR RESPONSE:
-1. You are speaking doctor-to-doctor. Use professional clinical medical terminology.
-2. Be direct, concise, and clinically actionable.
-3. Fully consider the patient's complete history above:
-   - Check if this patient has visited Dr. ${doctorName} before and their past diagnoses.
-   - Cross-check all medicines against patient's KNOWN ALLERGIES (${profile.allergies || "None reported"}) and CHRONIC CONDITIONS (${profile.chronicConditions || "None recorded"}).
-   - Note any drug-drug interactions with CURRENT MEDICATIONS (${profile.currentMedications || "None"}).
-   - Reference previous prescriptions issued if relevant.
-4. Structure your response with clear clinical headings:
-   - **Clinical Impression / Differential Diagnosis**
-   - **Recommended Management & Pharmacotherapy** (including precise dosages, route, and frequency)
-   - **Investigations & Labs to Order**
-   - **Patient Monitoring & Red Flags**`;
+STRICT RESPONSE RULES:
+1. ANSWER ONLY WHAT DR. ${doctorName.toUpperCase()} SPECIFICALLY ASKED. Do NOT output a generic full summary or multi-section clinical report unless the doctor explicitly asks for a full summary, differential diagnosis, or treatment plan.
+2. Match the scope and format to the question:
+   - Specific fact question (e.g., "what is the age?", "blood group?", "any allergies?", "current medications?"): Answer directly and concisely with that exact fact from the dossier.
+   - General patient info question (e.g., "tell me about the patient", "patient details", "basic info"): Present the patient's basic demographics (Name, Age, Gender, Blood Group, Height/Weight, BP, Lifestyle), allergies, chronic conditions, and current medications.
+   - History question (e.g., "previous history", "past consultations", "previous prescriptions", "clinical records"): Present the relevant details from ALL PREVIOUS CONSULTATIONS, ALL PAST PRESCRIPTIONS (diagnoses, medicines, advice), and CLINICAL RECORDS & UPLOADED MEDICAL DOCUMENTS.
+   - Clinical decision / differential / treatment question (e.g., "suggest differential diagnosis", "what medicines to prescribe", "drug interactions"): Provide structured clinical recommendations cross-checking allergies (${resolvedAllergies}), chronic conditions (${resolvedChronic}), and current medications (${resolvedCurrentMeds}).
+3. Never invent or guess missing data — if a field is "N/A" or "None recorded", state that clearly.
+4. Keep formatting clean using markdown bullet points or bold labels where helpful.`;
 
     // Try AI generation via HuggingFace or OpenAI
     let reply = "";
@@ -237,50 +258,181 @@ GUIDELINES FOR YOUR RESPONSE:
     }
 
     if (!reply) {
-      // Deterministic clinical decision support fallback
-      const qLower = query.toLowerCase();
-      let focus = "";
-      if (qLower.includes("rx") || qLower.includes("medicine") || qLower.includes("drug") || qLower.includes("prescrib")) {
-        focus = "medication";
-      } else if (qLower.includes("test") || qLower.includes("investigat") || qLower.includes("lab")) {
-        focus = "tests";
-      } else if (qLower.includes("hist") || qLower.includes("before") || qLower.includes("past")) {
-        focus = "history";
-      }
-
-      reply = `### Clinical Assessment for Dr. ${doctorName}
-
-**Patient:** ${patientName} (${profile.age || "Age not specified"}, ${profile.gender || "Gender not specified"})
-**Relationship:** ${priorVisitsWithThisDoctor.length > 0 ? `Patient has consulted you ${priorVisitsWithThisDoctor.length} time(s) previously.` : "First visit with you."}
-
-#### 1. Clinical Review & Relevant History
-- **Presenting Complaint:** ${consultation.symptoms || consultation.problemDescription || "General medical consultation"}
-- **Chronic Conditions:** ${profile.chronicConditions || "None recorded"}
-- **Allergies:** ${profile.allergies || "None reported"}
-- **Previous Prescriptions on File:** ${history.prescriptions?.length || 0} previous prescription(s) found.
-${priorVisitsWithThisDoctor.length > 0 ? `- **Last Visit with You:** ${priorVisitsWithThisDoctor[0].consultationDate} (Diagnosis: ${priorVisitsWithThisDoctor[0].diagnosis || "General evaluation"})` : ""}
-
-#### 2. Clinical Recommendations regarding: "${query}"
-- **Differential Considerations:** ${triage.predictedDisease ? `${triage.predictedDisease} (triage severity: ${triage.urgency || "Moderate"})` : "Evaluation based on presenting symptoms and vital stability"}
-- **Pharmacotherapy Consideration:** Ensure selection accounts for allergies (${profile.allergies || "None reported"}) and current medications (${profile.currentMedications || "None"}).
-- **Suggested Investigations:** CBC, basic metabolic panel, and symptom-specific imaging or serology if indicated.
-- **Precautionary Notes:** Verify follow-up compliance in 5–7 days or immediately if alarm symptoms develop.`;
+      reply = this._buildTargetedFallback({
+        query,
+        patientName,
+        doctorName,
+        resolvedAge,
+        resolvedGender,
+        resolvedBloodGroup,
+        resolvedAllergies,
+        resolvedChronic,
+        resolvedCurrentMeds,
+        resolvedPhone,
+        resolvedEmail,
+        profile,
+        consultation,
+        triage,
+        allPriorConsultations,
+        priorVisitsWithThisDoctor,
+        prescriptions: history.prescriptions || [],
+        documents: history.documents || [],
+        trajAlert,
+        worseningVitals,
+        fmtDate,
+      });
     }
 
     return {
       reply,
       patientContext: {
         patientName,
-        age: profile.age,
-        gender: profile.gender,
+        age: resolvedAge,
+        gender: resolvedGender,
         hasVisitedBefore: priorVisitsWithThisDoctor.length > 0,
         priorVisitCount: priorVisitsWithThisDoctor.length,
         prescriptionsCount: (history.prescriptions || []).length,
         documentsCount: (history.documents || []).length,
-        chronicConditions: profile.chronicConditions,
-        allergies: profile.allergies,
+        chronicConditions: resolvedChronic,
+        allergies: resolvedAllergies,
       },
       timestamp: new Date().toISOString(),
     };
+  }
+
+  static _buildTargetedFallback({
+    query,
+    patientName,
+    doctorName,
+    resolvedAge,
+    resolvedGender,
+    resolvedBloodGroup,
+    resolvedAllergies,
+    resolvedChronic,
+    resolvedCurrentMeds,
+    resolvedPhone,
+    resolvedEmail,
+    profile,
+    consultation,
+    triage,
+    allPriorConsultations,
+    priorVisitsWithThisDoctor,
+    prescriptions,
+    documents,
+    trajAlert,
+    worseningVitals,
+    fmtDate,
+  }) {
+    const q = query.toLowerCase().trim();
+
+    // 1. Specific factual queries (age, gender, blood group, allergies, medications, vitals, contact)
+    const asksAge = /\b(age|old|dob|date of birth|birth)\b/.test(q);
+    const asksBlood = /\b(blood group|blood type|rh)\b/.test(q);
+    const asksGender = /\b(gender|sex|male|female)\b/.test(q);
+    const asksAllergy = /\b(allerg|allergic|reaction)\b/.test(q);
+    const asksMeds = /\b(current med|regular med|taking|medication|drug|contraindication)\b/.test(q) && !/\b(past|previous|history|prescription)\b/.test(q);
+    const asksChronic = /\b(chronic|condition|comorbid|diabetes|hypertension|past surger)\b/.test(q);
+    const asksVitals = /\b(height|weight|bp|blood pressure|bmi|vital|smoking|alcohol|lifestyle|diet|exercise)\b/.test(q);
+    const asksHistory = /\b(history|previous|past|prior|earlier|last visit|consultation|prescription|prescribed|record|document|report|lab)\b/.test(q);
+    const asksPatientOverview = /\b(tell me about|about the patient|about patient|patient detail|basic detail|patient info|who is|overview|profile)\b/.test(q);
+    const asksTriage = /\b(triage|symptom|complaint|why.*here|presenting|ai prediction|urgency|recurrence|trend)\b/.test(q);
+
+    // Pure short factual question (only 1 specific attribute asked)
+    if (asksAge && !asksPatientOverview && !asksHistory) {
+      const dobNote = profile.dateOfBirth ? ` (DOB: ${fmtDate(profile.dateOfBirth)})` : "";
+      return `**Patient Age:** ${patientName} is **${resolvedAge}**${resolvedAge !== "N/A" ? " years old" : ""}${dobNote}.`;
+    }
+
+    if (asksBlood && !asksPatientOverview && !asksHistory) {
+      return `**Blood Group:** ${patientName}'s blood group is **${resolvedBloodGroup}**.`;
+    }
+
+    if (asksGender && !asksPatientOverview && !asksHistory && !asksAge) {
+      return `**Gender:** ${patientName} — **${resolvedGender}**.`;
+    }
+
+    if (asksAllergy && !asksMeds && !asksHistory && !asksPatientOverview) {
+      return `**Known Allergies for ${patientName}:** ${resolvedAllergies}`;
+    }
+
+    if (asksMeds && !asksAllergy && !asksHistory && !asksPatientOverview) {
+      return `**Current Regular Medications for ${patientName}:** ${resolvedCurrentMeds}`;
+    }
+
+    if (asksChronic && !asksHistory && !asksPatientOverview) {
+      return `**Chronic Conditions & Surgical History for ${patientName}:**\n- **Chronic Conditions / Medical History:** ${resolvedChronic}\n- **Past Surgeries:** ${profile.pastSurgeries || "None recorded"}`;
+    }
+
+    if (asksVitals && !asksPatientOverview && !asksHistory) {
+      return `**Vitals & Lifestyle for ${patientName}:**\n- **Blood Pressure:** ${profile.bloodPressure || "Not measured"}\n- **Height / Weight:** ${profile.height ? `${profile.height} cm` : "N/A"} / ${profile.weight ? `${profile.weight} kg` : "N/A"}\n- **Smoking / Alcohol:** ${profile.smoking || "N/A"} / ${profile.alcohol || "N/A"}\n- **Diet / Exercise:** ${profile.diet || "N/A"} / ${profile.exercise || "N/A"}`;
+    }
+
+    // 2. General Patient Basic Details ("tell me about the patient", "basic details")
+    if (asksPatientOverview && !asksHistory) {
+      return `### Patient Profile: ${patientName}
+- **Age / Gender:** ${resolvedAge} / ${resolvedGender}
+- **Blood Group:** ${resolvedBloodGroup}
+- **Contact:** ${resolvedPhone} | ${resolvedEmail}
+- **Height / Weight / BP:** ${profile.height ? `${profile.height} cm` : "N/A"} | ${profile.weight ? `${profile.weight} kg` : "N/A"} | BP: ${profile.bloodPressure || "Not measured"}
+- **Lifestyle:** Smoking: ${profile.smoking || "N/A"} · Alcohol: ${profile.alcohol || "N/A"} · Diet: ${profile.diet || "N/A"} · Exercise: ${profile.exercise || "N/A"}
+- **Known Allergies:** ${resolvedAllergies}
+- **Chronic Conditions:** ${resolvedChronic}
+- **Past Surgeries:** ${profile.pastSurgeries || "None recorded"}
+- **Current Medications:** ${resolvedCurrentMeds}
+- **Visit Summary:** ${allPriorConsultations.length} prior consultation(s) (${priorVisitsWithThisDoctor.length} with Dr. ${doctorName}), ${prescriptions.length} prescription(s), ${documents.length} clinical record(s).`;
+    }
+
+    // 3. Previous History (Previous Consultations + Prescriptions + Clinical Records)
+    if (asksHistory) {
+      const consultSection = allPriorConsultations.length > 0
+        ? allPriorConsultations.map((c, i) =>
+            `${i + 1}. **${fmtDate(c.consultationDate)}** (${c.doctorName || "Doctor"}, ${c.consultationType || "video"}): Symptoms: *${c.symptoms || c.currentProblem || "N/A"}* | Diagnosis: **${c.diagnosis || "N/A"}**${c.followUp ? ` | ${c.followUp}` : ""}`
+          ).join("\n")
+        : "No previous consultations recorded.";
+
+      const rxSection = prescriptions.length > 0
+        ? prescriptions.map((rx, i) => {
+            const meds = (rx.items || [])
+              .map((m) => `${m.medicineName}${m.dosage ? ` ${m.dosage}` : ""}${m.frequency ? ` (${m.frequency}` : ""}${m.duration ? `, ${m.duration})` : m.frequency ? ")" : ""}`)
+              .join(", ");
+            return `${i + 1}. **${fmtDate(rx.createdAt)}** by Dr. ${rx.doctorName || "Doctor"} — Diagnosis: **${rx.diagnosis || "N/A"}** | Medicines: ${meds || "None listed"}${rx.advice ? ` | Advice: ${rx.advice}` : ""}`;
+          }).join("\n")
+        : "No previous prescriptions recorded.";
+
+      const docsSection = documents.length > 0
+        ? documents.map((d, i) =>
+            `${i + 1}. **${fmtDate(d.recordDate)}** [${d.recordType || "Medical Record"}] **${d.recordTitle || "Untitled"}**${d.description ? ` — ${d.description}` : ""}${d.doctorName ? ` (${d.doctorName})` : ""}`
+          ).join("\n")
+        : "No uploaded clinical records or lab reports on file.";
+
+      return `### Previous Medical History — ${patientName}
+
+#### 1. Previous Consultations (${allPriorConsultations.length})
+${consultSection}
+
+#### 2. Previous Prescriptions (${prescriptions.length})
+${rxSection}
+
+#### 3. Clinical Records & Uploaded Documents (${documents.length})
+${docsSection}`;
+    }
+
+    // 4. Triage / Presenting Symptoms / Longitudinal Trends
+    if (asksTriage) {
+      return `### Presenting Symptoms & AI Triage — ${patientName}
+- **Presenting Complaint:** ${consultation.symptoms || consultation.currentProblem || "Routine consultation"}
+- **Problem Description:** ${consultation.currentProblem || "None recorded"}
+- **AI Triage Prediction:** ${triage.predictedDisease || "N/A"} (Urgency: ${triage.urgency || "Normal"}, Specialty: ${triage.doctorType || "General Physician"})
+- **Longitudinal Alert:** ${trajAlert ? `${trajAlert.title} — ${trajAlert.summary}` : "No recurring escalation pattern flagged."}
+- **Vitals Trend:** ${worseningVitals.length > 0 ? worseningVitals.join("; ") : "Stable"}`;
+    }
+
+    // 5. Clinical Assessment / Differential / Management (for diagnostic or treatment questions)
+    return `### Clinical Decision Support for Dr. ${doctorName}
+- **Patient:** ${patientName} (${resolvedAge}, ${resolvedGender}, Blood Group: ${resolvedBloodGroup})
+- **Presenting Complaint:** ${consultation.symptoms || consultation.currentProblem || "General consultation"}
+- **AI Triage Differential:** ${triage.predictedDisease ? `${triage.predictedDisease} (Urgency: ${triage.urgency || "Moderate"})` : "Evaluate based on clinical presentation"}
+- **Safety Cross-Check:** Allergies: **${resolvedAllergies}** | Chronic Conditions: **${resolvedChronic}** | Current Medications: **${resolvedCurrentMeds}**
+- **Prior Context:** ${allPriorConsultations.length} prior consultation(s), ${prescriptions.length} past prescription(s), ${documents.length} clinical record(s) on file.`;
   }
 }
