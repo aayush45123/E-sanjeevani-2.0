@@ -323,6 +323,7 @@ export class MedicalRecordRepository {
 
     return {
       ...record,
+      prescriptionId: prescription?.id || record.prescriptionId || null,
       doctorName: doctorName || record.doctorName || "",
       diagnosis: prescription?.diagnosis || record.description || "",
       advice: prescription?.advice || "",

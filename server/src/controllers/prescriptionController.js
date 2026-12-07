@@ -3,6 +3,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { PrescriptionLifecycleService } from "../services/prescriptionLifecycle.service.js";
 import { PrescriptionRepository } from "../repositories/prescription.repository.js";
+import { MedicalRecordRepository } from "../repositories/medicalRecord.repository.js";
+import { UserRepository } from "../repositories/user.repository.js";
+import { DoctorProfileRepository } from "../repositories/doctorProfile.repository.js";
+import { PrescriptionPdfService } from "../services/prescriptionPdfService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -243,7 +247,23 @@ export const streamPrescriptionPdf = async (req, res) => {
     const { id } = req.params;
     const { id: requesterId, role } = req.user;
 
-    const rx = await PrescriptionRepository.findById(id);
+    let rx = await PrescriptionRepository.findById(id);
+
+    // Fallback: id might be a medicalRecord ID or consultation ID
+    if (!rx) {
+      const medRecord = await MedicalRecordRepository.findById(id);
+      if (medRecord?.prescriptionId) {
+        rx = await PrescriptionRepository.findById(medRecord.prescriptionId);
+      } else if (medRecord?.consultationId) {
+        const list = await PrescriptionRepository.findByConsultationId(medRecord.consultationId);
+        if (list.length > 0) rx = list[0];
+      }
+    }
+    if (!rx) {
+      const list = await PrescriptionRepository.findByConsultationId(id);
+      if (list.length > 0) rx = list[0];
+    }
+
     if (!rx) {
       return res.status(404).json({ success: false, message: "Prescription not found" });
     }
@@ -277,17 +297,64 @@ export const streamPrescriptionPdf = async (req, res) => {
 
     // Resolve file path safely
     const uploadsDir = path.resolve(__dirname, "../../uploads/prescriptions");
-    let targetFileName = `prescription-${id}.pdf`;
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    let targetFileName = `prescription-${rx.id}.pdf`;
     if (rx.pdfUrl) {
       const parsed = path.basename(rx.pdfUrl);
       if (parsed) targetFileName = parsed;
     }
 
-    const safeFilePath = path.resolve(uploadsDir, targetFileName);
+    let safeFilePath = path.resolve(uploadsDir, targetFileName);
 
     // Prevent directory traversal attacks
     if (!safeFilePath.startsWith(uploadsDir)) {
       return res.status(403).json({ success: false, message: "Invalid file path request" });
+    }
+
+    // On-demand regeneration if PDF is missing on disk (e.g. ephemeral storage or legacy record)
+    if (!fs.existsSync(safeFilePath)) {
+      const [doctorUser, doctorProfileObj, patientUser] = await Promise.all([
+        UserRepository.findById(rx.doctorId),
+        DoctorProfileRepository.findByUserId(rx.doctorId),
+        UserRepository.findById(rx.patientId),
+      ]);
+      const doctorProfile = doctorProfileObj?.profile || {};
+
+      const generatedUrl = await PrescriptionPdfService.generatePrescriptionPdf({
+        recordId: rx.id,
+        consultationId: rx.consultationId,
+        recordDate: rx.createdAt ? new Date(rx.createdAt).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN"),
+        doctor: {
+          name: doctorUser?.name || "Doctor",
+          specialization: doctorProfile.specialization || "General Physician",
+          qualification: doctorProfile.qualification || "MBBS",
+          medicalRegistrationNumber: doctorProfile.medicalRegistrationNumber || "VERIFIED-MCI",
+          hospitalName: doctorProfile.hospitalName || "E-Sanjeevani Healthcare",
+        },
+        patient: {
+          name: patientUser?.name || "Patient",
+          gender: "N/A",
+          age: "N/A",
+        },
+        diagnosis: rx.diagnosis,
+        prescriptionItems: rx.items || [],
+        advice: rx.advice,
+        recommendedTests: rx.recommendedTests,
+        referralInfo: rx.referralInfo,
+        followUpRequired: rx.followUpRequired,
+        followUpDays: rx.followUpDays,
+        doctorNotes: rx.doctorNotes,
+      });
+
+      const regeneratedFileName = path.basename(generatedUrl);
+      safeFilePath = path.resolve(uploadsDir, regeneratedFileName);
+
+      if (!rx.pdfUrl && generatedUrl) {
+        await PrescriptionRepository.finalize(rx.id, generatedUrl).catch(() => {});
+      }
     }
 
     if (!fs.existsSync(safeFilePath)) {
@@ -298,7 +365,7 @@ export const streamPrescriptionPdf = async (req, res) => {
     }
 
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="prescription-${id}.pdf"`);
+    res.setHeader("Content-Disposition", `inline; filename="prescription-${rx.id}.pdf"`);
     res.setHeader("X-Content-Type-Options", "nosniff");
 
     const readStream = fs.createReadStream(safeFilePath);

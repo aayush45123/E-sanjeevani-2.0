@@ -3,6 +3,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { MedicalRecordService } from "../services/medicalRecord.service.js";
 import { MedicalRecordRepository } from "../repositories/medicalRecord.repository.js";
+import { PrescriptionRepository } from "../repositories/prescription.repository.js";
+import { streamPrescriptionPdf } from "./prescriptionController.js";
 import { PatientHistoryService } from "../services/patientHistory.service.js";
 import { LongitudinalIntelligenceService } from "../services/longitudinalIntelligence.service.js";
 
@@ -380,10 +382,23 @@ export const streamClinicalRecordAttachment = async (req, res) => {
 
     const data = await MedicalRecordRepository.getAttachmentWithRecord(attachmentId);
     if (!data || !data.attachment || !data.record) {
+      // Fallback: synthesized prescription attachments use prescription.id as attachmentId
+      const rx = await PrescriptionRepository.findById(attachmentId);
+      if (rx) {
+        req.params.id = attachmentId;
+        return streamPrescriptionPdf(req, res);
+      }
       return res.status(404).json({ success: false, message: "Clinical attachment not found" });
     }
 
     const { attachment, record } = data;
+
+    // If this attachment is a prescription PDF, delegate to streamPrescriptionPdf
+    // which supports on-demand PDF regeneration and proper prescription RBAC.
+    if (attachment.fileUrl?.includes("/uploads/prescriptions/")) {
+      req.params.id = record.prescriptionId || record.consultationId || record.id;
+      return streamPrescriptionPdf(req, res);
+    }
 
     // Access control:
     // Admin is allowed
