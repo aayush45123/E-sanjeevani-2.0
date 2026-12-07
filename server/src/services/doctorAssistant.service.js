@@ -4,7 +4,7 @@ import { PatientProfileRepository } from "../repositories/patientProfile.reposit
 import { AiTriageRepository } from "../repositories/aiTriage.repository.js";
 import { PatientHistoryService } from "./patientHistory.service.js";
 import { LongitudinalIntelligenceService } from "./longitudinalIntelligence.service.js";
-import { OpenAI } from "openai";
+import { callHfChatCompletion } from "../ai/hfRouterClient.js";
 
 export class DoctorAssistantService {
   static async getDoctorAssistantData(consultationId) {
@@ -227,36 +227,22 @@ STRICT RESPONSE RULES:
 3. Never invent or guess missing data — if a field is "N/A" or "None recorded", state that clearly.
 4. Keep formatting clean using markdown bullet points or bold labels where helpful.`;
 
-    // Try AI generation via HuggingFace or OpenAI
-    let reply = "";
-    if (process.env.HF_TOKEN) {
-      try {
-        const client = new OpenAI({
-          baseURL: "https://router.huggingface.co/v1",
-          apiKey: process.env.HF_TOKEN,
-        });
+    // Try AI generation via Hugging Face Router
+    const messages = [
+      { role: "system", content: systemPrompt },
+      ...conversationHistory.slice(-6).map((m) => ({
+        role: m.role === "doctor" ? "user" : m.role === "assistant" ? "assistant" : "user",
+        content: m.content || m.text,
+      })),
+      { role: "user", content: query.trim() },
+    ];
 
-        const messages = [
-          { role: "system", content: systemPrompt },
-          ...conversationHistory.slice(-6).map((m) => ({
-            role: m.role === "doctor" ? "user" : m.role === "assistant" ? "assistant" : "user",
-            content: m.content || m.text,
-          })),
-          { role: "user", content: query.trim() },
-        ];
-
-        const chatCompletion = await client.chat.completions.create({
-          model: "meta-llama/Llama-3.1-8B-Instruct",
-          messages,
-          temperature: 0.3,
-          max_tokens: 1000,
-        });
-
-        reply = chatCompletion.choices[0]?.message?.content?.trim();
-      } catch (llmErr) {
-        console.warn("LLM API generation failed, generating smart clinical response:", llmErr.message);
-      }
-    }
+    let reply = await callHfChatCompletion({
+      context: "DoctorAssistant",
+      messages,
+      temperature: 0.3,
+      maxTokens: 1000,
+    });
 
     if (!reply) {
       reply = this._buildTargetedFallback({

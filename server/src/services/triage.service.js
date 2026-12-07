@@ -459,34 +459,28 @@ export class TriageService {
       }
     } else {
       try {
-        const { OpenAI } = await import("openai");
-        if (process.env.HF_TOKEN) {
-          const client = new OpenAI({
-            baseURL: "https://router.huggingface.co/v1",
-            apiKey: process.env.HF_TOKEN,
-          });
+        const { callHfChatCompletion } = await import("../ai/hfRouterClient.js");
 
-          const formattedHistory = previousMessages.map((m) => ({
-            role: m.role === "assistant" ? "assistant" : "user",
-            content: m.content,
-          }));
+        const formattedHistory = previousMessages.map((m) => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: m.content,
+        }));
 
-          const chatCompletion = await client.chat.completions.create({
-            model: "meta-llama/Llama-3.1-8B-Instruct",
-            messages: [
-              {
-                role: "system",
-                content:
-                  "You are a professional, empathetic clinical AI assistant for E-Sanjeevani. If the patient describes symptoms that appear low or medium in urgency/severity, you MUST prescribe safe, practical homemade remedies (such as ginger-tulsi tea, hydration, warm gargles, honey, steam inhalation, and rest) and recommend they book a consultation with our verified doctors on E-Sanjeevani.",
-              },
-              ...formattedHistory,
-            ],
-          });
+        const llmReply = await callHfChatCompletion({
+          context: "TriageService",
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a professional, empathetic clinical AI assistant for E-Sanjeevani. If the patient describes symptoms that appear low or medium in urgency/severity, you MUST prescribe safe, practical homemade remedies (such as ginger-tulsi tea, hydration, warm gargles, honey, steam inhalation, and rest) and recommend they book a consultation with our verified doctors on E-Sanjeevani.",
+            },
+            ...formattedHistory,
+          ],
+        });
 
-          aiResponseText = chatCompletion.choices[0]?.message?.content || "Thank you for sharing your symptoms. Please consult a doctor for advice.";
-        } else {
-          aiResponseText = "I have received your message. For mild to moderate symptoms, ensure adequate hydration, rest, and warm fluids like ginger-tulsi tea. Please consult an available doctor if symptoms persist.";
-        }
+        aiResponseText =
+          llmReply ||
+          "I have received your message. For mild to moderate symptoms, ensure adequate hydration, rest, and warm fluids like ginger-tulsi tea. Please consult an available doctor if symptoms persist.";
 
         // Recommend top doctor matching symptoms and location
         const recResult = await findBestDoctorForPatient({
@@ -513,7 +507,7 @@ export class TriageService {
           aiResponseText += `\n\n${recResult.recommendationText}`;
         }
       } catch (err) {
-        console.error("HuggingFace OpenAI chat error:", err.message);
+        console.error("[TriageService] Unexpected chat pipeline error:", err.message);
         aiResponseText = "I received your message. Please share details on symptom duration and severity so I can provide guidance.";
       }
     }

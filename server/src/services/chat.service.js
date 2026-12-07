@@ -1,4 +1,4 @@
-import { OpenAI } from "openai";
+import { callHfChatCompletion } from "../ai/hfRouterClient.js";
 import { ChatRepository } from "../repositories/chat.repository.js";
 import { ConsultationRepository } from "../repositories/consultation.repository.js";
 import { TriageService } from "./triage.service.js";
@@ -38,30 +38,13 @@ export class ChatService {
       city: city || userLocation?.city,
     });
 
-    if (!process.env.HF_TOKEN) {
-      console.error("HF_TOKEN environment variable is not set");
-      let reply = "I received your medical inquiry. Please consult a qualified specialist for comprehensive assessment.";
-      if (recResult?.recommendationText) {
-        reply += `\n\n${recResult.recommendationText}`;
-      }
-      return {
-        reply,
-        recommendedDoctor: recResult?.doctor || null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-
-    const client = new OpenAI({
-      baseURL: "https://router.huggingface.co/v1",
-      apiKey: process.env.HF_TOKEN,
-    });
-
-    const chatCompletion = await client.chat.completions.create({
-      model: "meta-llama/Llama-3.1-8B-Instruct",
+    const llmReply = await callHfChatCompletion({
+      context: "ChatService",
       messages: [
         {
           role: "system",
-          content: "You are a professional, empathetic clinical AI assistant. Provide helpful, accurate medical triage and health education. Always advise the patient to consult a doctor for serious symptoms.",
+          content:
+            "You are a professional, empathetic clinical AI assistant. Provide helpful, accurate medical triage and health education. Always advise the patient to consult a doctor for serious symptoms.",
         },
         {
           role: "user",
@@ -70,7 +53,9 @@ export class ChatService {
       ],
     });
 
-    let reply = chatCompletion.choices[0].message.content;
+    let reply =
+      llmReply ||
+      "I received your medical inquiry. Please consult a qualified specialist for comprehensive assessment.";
     if (recResult?.recommendationText && !reply.toLowerCase().includes("recommended doctor")) {
       reply += `\n\n${recResult.recommendationText}`;
     }

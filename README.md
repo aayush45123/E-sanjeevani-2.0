@@ -190,7 +190,8 @@ Create `.env` files inside `client/`, `server/`, and optionally `ai-model/` usin
 | `CLIENT_URL` | No | `http://localhost:5173` | Additional allowed origin appended to Express and Socket.IO CORS allowlists |
 | `FRONTEND_URL` | No | `http://localhost:5173` | Base frontend URL used in email notification links |
 | `PYTHON_AI_URL` | No | `http://127.0.0.1:8000` | Base URL of the Python ML microservice (`ai-model`) |
-| `HF_TOKEN` | No | — | Hugging Face API token for `meta-llama/Llama-3.1-8B-Instruct` via `https://router.huggingface.co/v1` |
+| `HF_TOKEN` | No | — | Hugging Face API token used by `https://router.huggingface.co/v1/chat/completions` |
+| `HF_MEDICAL_MODEL` | No | `meta-llama/Llama-3.1-8B-Instruct` | Hugging Face Router chat completion model override |
 | `ACCESS_TOKEN_TTL` | No | `15m` | Access JWT expiration duration |
 | `REFRESH_TOKEN_TTL_DAYS` | No | `30` | Database refresh token lifetime in days |
 | `ACCESS_COOKIE_NAME` | No | `access_token` | Cookie name storing the access JWT |
