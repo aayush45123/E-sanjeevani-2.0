@@ -545,12 +545,13 @@ export default function PatientDashboard() {
 
       const assessment = data.assessment || (data.top_ranking ? {
         prediction: data.top_ranking[0]?.disease?.replace(/_/g, " ") || "Fever Assessment",
-        confidence: Math.round((data.top_ranking[0]?.score || 0) * 100),
+        confidence: data.overall_confidence ?? (data.top_ranking[0]?.score != null ? Math.round(data.top_ranking[0].score * 100) : null),
+        isProvisional: Boolean(data.isProvisionalRuleAssessment),
         riskLevel: data.red_flag_alert ? "Critical" : "Moderate",
         summary: data.red_flag_alert ? (data.red_flag_message || "High risk warning") : (data.primary_explanation?.join(". ") || data.recommended_action || "Fever differential analysis completed."),
         topMatches: (data.top_ranking || []).map((m) => ({
           disease: m.disease ? m.disease.replace(/_/g, " ") : (m.label || "Condition"),
-          probability: Math.round((m.score || 0) * 100),
+          probability: m.confidence_pct != null ? Math.round(m.confidence_pct) : (m.score != null ? Math.round(m.score * 100) : null),
         })),
         recommendations: data.recommended_action ? [data.recommended_action] : ["Consult a physician for clinical evaluation."],
         suggestedSpecialist: "General Physician",
@@ -559,15 +560,20 @@ export default function PatientDashboard() {
 
       if (data.success && assessment) {
         const a = assessment;
+        const hasConfidence = typeof a.confidence === "number" && a.confidence > 0;
         let md = `## Fever Assessment Report\n\n`;
-        md += `**Primary Suspect:** ${a.prediction} (${a.confidence}% confidence)\n`;
+        md += hasConfidence
+          ? `**Primary Suspect:** ${a.prediction} (${Math.round(a.confidence)}% confidence)\n`
+          : `**Primary Suspect:** ${a.prediction} (Provisional Clinical Rule Assessment)\n`;
         md += `**Risk Level:** ${a.riskLevel}\n\n`;
         md += `### Clinical Summary\n${a.summary}\n\n`;
 
         if (a.topMatches && a.topMatches.length > 1) {
           md += `### Differential Probabilities\n`;
           a.topMatches.forEach((m) => {
-            md += `• **${m.disease}**: ${m.probability}%\n`;
+            md += m.probability != null && m.probability > 0
+              ? `• **${m.disease}**: ${m.probability}%\n`
+              : `• **${m.disease}**\n`;
           });
           md += `\n`;
         }

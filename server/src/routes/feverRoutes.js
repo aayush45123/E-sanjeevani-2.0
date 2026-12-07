@@ -329,19 +329,34 @@ router.post("/assess", async (req, res) => {
     }
 
     // 3. Format structured assessment object for frontend widgets
+    const isProvisional = Boolean(data.isProvisionalRuleAssessment);
     const topMatch = data.top_ranking?.[0];
     const topDiseaseName = data.primary_condition || (topMatch?.disease
       ? topMatch.disease.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
       : (data.red_flag_alert ? "High Risk Alert" : "Inconclusive Assessment"));
-    const confidencePct = data.overall_confidence || (topMatch?.score ? Math.round(topMatch.score * 100) : (data.red_flag_alert ? 95 : 0));
+
+    const rawConfidence =
+      data.overall_confidence ??
+      data.assessments?.[0]?.confidence_pct ??
+      (topMatch?.confidence_pct != null
+        ? topMatch.confidence_pct
+        : topMatch?.score != null
+          ? Math.round(topMatch.score * 100)
+          : null);
+    const confidencePct = isProvisional
+      ? null
+      : (rawConfidence ?? (data.red_flag_alert ? 95 : null));
 
     data.assessment = {
       prediction: topDiseaseName,
       category: data.primary_category || "fever",
       confidence: confidencePct,
+      isProvisional,
       riskLevel: data.red_flag_alert
         ? "Critical"
-        : (confidencePct >= 75 ? "Moderate" : "Low"),
+        : isProvisional
+          ? "Moderate"
+          : (confidencePct >= 75 ? "Moderate" : "Low"),
       summary: data.red_flag_alert
         ? (data.red_flag_message || "Critical warning signs detected. Seek immediate emergency care.")
         : (data.primary_explanation?.join(". ") || "Differential analysis completed based on reported symptoms."),
@@ -349,7 +364,12 @@ router.post("/assess", async (req, res) => {
         disease: r.disease
           ? r.disease.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
           : (r.label || "Condition"),
-        probability: Math.round((r.score || 0) * 100),
+        probability:
+          r.confidence_pct != null
+            ? Math.round(r.confidence_pct)
+            : r.score != null
+              ? Math.round(r.score * 100)
+              : null,
       })),
       recommendations: data.recommended_action
         ? [data.recommended_action]
