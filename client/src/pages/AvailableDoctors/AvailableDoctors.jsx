@@ -12,7 +12,6 @@ import {
   Stethoscope,
   Building2,
   Award,
-  GraduationCap,
   Clock,
   Languages,
   ShieldCheck,
@@ -307,11 +306,11 @@ export default function AvailableDoctors() {
           <div className={styles.headerBadges}>
             {distanceKm !== null && (
               <span className={styles.distanceBadge}>
-                <MapPin size={11} /> {distanceKm.toFixed(1)} km away
+                <MapPin size={14} strokeWidth={1.5} /> {distanceKm.toFixed(1)} km away
               </span>
             )}
             <span className={styles.verifiedBadge}>
-              <ShieldCheck size={12} /> Verified
+              <ShieldCheck size={14} strokeWidth={1.5} /> Verified
             </span>
           </div>
         </div>
@@ -325,14 +324,14 @@ export default function AvailableDoctors() {
                 <span className={styles.specializationText}>{spec}</span>
                 {doc.superSpecialization && (
                   <span className={styles.superSpecializationText}>
-                    • {doc.superSpecialization}
+                    · {doc.superSpecialization}
                   </span>
                 )}
               </div>
             </div>
 
             <div className={styles.ratingBadge}>
-              <Star size={13} fill="#f59e0b" color="#f59e0b" />
+              <Star size={14} strokeWidth={1.5} className={styles.ratingStarIcon} />
               <span className={styles.ratingScore}>{ratingScore}</span>
               <span className={styles.ratingCount}>
                 ({reviewCount}{typeof reviewCount === "number" ? " reviews" : ""})
@@ -344,17 +343,17 @@ export default function AvailableDoctors() {
           <div className={styles.detailsList}>
             {/* Experience & Qualification */}
             <div className={styles.detailRow}>
-              <Award size={14} className={styles.detailIcon} />
+              <Award size={14} strokeWidth={1.5} className={styles.detailIcon} />
               <span className={styles.detailText}>
-                <strong>{expYears !== null ? `${expYears} yrs exp.` : "Experienced"}</strong>
-                {qualification ? ` • ${qualification}` : " • Registered Specialist"}
+                <strong>{expYears !== null ? `${expYears} yrs exp` : "Experienced"}</strong>
+                {qualification ? ` · ${qualification}` : " · Registered specialist"}
               </span>
             </div>
 
             {/* Hospital / Clinic & City */}
             {(doc.hospitalName || locationText) && (
               <div className={styles.detailRow}>
-                <Building2 size={14} className={styles.detailIcon} />
+                <Building2 size={14} strokeWidth={1.5} className={styles.detailIcon} />
                 <span
                   className={styles.detailText}
                   title={`${doc.hospitalName || ""} ${locationText ? `(${locationText})` : ""}`}
@@ -370,11 +369,11 @@ export default function AvailableDoctors() {
             {/* Available Timings & Working Days */}
             {(timingsText || daysText) && (
               <div className={styles.detailRow}>
-                <Clock size={14} className={styles.detailIcon} />
+                <Clock size={14} strokeWidth={1.5} className={styles.detailIcon} />
                 <span className={styles.detailText}>
-                  {timingsText || "Available Today"}
+                  {timingsText || "Available today"}
                   {daysText && (
-                    <span className={styles.subtleDays}> • {daysText}</span>
+                    <span className={styles.subtleDays}> · {daysText}</span>
                   )}
                 </span>
               </div>
@@ -383,7 +382,7 @@ export default function AvailableDoctors() {
             {/* Languages Spoken */}
             {languagesList.length > 0 && (
               <div className={styles.detailRow}>
-                <Languages size={14} className={styles.detailIcon} />
+                <Languages size={14} strokeWidth={1.5} className={styles.detailIcon} />
                 <div className={styles.languagesContainer}>
                   {languagesList.slice(0, 3).map((lang, idx) => (
                     <span key={idx} className={styles.langPill}>
@@ -402,21 +401,21 @@ export default function AvailableDoctors() {
 
           {/* Consultation Modes Supported */}
           <div className={styles.modesRow}>
-            <span className={styles.modesLabel}>Consultation:</span>
+            <span className={styles.modesLabel}>Consultation modes</span>
             <div className={styles.modesBadges}>
               {modes.includes("video") && (
                 <span className={styles.modeBadge} title="Video Consult Available">
-                  <Video size={11} /> Video
+                  <Video size={14} strokeWidth={1.5} /> Video
                 </span>
               )}
               {modes.includes("call") && (
                 <span className={styles.modeBadge} title="Audio Call Available">
-                  <Phone size={11} /> Audio
+                  <Phone size={14} strokeWidth={1.5} /> Audio
                 </span>
               )}
               {modes.includes("chat") && (
                 <span className={styles.modeBadge} title="Chat Consult Available">
-                  <MessageSquare size={11} /> Chat
+                  <MessageSquare size={14} strokeWidth={1.5} /> Chat
                 </span>
               )}
             </div>
@@ -426,7 +425,7 @@ export default function AvailableDoctors() {
         {/* Card Footer: Fees & Action Buttons */}
         <div className={styles.cardFooter}>
           <div className={styles.feeBlock}>
-            <span className={styles.feeLabel}>Fee</span>
+            <span className={styles.feeLabel}>Consultation fee</span>
             <div className={styles.feeAmount}>
               {feeValue !== null && feeValue > 0 ? (
                 <>
@@ -435,7 +434,7 @@ export default function AvailableDoctors() {
                   <span className={styles.feePeriod}>/ session</span>
                 </>
               ) : (
-                <span className={styles.feeFree}>Free Consult</span>
+                <span className={styles.feeFree}>Free consultation</span>
               )}
             </div>
           </div>
@@ -447,7 +446,7 @@ export default function AvailableDoctors() {
               title="Quick Video Consultation"
               onClick={() => handleBookAppt(doc, "video")}
             >
-              <Video size={15} />
+              <Video size={16} strokeWidth={1.5} />
             </button>
             <button
               type="button"
@@ -455,15 +454,15 @@ export default function AvailableDoctors() {
               title="Quick Audio Consultation"
               onClick={() => handleBookAppt(doc, "call")}
             >
-              <Phone size={15} />
+              <Phone size={16} strokeWidth={1.5} />
             </button>
             <button
               type="button"
               className={styles.bookApptBtn}
               onClick={() => handleBookAppt(doc)}
             >
-              <span>Book Appt</span>
-              <Calendar size={13} />
+              <span>Book appointment</span>
+              <Calendar size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -479,20 +478,11 @@ export default function AvailableDoctors() {
         <div className={styles.contentWrapper}>
           {/* Header */}
           <div className={styles.pageHeader}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                flexWrap: "wrap",
-                gap: "16px",
-              }}
-            >
+            <div className={styles.pageHeaderRow}>
               <div>
-                <h1 className={styles.pageTitle}>Available Doctors</h1>
+                <h1 className={styles.pageTitle}>Available doctors</h1>
                 <p className={styles.pageSubtitle}>
-                  Section-wise directory of verified specialists available for
-                  teleconsultation.
+                  Browse verified specialists by department or proximity for teleconsultation
                 </p>
               </div>
 
@@ -506,7 +496,7 @@ export default function AvailableDoctors() {
                   onClick={() => setViewMode("sections")}
                   title="Group doctors by department section"
                 >
-                  <Layers size={14} /> Section-Wise
+                  <Layers size={14} strokeWidth={1.5} /> Section-wise
                 </button>
                 <button
                   type="button"
@@ -516,7 +506,7 @@ export default function AvailableDoctors() {
                   onClick={() => setViewMode("grid")}
                   title="View all doctors in standard grid"
                 >
-                  <LayoutGrid size={14} /> Grid View
+                  <LayoutGrid size={14} strokeWidth={1.5} /> Grid view
                 </button>
               </div>
             </div>
@@ -531,7 +521,7 @@ export default function AvailableDoctors() {
               }`}
               onClick={() => setSelectedSpecialty("all")}
             >
-              <span>All Sections</span>
+              <span>All sections</span>
               <span className={styles.pillBadge}>{allDoctors.length}</span>
             </button>
             {allSpecialties.map((spec) => {
@@ -547,7 +537,7 @@ export default function AvailableDoctors() {
                   }`}
                   onClick={() => setSelectedSpecialty(spec)}
                 >
-                  <Stethoscope size={12} />
+                  <Stethoscope size={14} strokeWidth={1.5} />
                   <span>{spec}</span>
                   {count > 0 && (
                     <span className={styles.pillBadge}>{count}</span>
@@ -560,10 +550,10 @@ export default function AvailableDoctors() {
           {/* Filter Toolbar */}
           <div className={styles.filterToolbar}>
             <div className={styles.searchBox}>
-              <Search size={16} className={styles.searchIcon} />
+              <Search size={16} strokeWidth={1.5} className={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Search by doctor name or department..."
+                placeholder="Search by doctor name or department"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={styles.searchInput}
@@ -576,7 +566,7 @@ export default function AvailableDoctors() {
                 onChange={(e) => setSelectedSpecialty(e.target.value)}
                 className={styles.selectInput}
               >
-                <option value="all">All Departments / Specialties</option>
+                <option value="all">All departments</option>
                 {allSpecialties.map((spec) => (
                   <option key={spec} value={spec}>
                     {spec}
@@ -592,19 +582,19 @@ export default function AvailableDoctors() {
               onClick={handleToggleNearMe}
               disabled={locationLoading}
             >
-              <MapPin size={15} />
+              <MapPin size={16} strokeWidth={1.5} />
               {locationLoading
-                ? "Locating..."
+                ? "Locating"
                 : showNearMe
-                ? "Showing Nearby Doctors"
-                : "Doctors Near Me"}
+                ? "Showing nearby doctors"
+                : "Doctors near me"}
             </button>
           </div>
 
           {/* Doctors Listing */}
           {filteredDoctors.length === 0 ? (
             <div className={styles.emptyState}>
-              <p>No doctors found matching the selected section or search query.</p>
+              <p>No doctors match the selected section or search query</p>
               {(searchQuery || selectedSpecialty !== "all" || showNearMe) && (
                 <button
                   className={styles.resetBtn}
@@ -614,7 +604,7 @@ export default function AvailableDoctors() {
                     setShowNearMe(false);
                   }}
                 >
-                  <RefreshCw size={14} /> Reset Filters
+                  <RefreshCw size={14} strokeWidth={1.5} /> Reset filters
                 </button>
               )}
             </div>
@@ -627,10 +617,10 @@ export default function AvailableDoctors() {
                   <section key={sectionName} className={styles.sectionGroup}>
                     <div className={styles.sectionHeader}>
                       <div className={styles.sectionTitleGroup}>
-                        <Stethoscope size={18} color="#0ea5a4" />
+                        <Stethoscope size={16} strokeWidth={1.5} className={styles.sectionIcon} />
                         <h2 className={styles.sectionTitle}>{sectionName}</h2>
                         <span className={styles.sectionBadge}>
-                          {sectionDoctors.length} {sectionDoctors.length === 1 ? "Doctor" : "Doctors"} Available
+                          {sectionDoctors.length} {sectionDoctors.length === 1 ? "doctor" : "doctors"} available
                         </span>
                       </div>
                     </div>

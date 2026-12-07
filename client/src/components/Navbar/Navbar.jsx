@@ -1,6 +1,7 @@
 // Navbar.jsx — Minimal SaaS nav (Every AI / Linear style)
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import styles from "./Navbar.module.css";
 import { performLogout } from "../../utils/auth";
 
@@ -54,13 +55,13 @@ const Navbar = () => {
               Platform
             </a>
             <a href="#triage" className={styles.link}>
-              AI Triage
+              AI triage
             </a>
             <a href="#how-it-works" className={styles.link}>
               How it works
             </a>
             <a href="#doctors" className={styles.link}>
-              For Doctors
+              For doctors
             </a>
           </div>
 
@@ -86,14 +87,14 @@ const Navbar = () => {
                     onClick={() => navigate("/auth")}
                     id="nav-login"
                   >
-                    Login
+                    Log in
                   </button>
                   <button
                     className={styles.btnDark}
                     onClick={() => navigate("/auth")}
                     id="nav-signup"
                   >
-                    Sign Up
+                    Sign up
                   </button>
                 </>
               )}
@@ -107,29 +108,9 @@ const Navbar = () => {
             aria-label="Toggle menu"
           >
             {isMobileMenuOpen ? (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <X size={18} strokeWidth={1.5} />
             ) : (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              <Menu size={18} strokeWidth={1.5} />
             )}
           </button>
         </div>
@@ -149,7 +130,7 @@ const Navbar = () => {
               className={styles.mobileLink}
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              AI Triage
+              AI triage
             </a>
             <a
               href="#how-it-works"
@@ -163,7 +144,7 @@ const Navbar = () => {
               className={styles.mobileLink}
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              For Doctors
+              For doctors
             </a>
             <div className={styles.mobileDivider} />
             {isLoggedIn ? (
@@ -179,13 +160,13 @@ const Navbar = () => {
                   className={styles.mobileGhost}
                   onClick={() => navigate("/auth")}
                 >
-                  Login
+                  Log in
                 </button>
                 <button
                   className={styles.mobileDark}
                   onClick={() => navigate("/auth")}
                 >
-                  Sign Up
+                  Sign up
                 </button>
               </>
             )}

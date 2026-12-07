@@ -1,228 +1,238 @@
-/* Navbar.module.css — Premium SaaS navigation */
+/* ==========================================================================
+   Navbar.module.css — Clinical Slate & Teal Navigation Bar
+   ========================================================================== */
 
-/* ── Base ─────────────────────────────────────── */
 .nav {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
-  background: rgba(252, 252, 253, 0.9);
-  border-bottom: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   transition:
-    border-color var(--duration) var(--ease),
-    background var(--duration) var(--ease),
-    backdrop-filter var(--duration) var(--ease);
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav.scrolled {
-  border-bottom-color: var(--border);
-  background: rgba(252, 252, 253, 0.97);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+  background: #ffffff;
 }
 
-/* ── Inner ───────────────────────────────────── */
 .inner {
   max-width: var(--content-width, 1100px);
   margin: 0 auto;
   height: 56px;
-  padding: 0 var(--sp-6);
+  padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: var(--sp-8);
+  gap: 32px;
 }
 
-/* ── Logo ────────────────────────────────────── */
 .logo {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   flex-shrink: 0;
   text-decoration: none;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.logo:hover { opacity: 0.8; }
+.logo:hover {
+  opacity: 0.85;
+}
 
 .logoImg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .logoText {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.03em;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: -0.02em;
 }
 
-/* ── Links ───────────────────────────────────── */
 .links {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: 4px;
   flex: 1;
 }
 
 .link {
-  padding: var(--sp-2) var(--sp-3);
-  font-size: var(--text-sm);
+  padding: 8px 12px;
+  font-size: 14px;
   font-weight: 400;
-  color: var(--text-tertiary);
-  border-radius: var(--radius-md);
+  color: #475569;
+  border-radius: 8px;
   transition:
-    color var(--duration-fast) var(--ease),
-    background var(--duration-fast) var(--ease);
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
 
 .link:hover {
-  color: var(--text-primary);
-  background: var(--bg-subtle);
+  color: #0f172a;
+  background: #f8fafc;
 }
 
-/* ── Actions ─────────────────────────────────── */
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .btnGhost {
-  padding: 7px 14px;
-  font-size: var(--text-sm);
-  font-weight: 400;
-  color: var(--text-tertiary);
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   cursor: pointer;
   transition:
-    color var(--duration-fast) var(--ease),
-    background var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btnGhost:hover {
-  color: var(--text-primary);
-  background: var(--bg-subtle);
+  color: #0f172a;
+  background: #f1f5f9;
 }
 
 .btnDark {
-  padding: 7px 16px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--white);
-  background: var(--slate-900);
-  border: 1px solid var(--slate-900);
-  border-radius: var(--radius-full);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #0d7473;
+  border: 1px solid #0d7473;
+  border-radius: 8px;
   cursor: pointer;
   transition:
-    opacity var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btnDark:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
+  background: #0a5c5b;
+  border-color: #0a5c5b;
 }
 
-.btnDark:active { transform: scale(0.98); }
+.btnDark:active {
+  transform: scale(0.98);
+}
 
-/* ── Mobile toggle ───────────────────────────── */
 .toggle {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #0f172a;
   cursor: pointer;
   margin-left: auto;
   flex-shrink: 0;
-  transition: background var(--duration-fast) var(--ease);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.toggle:hover { background: var(--bg-subtle); }
+.toggle:hover {
+  background: #f1f5f9;
+}
 
-/* ── Mobile Menu ─────────────────────────────── */
 .mobileMenu {
-  border-top: 1px solid var(--border);
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 12px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
-  background: rgba(252, 252, 253, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: 4px;
+  background: #ffffff;
 }
 
 .mobileLink {
   display: block;
-  padding: var(--sp-2) var(--sp-3);
-  font-size: var(--text-base);
-  color: var(--text-tertiary);
-  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #475569;
+  border-radius: 8px;
+  text-decoration: none;
   transition:
-    background var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mobileLink:hover {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+  background: #f8fafc;
+  color: #0f172a;
 }
 
 .mobileDivider {
   height: 1px;
-  background: var(--border);
-  margin: var(--sp-2) 0;
+  background: rgba(15, 23, 42, 0.08);
+  margin: 8px 0;
 }
 
 .mobileGhost {
-  padding: var(--sp-3);
-  font-size: var(--text-base);
+  padding: 10px 12px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
   cursor: pointer;
   text-align: center;
-  transition: all var(--duration-fast) var(--ease);
+  transition:
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mobileGhost:hover {
-  border-color: var(--slate-300);
-  background: var(--bg-subtle);
+  border-color: rgba(15, 23, 42, 0.24);
+  background: #f8fafc;
 }
 
 .mobileDark {
-  padding: var(--sp-3);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--white);
-  background: var(--slate-900);
-  border: none;
-  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #0d7473;
+  border: 1px solid #0d7473;
+  border-radius: 8px;
   cursor: pointer;
   text-align: center;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mobileDark:hover { opacity: 0.85; }
+.mobileDark:hover {
+  background: #0a5c5b;
+  border-color: #0a5c5b;
+}
 
-/* ── Responsive ──────────────────────────────── */
 @media (max-width: 768px) {
-  .links { display: none; }
-  .actions { display: none; }
-  .toggle { display: flex; }
+  .links {
+    display: none;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  .toggle {
+    display: flex;
+  }
 }

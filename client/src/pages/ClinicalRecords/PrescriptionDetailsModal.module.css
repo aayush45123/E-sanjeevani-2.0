@@ -1,14 +1,32 @@
+/* ==========================================================================
+   PrescriptionDetailsModal.module.css
+   Aligned with ClinicalRecords — neutral slate ramp + clinical teal (#0d7473)
+   ========================================================================== */
+
 .modalOverlay {
+  --pdm-bg: #f8fafc;
+  --pdm-surface: #ffffff;
+  --pdm-subtle: #f1f5f9;
+  --pdm-border: rgba(15, 23, 42, 0.08);
+  --pdm-border-strong: rgba(15, 23, 42, 0.16);
+  --pdm-text-primary: #0f172a;
+  --pdm-text-secondary: #475569;
+  --pdm-text-muted: #64748b;
+  --pdm-accent: #0d7473;
+  --pdm-accent-hover: #0a5c5b;
+  --pdm-accent-tint: rgba(13, 116, 115, 0.08);
+  --pdm-accent-border: rgba(13, 116, 115, 0.24);
+  --pdm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.45);
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 180ms var(--pdm-ease);
 }
 
 @keyframes fadeIn {
@@ -17,21 +35,22 @@
 }
 
 .modalContainer {
-  background: #ffffff;
+  background: var(--pdm-surface);
   border-radius: 16px;
   width: 100%;
   max-width: 720px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
-  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--pdm-border);
   overflow: hidden;
-  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font);
+  animation: slideUp 240ms var(--pdm-ease);
 }
 
 @keyframes slideUp {
-  from { transform: translateY(16px); opacity: 0; }
+  from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
@@ -39,9 +58,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid #f1f5f9;
-  background: #f8fafc;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--pdm-border);
+  background: var(--pdm-bg);
 }
 
 .headerTitleBox {
@@ -51,45 +70,49 @@
 }
 
 .headerIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #ecfdf5;
-  color: #059669;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--pdm-accent-tint);
+  color: var(--pdm-accent);
+  border: 1px solid var(--pdm-accent-border);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .modalTitle {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pdm-text-primary);
   margin: 0;
+  letter-spacing: 0;
 }
 
 .modalSubtitle {
-  font-size: 0.8rem;
-  color: #64748b;
-  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--pdm-text-muted);
+  margin: 4px 0 0 0;
 }
 
 .closeBtn {
   background: transparent;
   border: none;
-  color: #64748b;
-  padding: 6px;
+  color: var(--pdm-text-muted);
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--pdm-ease), color 150ms var(--pdm-ease);
 }
 
 .closeBtn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--pdm-subtle);
+  color: var(--pdm-text-primary);
 }
 
 .modalBody {
@@ -105,10 +128,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  background: #f8fafc;
+  background: var(--pdm-bg);
   padding: 16px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pdm-border);
 }
 
 @media (max-width: 600px) {
@@ -124,57 +147,59 @@
 }
 
 .infoLabel {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pdm-text-muted);
 }
 
 .infoValue {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pdm-text-primary);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .infoSub {
-  font-size: 0.8rem;
-  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--pdm-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Diagnosis Banner */
 .diagnosisCard {
-  background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
-  border: 1px solid #bfdbfe;
+  background: var(--pdm-bg);
+  border: 1px solid var(--pdm-border);
+  border-left: 2px solid var(--pdm-accent);
   padding: 16px;
   border-radius: 12px;
 }
 
 .diagnosisTag {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #1e40af;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pdm-accent);
   margin-bottom: 4px;
   display: block;
 }
 
 .diagnosisHeading {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #1e3a8a;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pdm-text-primary);
   margin: 0;
+  letter-spacing: 0;
 }
 
 /* Medicine Section */
 .medSection {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sectionHeader {
@@ -184,70 +209,89 @@
 }
 
 .sectionTitle {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pdm-text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .medTableWrapper {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
+  border: 1px solid var(--pdm-border);
+  border-radius: 12px;
+  overflow-x: auto;
 }
 
 .medTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 13px;
   text-align: left;
 }
 
 .medTable th {
-  background: #f1f5f9;
-  color: #475569;
-  font-weight: 700;
-  padding: 10px 14px;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--pdm-bg);
+  color: var(--pdm-text-muted);
+  font-weight: 500;
+  padding: 12px 16px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--pdm-border);
 }
 
 .medTable td {
-  padding: 12px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pdm-border);
+  color: var(--pdm-text-secondary);
   vertical-align: top;
+  font-variant-numeric: tabular-nums;
 }
 
 .medTable tr:last-child td {
   border-bottom: none;
 }
 
+.medIndexCell {
+  color: var(--pdm-text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 .medNameCell {
-  font-weight: 600;
-  color: #0f172a;
+  font-weight: 500;
+  color: var(--pdm-text-primary);
+}
+
+.medDosageCell {
+  font-weight: 500;
+  color: var(--pdm-text-primary);
 }
 
 .medInstructionSub {
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 3px;
-  font-style: italic;
+  font-size: 12px;
+  color: var(--pdm-text-muted);
+  margin-top: 4px;
 }
 
 .routeBadge {
-  background: #f1f5f9;
-  color: #475569;
-  padding: 2px 8px;
+  background: var(--pdm-subtle);
+  color: var(--pdm-text-secondary);
+  border: 1px solid var(--pdm-border);
+  padding: 4px 8px;
   border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   display: inline-block;
+  text-transform: capitalize;
+}
+
+.emptyMedText {
+  margin: 0;
+  color: var(--pdm-text-muted);
+  font-size: 13px;
 }
 
 /* Detail Block */
@@ -258,33 +302,54 @@
 }
 
 .detailCard {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--pdm-bg);
+  border: 1px solid var(--pdm-border);
+  border-radius: 12px;
   padding: 12px 16px;
 }
 
 .detailCardLabel {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pdm-text-muted);
   margin-bottom: 4px;
   display: block;
 }
 
 .detailCardText {
-  font-size: 0.9rem;
-  color: #1e293b;
+  font-size: 13px;
+  color: var(--pdm-text-primary);
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+.followUpCard {
+  background: var(--pdm-accent-tint);
+  border-color: var(--pdm-accent-border);
+  border-left: 2px solid var(--pdm-accent);
+}
+
+.followUpLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pdm-accent);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.followUpText {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pdm-text-primary);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Modal Footer */
 .modalFooter {
   padding: 16px 24px;
-  border-top: 1px solid #f1f5f9;
-  background: #f8fafc;
+  border-top: 1px solid var(--pdm-border);
+  background: var(--pdm-bg);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -292,37 +357,56 @@
   gap: 12px;
 }
 
+.archiveNote {
+  font-size: 12px;
+  color: var(--pdm-text-muted);
+}
+
 .downloadPdfBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
-  background: #2563eb;
-  color: #ffffff;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--pdm-accent);
+  color: var(--pdm-surface);
+  border: 1px solid var(--pdm-accent);
   border-radius: 8px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.15s ease;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background-color 150ms var(--pdm-ease), border-color 150ms var(--pdm-ease), transform 150ms var(--pdm-ease);
 }
 
-.downloadPdfBtn:hover {
-  background: #1d4ed8;
+.downloadPdfBtn:hover:not(:disabled) {
+  background: var(--pdm-accent-hover);
+  border-color: var(--pdm-accent-hover);
+}
+
+.downloadPdfBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.downloadPdfBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .closeModalBtn {
-  padding: 9px 18px;
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--pdm-surface);
+  color: var(--pdm-text-primary);
+  border: 1px solid var(--pdm-border-strong);
   border-radius: 8px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--pdm-ease), border-color 150ms var(--pdm-ease);
 }
 
 .closeModalBtn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--pdm-subtle);
 }

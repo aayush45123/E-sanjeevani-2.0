@@ -1,35 +1,36 @@
-// HowItWorks.jsx — Minimal numbered steps, bordered row layout
+// HowItWorks.jsx — Numbered clinical consultation workflow
 import React from "react";
+import { Activity, Search, Video, FileText } from "lucide-react";
 import styles from "./HowItWorks.module.css";
 
 const steps = [
   {
     num: "01",
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><path d="M18 2l4 4-4 4M22 6h-4"/></svg>,
-    title: "Check Your Symptoms",
-    desc: "Answer guided questions in our AI triage system. Takes under 2 minutes.",
-    detail: "~2 min",
+    icon: <Activity size={18} strokeWidth={1.5} />,
+    title: "Submit symptom assessment",
+    desc: "Answer guided clinical triage questions to summarize symptoms and urgency.",
+    detail: "About 2 min",
   },
   {
     num: "02",
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>,
-    title: "Get Matched Instantly",
-    desc: "Our algorithm finds the right specialist based on your triage and availability.",
-    detail: "Real-time matching",
+    icon: <Search size={18} strokeWidth={1.5} />,
+    title: "Match with a specialist",
+    desc: "Review recommended clinicians filtered by specialty and real-time slot availability.",
+    detail: "Live slot matching",
   },
   {
     num: "03",
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>,
-    title: "Consult a Doctor",
-    desc: "Secure HD video consultation. No waiting rooms, no travel.",
+    icon: <Video size={18} strokeWidth={1.5} />,
+    title: "Join your consultation",
+    desc: "Connect over encrypted WebRTC video or audio directly from your browser.",
     detail: "End-to-end encrypted",
   },
   {
     num: "04",
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>,
-    title: "Get Your Prescription",
-    desc: "Receive digitally signed prescriptions and follow-up plan instantly.",
-    detail: "Digitally verified",
+    icon: <FileText size={18} strokeWidth={1.5} />,
+    title: "Receive digital prescription",
+    desc: "Access signed prescriptions, medication guidance, and follow-up reminders.",
+    detail: "Recorded in timeline",
   },
 ];
 
@@ -37,12 +38,14 @@ const HowItWorks = () => (
   <section className={styles.section} id="how-it-works">
     <div className={styles.container}>
       <div className={styles.header}>
-        <span className={styles.eyebrow}>How it works</span>
-        <h2 className={styles.title}>From symptom to prescription.</h2>
-        <p className={styles.subtitle}>Four simple steps. No paperwork. No waiting.</p>
+        <span className={styles.eyebrow}>Clinical workflow</span>
+        <h2 className={styles.title}>From symptom intake to prescription.</h2>
+        <p className={styles.subtitle}>
+          Four structured steps for patients and clinicians.
+        </p>
       </div>
       <div className={styles.steps}>
-        {steps.map(s => (
+        {steps.map((s) => (
           <div key={s.num} className={styles.step}>
             <div className={styles.stepNum}>{s.num}</div>
             <div className={styles.stepIcon}>{s.icon}</div>

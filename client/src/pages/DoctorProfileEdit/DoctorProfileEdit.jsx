@@ -4,15 +4,17 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { DoctorProfileEditSkeleton } from "../../components/Skeletons";
 import {
-  FiClock,
-  FiCalendar,
-  FiPlus,
-  FiX,
-  FiCheckCircle,
-  FiRepeat,
-  FiGrid,
-  FiList,
-} from "react-icons/fi";
+  Clock,
+  Calendar,
+  Plus,
+  X,
+  CheckCircle,
+  Repeat,
+  LayoutGrid,
+  User,
+  Briefcase,
+  FileText,
+} from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import styles from "./DoctorProfileEdit.module.css";
 import { doctorProfileApi, doctorAvailabilityApi } from "../../utils/api";
@@ -34,23 +36,23 @@ const WORKING_DAYS = [
 const MODE_OPTIONS = ["video", "call", "chat"];
 
 const SCHEDULE_TYPES = [
-  { key: "custom", label: "Custom Date", icon: FiCalendar },
-  { key: "weekly", label: "Weekly", icon: FiRepeat },
-  { key: "monthly", label: "Monthly", icon: FiGrid },
+  { key: "custom", label: "Custom date", icon: Calendar },
+  { key: "weekly", label: "Weekly", icon: Repeat },
+  { key: "monthly", label: "Monthly", icon: LayoutGrid },
 ];
 
 const WEEK_DURATIONS = [
-  { value: 2, label: "Next 2 Weeks" },
-  { value: 4, label: "Next 4 Weeks" },
-  { value: 8, label: "Next 8 Weeks" },
-  { value: 12, label: "Next 12 Weeks" },
+  { value: 2, label: "Next 2 weeks" },
+  { value: 4, label: "Next 4 weeks" },
+  { value: 8, label: "Next 8 weeks" },
+  { value: 12, label: "Next 12 weeks" },
 ];
 
 const MONTH_DAY_PRESETS = [
-  { key: "all", label: "All Days" },
-  { key: "weekdays", label: "Weekdays Only" },
-  { key: "weekends", label: "Weekends Only" },
-  { key: "custom", label: "Custom Days" },
+  { key: "all", label: "All days" },
+  { key: "weekdays", label: "Weekdays only" },
+  { key: "weekends", label: "Weekends only" },
+  { key: "custom", label: "Custom days" },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -119,7 +121,7 @@ function ScheduleTypeSelector({ value, onChange }) {
           }`}
           onClick={() => onChange(key)}
         >
-          <Icon size={14} className={styles.segmentIcon} />
+          <Icon size={14} strokeWidth={1.5} className={styles.segmentIcon} />
           <span>{label}</span>
         </button>
       ))}
@@ -132,8 +134,8 @@ function SlotEditor({ slots, onChange, onAdd, onRemove }) {
     <div className={styles.slotsWidget}>
       <div className={styles.slotsWidgetHeader}>
         <div className={styles.slotsWidgetTitle}>
-          <FiClock size={15} />
-          <span>Time Slots</span>
+          <Clock size={15} strokeWidth={1.5} />
+          <span>Time slots</span>
         </div>
         <span className={styles.slotBadge}>
           {slots.length} slot{slots.length !== 1 ? "s" : ""}
@@ -176,7 +178,7 @@ function SlotEditor({ slots, onChange, onAdd, onRemove }) {
                 onClick={() => onRemove(i)}
                 title="Remove slot"
               >
-                <FiX size={15} />
+                <X size={15} strokeWidth={1.5} />
               </button>
             ) : (
               <div className={styles.removeSlotPlaceholder} />
@@ -186,8 +188,8 @@ function SlotEditor({ slots, onChange, onAdd, onRemove }) {
       </div>
 
       <button type="button" className={styles.addSlotBtn} onClick={onAdd}>
-        <FiPlus size={16} />
-        <span>Add Another Slot</span>
+        <Plus size={15} strokeWidth={1.5} />
+        <span>Add another slot</span>
       </button>
     </div>
   );
@@ -510,7 +512,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
           {/* Header */}
           <div className={styles.pageHeader}>
             <div className={styles.headerText}>
-              <h1 className={styles.title}>Workspace Settings</h1>
+              <h1 className={styles.title}>Workspace settings</h1>
               <p className={styles.subtitle}>
                 Manage your professional identity and consultation schedule.
               </p>
@@ -520,13 +522,13 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
           {/* Toast Notifications */}
           {successMsg && (
             <div className={`${styles.toast} ${styles.toastSuccess}`}>
-              <FiCheckCircle size={16} />
+              <CheckCircle size={16} strokeWidth={1.5} />
               <span>{successMsg}</span>
             </div>
           )}
           {errorMsg && (
             <div className={`${styles.toast} ${styles.toastError}`}>
-              <FiX size={16} />
+              <X size={16} strokeWidth={1.5} />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -541,8 +543,8 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   onClick={() => handleTabSwitch(tab)}
                 >
                   {tab === "profile"
-                    ? "Profile Details"
-                    : "Availability Engine"}
+                    ? "Profile details"
+                    : "Availability engine"}
                 </button>
               ))}
             </div>
@@ -550,13 +552,17 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
 
           {/* ── PROFILE TAB ─────────────────────────────────────────────── */}
           {activeTab === "profile" && (
-            <form className={styles.saasCard} onSubmit={handleProfileSubmit}>
-              <div className={styles.formSection}>
-                <h2 className={styles.sectionHeading}>Personal Information</h2>
+            <form className={styles.profileForm} onSubmit={handleProfileSubmit}>
+              <section className={`${styles.formSection} ${styles.sectionActive}`}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.sectionIndex}>01</span>
+                  <User size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                  <h2 className={styles.sectionHeading}>Personal information</h2>
+                </div>
                 <div className={styles.formGridRow}>
                   <div className={styles.inputBox}>
                     <label>
-                      Phone Number <span className={styles.asterisk}>*</span>
+                      Phone number <span className={styles.asterisk}>*</span>
                     </label>
                     <input
                       type="tel"
@@ -578,7 +584,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                         onChange={handleProfileChange}
                         required
                       >
-                        <option value="">Select Gender</option>
+                        <option value="">Select gender</option>
                         <option value="male">Male</option>
                         <option value="female">Female</option>
                         <option value="other">Other</option>
@@ -587,7 +593,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   </div>
                   <div className={styles.inputBox}>
                     <label>
-                      Date of Birth <span className={styles.asterisk}>*</span>
+                      Date of birth <span className={styles.asterisk}>*</span>
                     </label>
                     <input
                       type="date"
@@ -602,12 +608,16 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     />
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <div className={styles.formSection}>
-                <h2 className={styles.sectionHeading}>
-                  Professional Credentials
-                </h2>
+              <section className={`${styles.formSection} ${styles.sectionActive}`}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.sectionIndex}>02</span>
+                  <Briefcase size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                  <h2 className={styles.sectionHeading}>
+                    Professional credentials
+                  </h2>
+                </div>
                 <div className={styles.formGridRow}>
                   <div className={styles.inputBox}>
                     <label>
@@ -623,7 +633,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     />
                   </div>
                   <div className={styles.inputBox}>
-                    <label>Super Specialization</label>
+                    <label>Super specialization</label>
                     <input
                       type="text"
                       name="superSpecialization"
@@ -649,7 +659,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                 <div className={styles.formGridRow}>
                   <div className={styles.inputBox}>
                     <label>
-                      Medical Reg. No.{" "}
+                      Medical reg. no.{" "}
                       <span className={styles.asterisk}>*</span>
                     </label>
                     <input
@@ -663,7 +673,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   </div>
                   <div className={styles.inputBox}>
                     <label>
-                      Experience (Years){" "}
+                      Experience (years){" "}
                       <span className={styles.asterisk}>*</span>
                     </label>
                     <input
@@ -677,7 +687,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   </div>
                   <div className={styles.inputBox}>
                     <label>
-                      Hospital Name <span className={styles.asterisk}>*</span>
+                      Hospital name <span className={styles.asterisk}>*</span>
                     </label>
                     <input
                       type="text"
@@ -691,7 +701,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                 <div className={styles.formGridRow}>
                   <div className={styles.inputBox}>
                     <label>
-                      Consultation Fee (₹){" "}
+                      Consultation fee (₹){" "}
                       <span className={styles.asterisk}>*</span>
                     </label>
                     <input
@@ -705,7 +715,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     />
                   </div>
                   <div className={styles.inputBox}>
-                    <label>Languages Spoken</label>
+                    <label>Languages spoken</label>
                     <input
                       type="text"
                       name="languagesSpoken"
@@ -715,15 +725,19 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     />
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <div className={styles.formSection}>
-                <h2 className={styles.sectionHeading}>
-                  Standard Operating Hours
-                </h2>
+              <section className={`${styles.formSection} ${styles.sectionActive}`}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.sectionIndex}>03</span>
+                  <Clock size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                  <h2 className={styles.sectionHeading}>
+                    Standard operating hours
+                  </h2>
+                </div>
                 <div className={styles.inputBox}>
                   <label>
-                    Working Days <span className={styles.asterisk}>*</span>
+                    Working days <span className={styles.asterisk}>*</span>
                   </label>
                   <div className={styles.checkboxPillGroup}>
                     {WORKING_DAYS.map((day) => (
@@ -740,13 +754,10 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     ))}
                   </div>
                 </div>
-                <div
-                  className={styles.formGridRow}
-                  style={{ marginTop: "24px", maxWidth: "500px" }}
-                >
+                <div className={`${styles.formGridRow} ${styles.hoursGrid}`}>
                   <div className={styles.inputBox}>
                     <label>
-                      Start Time <span className={styles.asterisk}>*</span>
+                      Start time <span className={styles.asterisk}>*</span>
                     </label>
                     <input
                       type="time"
@@ -758,7 +769,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   </div>
                   <div className={styles.inputBox}>
                     <label>
-                      End Time <span className={styles.asterisk}>*</span>
+                      End time <span className={styles.asterisk}>*</span>
                     </label>
                     <input
                       type="time"
@@ -769,13 +780,17 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     />
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <div className={styles.formSection}>
-                <h2 className={styles.sectionHeading}>Practice Details</h2>
+              <section className={`${styles.formSection} ${styles.sectionActive}`}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.sectionIndex}>04</span>
+                  <FileText size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                  <h2 className={styles.sectionHeading}>Practice details</h2>
+                </div>
                 <div className={styles.inputBox}>
                   <label>
-                    Consultation Modes{" "}
+                    Consultation modes{" "}
                     <span className={styles.asterisk}>*</span>
                   </label>
                   <div className={styles.checkboxPillGroup}>
@@ -795,34 +810,31 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     ))}
                   </div>
                 </div>
-                <div
-                  className={styles.formGridRow}
-                  style={{ marginTop: "24px" }}
-                >
+                <div className={`${styles.formGridRow} ${styles.bioGrid}`}>
                   <div className={styles.inputBox}>
-                    <label>Short Bio</label>
+                    <label>Short bio</label>
                     <textarea
                       name="shortBio"
                       value={profileData.shortBio}
                       onChange={handleProfileChange}
-                      placeholder="Write a brief 1-2 sentence hook for patients..."
+                      placeholder="Write a brief 1–2 sentence summary for patients"
                       rows="2"
                     />
                   </div>
                 </div>
                 <div className={styles.formGridRow}>
                   <div className={styles.inputBox}>
-                    <label>About You</label>
+                    <label>About you</label>
                     <textarea
                       name="aboutDoctor"
                       value={profileData.aboutDoctor}
                       onChange={handleProfileChange}
-                      placeholder="Detail your background, approach to care, and specific treatments..."
+                      placeholder="Detail your background, approach to care, and specific treatments"
                       rows="4"
                     />
                   </div>
                 </div>
-              </div>
+              </section>
 
               <div className={styles.formFooter}>
                 <button
@@ -835,7 +847,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                       <span className={styles.btnSpinner} /> Saving...
                     </>
                   ) : (
-                    "Save Changes"
+                    "Save changes"
                   )}
                 </button>
               </div>
@@ -847,11 +859,11 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
             <div className={styles.splitLayout}>
               {/* LEFT — Builder */}
               <form
-                className={styles.saasCard}
+                className={`${styles.saasCard} ${styles.sectionActive}`}
                 onSubmit={handleAvailabilitySubmit}
               >
                 <div className={styles.cardHeaderArea}>
-                  <h2 className={styles.cardTitle}>Schedule Builder</h2>
+                  <h2 className={styles.cardTitle}>Schedule builder</h2>
                   <p className={styles.cardSub}>
                     Generate booking slots for your patients.
                   </p>
@@ -860,7 +872,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                 <div className={styles.builderBody}>
                   <div className={styles.configBlock}>
                     <label className={styles.blockLabel}>
-                      Distribution Pattern
+                      Distribution pattern
                     </label>
                     <ScheduleTypeSelector
                       value={scheduleType}
@@ -873,7 +885,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
 
                   {scheduleType === "custom" && (
                     <div className={styles.configBlock}>
-                      <label className={styles.blockLabel}>Target Date</label>
+                      <label className={styles.blockLabel}>Target date</label>
                       <input
                         type="date"
                         className={styles.standaloneInput}
@@ -889,7 +901,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     <>
                       <div className={styles.configBlock}>
                         <label className={styles.blockLabel}>
-                          Recurring Days
+                          Recurring days
                         </label>
                         <DayCheckboxGrid
                           selected={weeklyDays}
@@ -898,7 +910,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                       </div>
                       <div className={styles.configBlock}>
                         <label className={styles.blockLabel}>
-                          Rollout Duration
+                          Rollout duration
                         </label>
                         <div className={styles.presetGrid}>
                           {WEEK_DURATIONS.map(({ value, label }) => (
@@ -920,7 +932,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                     <>
                       <div className={styles.configBlock}>
                         <label className={styles.blockLabel}>
-                          Target Month
+                          Target month
                         </label>
                         <input
                           type="month"
@@ -931,7 +943,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                         />
                       </div>
                       <div className={styles.configBlock}>
-                        <label className={styles.blockLabel}>Day Filters</label>
+                        <label className={styles.blockLabel}>Day filters</label>
                         <div className={styles.presetGrid}>
                           {MONTH_DAY_PRESETS.map(({ key, label }) => (
                             <button
@@ -948,7 +960,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                           ))}
                         </div>
                         {monthDayFilter === "custom" && (
-                          <div style={{ marginTop: "12px" }}>
+                          <div className={styles.customDaysWrap}>
                             <DayCheckboxGrid
                               selected={monthCustomDays}
                               onChange={toggleMonthCustomDay}
@@ -972,7 +984,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   {previewCount > 0 && (
                     <div className={styles.summaryBanner}>
                       <div className={styles.bannerIcon}>
-                        <FiCheckCircle size={16} />
+                        <CheckCircle size={16} strokeWidth={1.5} />
                       </div>
                       <div className={styles.bannerText}>
                         Generating slots for{" "}
@@ -988,21 +1000,20 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                   )}
                 </div>
 
-                <div className={styles.formFooter}>
+                <div className={styles.builderFooter}>
                   <button
                     type="submit"
-                    className={styles.primaryBtn}
+                    className={`${styles.primaryBtn} ${styles.primaryBtnFull}`}
                     disabled={loading || previewCount === 0}
-                    style={{ width: "100%" }}
                   >
                     {loading ? (
                       <>
                         <span className={styles.btnSpinner} /> Compiling...
                       </>
                     ) : previewCount > 0 ? (
-                      `Publish ${previewCount} Day${previewCount !== 1 ? "s" : ""}`
+                      `Publish ${previewCount} day${previewCount !== 1 ? "s" : ""}`
                     ) : (
-                      "Publish Schedule"
+                      "Publish schedule"
                     )}
                   </button>
                 </div>
@@ -1011,13 +1022,13 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
               {/* RIGHT — Active Overview */}
               <div className={styles.overviewSidebar}>
                 <div className={styles.sidebarHeader}>
-                  <h2 className={styles.sidebarTitle}>Active Roster</h2>
+                  <h2 className={styles.sidebarTitle}>Active roster</h2>
                   <div className={styles.pulseDot}></div>
                 </div>
 
                 {existingAvailability.length === 0 ? (
                   <div className={styles.emptyBoard}>
-                    <FiCalendar size={28} />
+                    <Calendar size={28} strokeWidth={1.5} />
                     <p>Your calendar is clear.</p>
                     <span>Use the builder to add working hours.</span>
                   </div>
@@ -1037,7 +1048,7 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                             <div className={styles.tCardBadges}>
                               {booked > 0 && (
                                 <span className={styles.badgeWarning}>
-                                  {booked}/{total} Booked
+                                  {booked}/{total} booked
                                 </span>
                               )}
                               <span
@@ -1060,12 +1071,12 @@ export default function DoctorProfileEdit({ isProfileIncomplete = false }) {
                                   key={i}
                                   className={`${styles.microSlot} ${slot.isBooked ? styles.microSlotBooked : styles.microSlotFree}`}
                                 >
-                                  {slot.startTime} - {slot.endTime}
+                                  {slot.startTime} – {slot.endTime}
                                 </div>
                               ))
                             ) : (
                               <span className={styles.noSlotsText}>
-                                Empty Configuration
+                                Empty configuration
                               </span>
                             )}
                           </div>

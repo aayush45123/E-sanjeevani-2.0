@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ConsultationBookingSkeleton } from "../../components/Skeletons";
+import { Clock, Check } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./ConsultationBookingForm.module.css";
@@ -107,7 +107,7 @@ export default function ConsultationBookingForm() {
       <main className={styles.mainContent}>
         <div className={styles.wrapper}>
           <div className={styles.headerBlock}>
-            <h1 className={styles.title}>Book Consultation</h1>
+            <h1 className={styles.title}>Book consultation</h1>
             <p className={styles.subtitle}>
               Schedule a secure consultation with <strong>{formatDoctorName(doctor.name)}</strong> ({doctor.specialization || "Specialist"})
             </p>
@@ -116,20 +116,20 @@ export default function ConsultationBookingForm() {
           <form className={styles.form} onSubmit={handleSubmit}>
             <div className={styles.grid}>
               <div className={styles.formGroup}>
-                <label>Consultation Type</label>
+                <label>Consultation type</label>
                 <select
                   name="consultationType"
                   value={formData.consultationType}
                   onChange={handleChange}
                 >
-                  <option value="video">Video Call (Recommended)</option>
-                  <option value="call">Phone Call</option>
+                  <option value="video">Video call (recommended)</option>
+                  <option value="call">Phone call</option>
                   <option value="chat">Chat</option>
                 </select>
               </div>
 
               <div className={styles.formGroup}>
-                <label>Select Date</label>
+                <label>Select date</label>
                 <input
                   type="date"
                   name="consultationDate"
@@ -152,7 +152,7 @@ export default function ConsultationBookingForm() {
             </div>
 
             <div className={styles.formGroup}>
-              <label>Current Problem</label>
+              <label>Current problem</label>
               <textarea
                 name="currentProblem"
                 value={formData.currentProblem}
@@ -162,7 +162,7 @@ export default function ConsultationBookingForm() {
             </div>
 
             <div className={styles.formGroup}>
-              <label>Current Medication</label>
+              <label>Current medication</label>
               <textarea
                 name="currentMedication"
                 value={formData.currentMedication}
@@ -171,7 +171,7 @@ export default function ConsultationBookingForm() {
             </div>
 
             <div className={styles.formGroup}>
-              <label>Medical History</label>
+              <label>Medical history</label>
               <textarea
                 name="medicalHistory"
                 value={formData.medicalHistory}
@@ -189,7 +189,10 @@ export default function ConsultationBookingForm() {
             </div>
 
             <div className={styles.slotSection}>
-              <h3>Available Time Slots</h3>
+              <h3 className={styles.slotHeading}>
+                <Clock size={16} strokeWidth={1.5} className={styles.slotHeadingIcon} />
+                <span>Available time slots</span>
+              </h3>
 
               {availableSlots.length === 0 ? (
                 <p>No slots available</p>
@@ -218,7 +221,14 @@ export default function ConsultationBookingForm() {
               className={styles.submitBtn}
               disabled={loading}
             >
-              {loading ? "Booking..." : "Confirm Booking"}
+              {loading ? (
+                <span>Booking</span>
+              ) : (
+                <>
+                  <Check size={16} strokeWidth={1.5} />
+                  <span>Confirm booking</span>
+                </>
+              )}
             </button>
           </form>
         </div>

@@ -301,7 +301,7 @@ const App = () => {
           success: {
             duration: 3200,
             iconTheme: {
-              primary: "#0ea5a4",
+              primary: "#0d7473",
               secondary: "#ffffff",
             },
           },

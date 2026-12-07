@@ -1,25 +1,22 @@
 import React, { useState, useEffect, useCallback } from "react";
+import toast from "react-hot-toast";
 import {
   Activity,
   AlertTriangle,
-  TrendingUp,
   TrendingDown,
   Clock,
   CheckCircle2,
-  Calendar,
   Sparkles,
   RefreshCw,
   PlusCircle,
-  FileText,
   ShieldAlert,
-  ChevronRight,
   ArrowRight,
   Thermometer,
   Heart,
   Droplets,
   Layers,
-  Info,
   Sliders,
+  X,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -37,16 +34,35 @@ import {
 import { patientHistoryApi } from "../../utils/api";
 import styles from "./LongitudinalHealthIntelligence.module.css";
 
+function renderSynopsisInline(text) {
+  if (!text) return null;
+  const lines = String(text).split(/\r?\n/).filter((l) => l.trim().length > 0);
+  return lines.map((line, lineIdx) => {
+    const parts = line.split(/(\*\*.*?\*\*)/g);
+    return (
+      <p key={lineIdx} className={styles.synopsisParagraph}>
+        {parts.map((part, i) =>
+          part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+            <strong key={i}>{part.slice(2, -2)}</strong>
+          ) : (
+            <React.Fragment key={i}>{part}</React.Fragment>
+          )
+        )}
+      </p>
+    );
+  });
+}
+
 export default function LongitudinalHealthIntelligence({
   patientId,
-  doctorId,
-  patientName = "Patient",
+  consultationId = null,
   currentComplaint = "",
   initialData = null,
 }) {
   const [data, setData] = useState(initialData);
-  const [loading, setLoading] = useState(!initialData);
+  const [loading, setLoading] = useState(!initialData && Boolean(patientId));
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [activeChartTab, setActiveChartTab] = useState("temperature"); // 'temperature' | 'cardiovascular' | 'oxygen' | 'platelets'
   const [showLogModal, setShowLogModal] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
@@ -63,12 +79,14 @@ export default function LongitudinalHealthIntelligence({
     notes: "",
   });
   const [vitalSubmitting, setVitalSubmitting] = useState(false);
+  const [vitalError, setVitalError] = useState("");
 
   const fetchIntelligence = useCallback(async () => {
     if (!patientId) return;
     try {
       setLoading(true);
       setError("");
+      setActionError("");
       const res = await patientHistoryApi.getLongitudinalIntelligence(patientId, currentComplaint);
       if (res.data?.intelligence) {
         setData(res.data.intelligence);
@@ -82,20 +100,34 @@ export default function LongitudinalHealthIntelligence({
   }, [patientId, currentComplaint]);
 
   useEffect(() => {
+    if (initialData) {
+      setData(initialData);
+      setLoading(false);
+      setError("");
+    }
+  }, [initialData]);
+
+  useEffect(() => {
     if (!initialData && patientId) {
       fetchIntelligence();
     }
   }, [patientId, initialData, fetchIntelligence]);
 
   const handleRegenerate = async () => {
+    if (!patientId || regenerating) return;
     try {
       setRegenerating(true);
+      setActionError("");
       const res = await patientHistoryApi.regenerateAiSummary(patientId, { currentComplaint });
       if (res.data?.intelligence) {
         setData(res.data.intelligence);
+        toast.success("Clinical summary refreshed.");
       }
     } catch (err) {
       console.error("Error regenerating summary:", err);
+      const msg = err.response?.data?.message || "Unable to refresh AI clinical summary.";
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setRegenerating(false);
     }
@@ -105,7 +137,11 @@ export default function LongitudinalHealthIntelligence({
     e.preventDefault();
     try {
       setVitalSubmitting(true);
-      await patientHistoryApi.recordHealthMetric(patientId, vitalForm);
+      setVitalError("");
+      await patientHistoryApi.recordHealthMetric(patientId, {
+        ...vitalForm,
+        ...(consultationId ? { consultationId } : {}),
+      });
       setShowLogModal(false);
       setVitalForm({
         temperature: "",
@@ -117,11 +153,14 @@ export default function LongitudinalHealthIntelligence({
         plateletCount: "",
         notes: "",
       });
+      toast.success("Vitals recorded.");
       // Refresh intelligence to update trends & charts
       await fetchIntelligence();
     } catch (err) {
       console.error("Failed to record metric:", err);
-      alert("Failed to log parameters: " + (err.response?.data?.message || err.message));
+      const msg = err.response?.data?.message || err.message || "Failed to log parameters.";
+      setVitalError(msg);
+      toast.error(msg);
     } finally {
       setVitalSubmitting(false);
     }
@@ -131,8 +170,8 @@ export default function LongitudinalHealthIntelligence({
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />
-        <p className={styles.loadingText}>Synthesizing Longitudinal Health Intelligence…</p>
-        <span className={styles.loadingSub}>Analyzing recurring symptoms, vital slopes &amp; clinical RAG corpus</span>
+        <p className={styles.loadingText}>Synthesizing longitudinal health intelligence…</p>
+        <span className={styles.loadingSub}>Analyzing recurring symptoms, vital slopes, and clinical history</span>
       </div>
     );
   }
@@ -140,11 +179,13 @@ export default function LongitudinalHealthIntelligence({
   if (error) {
     return (
       <div className={styles.errorBox}>
-        <AlertTriangle size={24} className={styles.errorIcon} />
-        <div>
-          <h4>Clinical Intelligence Unavailable</h4>
+        <AlertTriangle size={20} strokeWidth={1.5} className={styles.errorIcon} />
+        <div className={styles.errorContent}>
+          <h4>Clinical intelligence unavailable</h4>
           <p>{error}</p>
-          <button className={styles.retryBtn} onClick={fetchIntelligence}>Retry Analysis</button>
+          <button type="button" className={styles.retryBtn} onClick={fetchIntelligence}>
+            Retry analysis
+          </button>
         </div>
       </div>
     );
@@ -165,43 +206,55 @@ export default function LongitudinalHealthIntelligence({
         <div className={styles.headerInfo}>
           <div className={styles.titleBadgeRow}>
             <span className={styles.aiTag}>
-              <Sparkles size={14} /> AI Longitudinal Intelligence
+              <Sparkles size={13} strokeWidth={1.5} /> Longitudinal intelligence
             </span>
             <span className={styles.statusPill}>
               {paramsIntel.latest_mews >= 3 ? (
-                <span className={styles.criticalPill}>High Clinical Attention (MEWS {paramsIntel.latest_mews})</span>
+                <span className={styles.criticalPill}>High attention (MEWS {paramsIntel.latest_mews})</span>
               ) : (
-                <span className={styles.normalPill}>Longitudinal Tracking Active</span>
+                <span className={styles.normalPill}>Tracking active</span>
               )}
             </span>
           </div>
           <h3 className={styles.sectionHeading}>
-            Intelligent Health Overview &amp; Trajectory Analysis
+            Longitudinal health overview
           </h3>
           <p className={styles.sectionSubtitle}>
-            Detects recurring symptoms across consultations, tracks vital trajectories &amp; flags deteriorating parameters.
+            Recurring symptoms, vital trajectories, and worsening thresholds.
           </p>
         </div>
 
         <div className={styles.actionBtnGroup}>
           <button
+            type="button"
             className={styles.logVitalsBtn}
-            onClick={() => setShowLogModal(true)}
+            onClick={() => {
+              setVitalError("");
+              setShowLogModal(true);
+            }}
             title="Record current consultation vitals"
           >
-            <PlusCircle size={16} /> Log Vitals
+            <PlusCircle size={15} strokeWidth={1.5} /> Log vitals
           </button>
           <button
+            type="button"
             className={styles.regenerateBtn}
             onClick={handleRegenerate}
             disabled={regenerating}
-            title="Re-run RAG & AI synthesis"
+            title="Refresh AI clinical synthesis"
           >
-            <RefreshCw size={15} className={regenerating ? styles.spinIcon : ""} />
-            {regenerating ? "Analyzing…" : "Regenerate AI"}
+            <RefreshCw size={14} strokeWidth={1.5} className={regenerating ? styles.spinIcon : ""} />
+            {regenerating ? "Analyzing…" : "Refresh AI"}
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className={styles.inlineErrorBanner} role="alert">
+          <AlertTriangle size={15} strokeWidth={1.5} />
+          <span>{actionError}</span>
+        </div>
+      )}
 
       {/* ── 1. PROMINENT RECURRING SYMPTOM & ESCALATION TRAJECTORY ALERT ── */}
       {trajectoryAlert ? (
@@ -215,7 +268,8 @@ export default function LongitudinalHealthIntelligence({
           <div className={styles.alertHeaderRow}>
             <div className={styles.alertTitleGroup}>
               <ShieldAlert
-                size={22}
+                size={18}
+                strokeWidth={1.5}
                 className={
                   trajectoryAlert.severity === "critical"
                     ? styles.iconCritical
@@ -228,17 +282,17 @@ export default function LongitudinalHealthIntelligence({
               </div>
             </div>
             <div className={styles.severityIndicator}>
-              {trajectoryAlert.severity.toUpperCase()}
+              {trajectoryAlert.severity}
             </div>
           </div>
 
           <p className={styles.alertSummaryText}>{trajectoryAlert.summary}</p>
 
-          {/* Sequential Progression Chain (e.g. Visit 1: Fever -> Visit 2: Fever + Fatigue -> Visit 3: Fever + Fatigue + Joint Pain) */}
+          {/* Sequential Progression Chain */}
           {trajectoryAlert.progression_chain?.length > 0 && (
             <div className={styles.progressionPathwayContainer}>
               <div className={styles.pathwayLabel}>
-                <Clock size={14} /> Chronological Progression Pathway:
+                <Clock size={13} strokeWidth={1.5} /> Progression pathway
               </div>
               <div className={styles.pathwaySteps}>
                 {trajectoryAlert.progression_chain.map((step, idx) => (
@@ -248,7 +302,7 @@ export default function LongitudinalHealthIntelligence({
                       <span className={styles.stepContent}>{step}</span>
                     </div>
                     {idx < trajectoryAlert.progression_chain.length - 1 && (
-                      <ArrowRight size={16} className={styles.pathwayArrow} />
+                      <ArrowRight size={14} strokeWidth={1.5} className={styles.pathwayArrow} />
                     )}
                   </React.Fragment>
                 ))}
@@ -259,15 +313,15 @@ export default function LongitudinalHealthIntelligence({
           {/* Clinician Action Recommendation */}
           {trajectoryAlert.doctor_action && (
             <div className={styles.doctorActionBox}>
-              <strong>Recommended Clinical Action:</strong> {trajectoryAlert.doctor_action}
+              <strong>Recommended clinical action:</strong> {trajectoryAlert.doctor_action}
             </div>
           )}
         </div>
       ) : (
         <div className={styles.stableBanner}>
-          <CheckCircle2 size={18} className={styles.stableIcon} />
+          <CheckCircle2 size={16} strokeWidth={1.5} className={styles.stableIcon} />
           <div>
-            <strong>No Recurring Symptom Escalation Flagged</strong>
+            <strong>No recurring symptom escalation flagged</strong>
             <p>Reported symptoms appear isolated without multi-visit escalation patterns.</p>
           </div>
         </div>
@@ -277,34 +331,30 @@ export default function LongitudinalHealthIntelligence({
       <div className={styles.summaryCard}>
         <div className={styles.cardHeader}>
           <div className={styles.cardHeaderTitle}>
-            <Sparkles size={18} className={styles.sparkleIcon} />
-            <h4>AI-Powered Longitudinal Patient Health Summary</h4>
+            <Sparkles size={16} strokeWidth={1.5} className={styles.sparkleIcon} />
+            <h4>Clinical health summary</h4>
           </div>
           <span className={styles.timestampBadge}>
-            Updated {new Date(data?.analysis_timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            Updated {new Date(data?.analysis_timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         </div>
 
         <div className={styles.synopsisBox}>
-          <div
-            className={styles.markdownContent}
-            dangerouslySetInnerHTML={{
-              __html: (summary.clinical_synopsis || "")
-                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>"),
-            }}
-          />
+          <div className={styles.markdownContent}>
+            {renderSynopsisInline(summary.clinical_synopsis)}
+          </div>
         </div>
 
         {/* Worsening Parameter Alerts in Summary */}
         {worseningTrends.length > 0 && (
           <div className={styles.worseningAlertList}>
             <div className={styles.worseningHeader}>
-              <TrendingDown size={16} /> Deteriorating Health Trends Identified ({worseningTrends.length})
+              <TrendingDown size={15} strokeWidth={1.5} /> Deteriorating trends ({worseningTrends.length})
             </div>
             <ul>
               {worseningTrends.map((trend, i) => (
                 <li key={i} className={styles.worseningItem}>
-                  <AlertTriangle size={13} className={styles.trendAlertDot} />
+                  <AlertTriangle size={13} strokeWidth={1.5} className={styles.trendAlertDot} />
                   <span>{trend}</span>
                 </li>
               ))}
@@ -315,7 +365,7 @@ export default function LongitudinalHealthIntelligence({
         {/* Actionable Clinical Recommendations for Attending Doctor */}
         {summary.actionable_recommendations?.length > 0 && (
           <div className={styles.recommendationsSection}>
-            <h5 className={styles.recTitle}>Suggested Clinical Investigations &amp; Next Steps:</h5>
+            <h5 className={styles.recTitle}>Suggested investigations and next steps</h5>
             <div className={styles.recGrid}>
               {summary.actionable_recommendations.map((rec, i) => (
                 <div key={i} className={styles.recItem}>
@@ -332,37 +382,41 @@ export default function LongitudinalHealthIntelligence({
       <div className={styles.chartSectionCard}>
         <div className={styles.chartSectionHeader}>
           <div>
-            <h4><Activity size={18} /> Longitudinal Physiological Parameter Trends</h4>
+            <h4><Activity size={16} strokeWidth={1.5} /> Vital parameter trends</h4>
             <p className={styles.chartSubtitle}>
-              Continuous time-series tracking across consultation intervals. Reference lines highlight physiological thresholds.
+              Time-series tracking across consultations with threshold markers.
             </p>
           </div>
 
           {/* Chart Category Switcher */}
           <div className={styles.chartTabs}>
             <button
+              type="button"
               className={`${styles.chartTabBtn} ${activeChartTab === "temperature" ? styles.chartTabActive : ""}`}
               onClick={() => setActiveChartTab("temperature")}
             >
-              <Thermometer size={14} /> Pyrexia &amp; Pulse
+              <Thermometer size={13} strokeWidth={1.5} /> Temp &amp; pulse
             </button>
             <button
+              type="button"
               className={`${styles.chartTabBtn} ${activeChartTab === "cardiovascular" ? styles.chartTabActive : ""}`}
               onClick={() => setActiveChartTab("cardiovascular")}
             >
-              <Heart size={14} /> Blood Pressure
+              <Heart size={13} strokeWidth={1.5} /> Blood pressure
             </button>
             <button
+              type="button"
               className={`${styles.chartTabBtn} ${activeChartTab === "oxygen" ? styles.chartTabActive : ""}`}
               onClick={() => setActiveChartTab("oxygen")}
             >
-              <Droplets size={14} /> SpO2 &amp; Glucose
+              <Droplets size={13} strokeWidth={1.5} /> SpO2 &amp; glucose
             </button>
             <button
+              type="button"
               className={`${styles.chartTabBtn} ${activeChartTab === "platelets" ? styles.chartTabActive : ""}`}
               onClick={() => setActiveChartTab("platelets")}
             >
-              <Layers size={14} /> Hematology (Platelets)
+              <Layers size={13} strokeWidth={1.5} /> Platelets
             </button>
           </div>
         </div>
@@ -371,48 +425,39 @@ export default function LongitudinalHealthIntelligence({
         {timeSeries.length > 0 ? (
           <div className={styles.chartContainer}>
             {activeChartTab === "temperature" && (
-              <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={timeSeries} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="hrGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={timeSeries} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748b" }} />
                   <YAxis
                     yAxisId="left"
+                    width={44}
                     domain={[97, 104]}
-                    tick={{ fontSize: 12, fill: "#ef4444" }}
+                    tick={{ fontSize: 11, fill: "#dc2626" }}
                     unit="°F"
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
+                    width={42}
                     domain={[50, 130]}
-                    tick={{ fontSize: 12, fill: "#3b82f6" }}
-                    unit=" bpm"
+                    tick={{ fontSize: 11, fill: "#0d7473" }}
                   />
                   <Tooltip
-                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid #cbd5e1" }}
+                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid rgba(15, 23, 42, 0.12)", fontSize: "12px" }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <ReferenceLine
                     yAxisId="left"
                     y={99.5}
-                    label={{ value: "Febrile Line (99.5°F)", fill: "#f59e0b", fontSize: 11 }}
-                    stroke="#f59e0b"
+                    label={{ value: "99.5°F", fill: "#d97706", fontSize: 10, position: "insideTopLeft" }}
+                    stroke="#d97706"
                     strokeDasharray="4 4"
                   />
                   <ReferenceLine
                     yAxisId="left"
                     y={102.0}
-                    label={{ value: "High Fever (102°F)", fill: "#dc2626", fontSize: 11 }}
+                    label={{ value: "102°F", fill: "#dc2626", fontSize: 10, position: "insideTopLeft" }}
                     stroke="#dc2626"
                     strokeDasharray="4 4"
                   />
@@ -420,82 +465,83 @@ export default function LongitudinalHealthIntelligence({
                     yAxisId="left"
                     type="monotone"
                     dataKey="temperature"
-                    name="Temperature (°F)"
-                    stroke="#ef4444"
-                    strokeWidth={2.5}
-                    fill="url(#tempGradient)"
+                    name="Temp (°F)"
+                    stroke="#dc2626"
+                    strokeWidth={2}
+                    fill="#dc2626"
+                    fillOpacity={0.08}
                   />
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="heartRate"
-                    name="Heart Rate (bpm)"
-                    stroke="#3b82f6"
+                    name="Pulse (bpm)"
+                    stroke="#0d7473"
                     strokeWidth={2}
-                    dot={{ r: 4 }}
+                    dot={{ r: 3 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
             )}
 
             {activeChartTab === "cardiovascular" && (
-              <ResponsiveContainer width="100%" height={260}>
-                <LineChart data={timeSeries} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+              <ResponsiveContainer width="100%" height={240}>
+                <LineChart data={timeSeries} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} />
-                  <YAxis domain={[50, 180]} tick={{ fontSize: 12, fill: "#64748b" }} unit=" mmHg" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis width={46} domain={[50, 180]} tick={{ fontSize: 11, fill: "#64748b" }} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid #cbd5e1" }}
+                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid rgba(15, 23, 42, 0.12)", fontSize: "12px" }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <ReferenceLine
                     y={130}
-                    label={{ value: "Stage 1 HTN (130)", fill: "#f59e0b", fontSize: 11 }}
-                    stroke="#f59e0b"
+                    label={{ value: "130", fill: "#d97706", fontSize: 10, position: "insideTopLeft" }}
+                    stroke="#d97706"
                     strokeDasharray="4 4"
                   />
                   <ReferenceLine
                     y={140}
-                    label={{ value: "Stage 2 HTN (140)", fill: "#ef4444", fontSize: 11 }}
-                    stroke="#ef4444"
+                    label={{ value: "140", fill: "#dc2626", fontSize: 10, position: "insideTopLeft" }}
+                    stroke="#dc2626"
                     strokeDasharray="4 4"
                   />
                   <Line
                     type="monotone"
                     dataKey="systolicBp"
-                    name="Systolic BP (mmHg)"
+                    name="Systolic (mmHg)"
                     stroke="#dc2626"
-                    strokeWidth={2.5}
-                    dot={{ r: 5 }}
+                    strokeWidth={2}
+                    dot={{ r: 3.5 }}
                   />
                   <Line
                     type="monotone"
                     dataKey="diastolicBp"
-                    name="Diastolic BP (mmHg)"
-                    stroke="#f97316"
+                    name="Diastolic (mmHg)"
+                    stroke="#0d7473"
                     strokeWidth={2}
-                    dot={{ r: 4 }}
+                    dot={{ r: 3 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
             )}
 
             {activeChartTab === "oxygen" && (
-              <ResponsiveContainer width="100%" height={260}>
-                <LineChart data={timeSeries} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+              <ResponsiveContainer width="100%" height={240}>
+                <LineChart data={timeSeries} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} />
-                  <YAxis yAxisId="left" domain={[88, 100]} unit="%" tick={{ fontSize: 12, fill: "#0ea5e9" }} />
-                  <YAxis yAxisId="right" orientation="right" domain={[60, 200]} unit=" mg/dL" tick={{ fontSize: 12, fill: "#8b5cf6" }} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis yAxisId="left" width={42} domain={[88, 100]} unit="%" tick={{ fontSize: 11, fill: "#0d7473" }} />
+                  <YAxis yAxisId="right" width={42} orientation="right" domain={[60, 200]} tick={{ fontSize: 11, fill: "#475569" }} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid #cbd5e1" }}
+                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid rgba(15, 23, 42, 0.12)", fontSize: "12px" }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <ReferenceLine
                     yAxisId="left"
                     y={95}
-                    label={{ value: "Min Optimal SpO2 (95%)", fill: "#f59e0b", fontSize: 11 }}
-                    stroke="#f59e0b"
+                    label={{ value: "95%", fill: "#d97706", fontSize: 10, position: "insideTopLeft" }}
+                    stroke="#d97706"
                     strokeDasharray="4 4"
                   />
                   <Line
@@ -503,52 +549,52 @@ export default function LongitudinalHealthIntelligence({
                     type="monotone"
                     dataKey="spo2"
                     name="SpO2 (%)"
-                    stroke="#0ea5e9"
-                    strokeWidth={2.5}
-                    dot={{ r: 5 }}
+                    stroke="#0d7473"
+                    strokeWidth={2}
+                    dot={{ r: 3.5 }}
                   />
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="bloodGlucose"
                     name="Glucose (mg/dL)"
-                    stroke="#8b5cf6"
+                    stroke="#475569"
                     strokeWidth={2}
-                    dot={{ r: 4 }}
+                    dot={{ r: 3 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
             )}
 
             {activeChartTab === "platelets" && (
-              <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={timeSeries} margin={{ top: 10, right: 30, left: 10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="plateletGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#059669" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={timeSeries} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} />
-                  <YAxis domain={[50000, 350000]} tick={{ fontSize: 12, fill: "#059669" }} unit=" /mcL" />
-                  <Tooltip
-                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid #cbd5e1" }}
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis
+                    width={54}
+                    domain={[50000, 350000]}
+                    tick={{ fontSize: 11, fill: "#0d7473" }}
+                    tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                   />
-                  <Legend />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: "#ffffff", borderRadius: "8px", border: "1px solid rgba(15, 23, 42, 0.12)", fontSize: "12px" }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <ReferenceLine
                     y={150000}
-                    label={{ value: "Thrombocytopenia Threshold (150,000)", fill: "#ef4444", fontSize: 11 }}
-                    stroke="#ef4444"
+                    label={{ value: "150k min", fill: "#dc2626", fontSize: 10, position: "insideTopLeft" }}
+                    stroke="#dc2626"
                     strokeDasharray="4 4"
                   />
                   <Area
                     type="monotone"
                     dataKey="plateletCount"
                     name="Platelets (/mcL)"
-                    stroke="#059669"
-                    strokeWidth={2.5}
-                    fill="url(#plateletGrad)"
+                    stroke="#0d7473"
+                    strokeWidth={2}
+                    fill="#0d7473"
+                    fillOpacity={0.08}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -556,16 +602,16 @@ export default function LongitudinalHealthIntelligence({
           </div>
         ) : (
           <div className={styles.noDataBox}>
-            <p>No continuous time-series recorded yet. Use the <strong>Log Vitals</strong> button above to record parameters.</p>
+            <p>No continuous time-series recorded yet. Use <strong>Log vitals</strong> above to record parameters.</p>
           </div>
         )}
       </div>
 
-      {/* ── 4. COMPARATIVE HEALTH PARAMETERS MATRIX (Current vs Previous vs Baseline) ── */}
+      {/* ── 4. COMPARATIVE HEALTH PARAMETERS MATRIX ── */}
       <div className={styles.matrixCard}>
         <div className={styles.matrixHeader}>
-          <h4><Sliders size={18} /> Comparative Health Parameters Matrix</h4>
-          <span className={styles.matrixSub}>Delta (Δ) &amp; Percentage change vs previous consultation visit</span>
+          <h4><Sliders size={16} strokeWidth={1.5} /> Comparative parameter matrix</h4>
+          <span className={styles.matrixSub}>Change vs previous consultation visit</span>
         </div>
 
         {compMatrix.length > 0 ? (
@@ -573,13 +619,13 @@ export default function LongitudinalHealthIntelligence({
             <table className={styles.matrixTable}>
               <thead>
                 <tr>
-                  <th>Health Parameter</th>
-                  <th>Current Visit</th>
-                  <th>Previous Visit</th>
+                  <th>Parameter</th>
+                  <th>Current</th>
+                  <th>Previous</th>
                   <th>Baseline</th>
-                  <th>Δ Difference</th>
+                  <th>Delta</th>
                   <th>Status</th>
-                  <th>Clinical Interpretation</th>
+                  <th>Interpretation</th>
                 </tr>
               </thead>
               <tbody>
@@ -616,7 +662,7 @@ export default function LongitudinalHealthIntelligence({
                             : styles.badgeNormal
                         }`}
                       >
-                        {row.status.toUpperCase()}
+                        {row.status}
                       </span>
                     </td>
                     <td className={styles.interpCell}>{row.interpretation}</td>
@@ -635,13 +681,27 @@ export default function LongitudinalHealthIntelligence({
         <div className={styles.modalOverlay} onClick={() => setShowLogModal(false)}>
           <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h4>Record Patient Health Parameters</h4>
-              <button className={styles.closeBtn} onClick={() => setShowLogModal(false)}>×</button>
+              <h4>Record patient health parameters</h4>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={() => setShowLogModal(false)}
+                aria-label="Close modal"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
             </div>
             <form onSubmit={handleVitalSubmit} className={styles.vitalForm}>
               <p className={styles.formNote}>
-                Add vital signs to track health progression and immediately update time-series trend analysis.
+                Add vital signs to update longitudinal trends immediately.
               </p>
+
+              {vitalError && (
+                <div className={styles.modalError} role="alert">
+                  <AlertTriangle size={14} strokeWidth={1.5} />
+                  <span>{vitalError}</span>
+                </div>
+              )}
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
@@ -656,7 +716,7 @@ export default function LongitudinalHealthIntelligence({
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Heart Rate (bpm)</label>
+                  <label>Heart rate (bpm)</label>
                   <input
                     type="number"
                     placeholder="e.g. 88"
@@ -706,7 +766,7 @@ export default function LongitudinalHealthIntelligence({
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Blood Glucose (mg/dL)</label>
+                  <label>Blood glucose (mg/dL)</label>
                   <input
                     type="number"
                     placeholder="e.g. 110"
@@ -717,9 +777,9 @@ export default function LongitudinalHealthIntelligence({
               </div>
 
               <div className={styles.formGroupFull}>
-                <label>Clinical Notes</label>
+                <label>Clinical notes</label>
                 <textarea
-                  placeholder="Additional vital signs observations or symptoms..."
+                  placeholder="Additional vital sign observations or symptoms..."
                   rows={2}
                   value={vitalForm.notes}
                   onChange={(e) => setVitalForm({ ...vitalForm, notes: e.target.value })}
@@ -739,7 +799,7 @@ export default function LongitudinalHealthIntelligence({
                   className={styles.saveBtn}
                   disabled={vitalSubmitting}
                 >
-                  {vitalSubmitting ? "Saving…" : "Save Parameters"}
+                  {vitalSubmitting ? "Saving…" : "Save parameters"}
                 </button>
               </div>
             </form>

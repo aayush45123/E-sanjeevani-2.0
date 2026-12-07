@@ -2,18 +2,18 @@ import React, { useState, useEffect } from "react";
 import { ConsultationsSkeleton } from "../../components/Skeletons";
 
 import {
-  FiSearch,
-  FiFilter,
-  FiClock,
-  FiStar,
-  FiPhone,
-  FiVideo,
-  FiFileText,
-  FiCheckCircle,
-  FiCalendar,
-  FiArrowRight,
-} from "react-icons/fi";
-import { MapPin, CheckCircle, Lightbulb } from "lucide-react";
+  Search,
+  Filter,
+  Clock,
+  Phone,
+  Video,
+  FileText,
+  Calendar,
+  ArrowRight,
+  MapPin,
+  CheckCircle,
+  Lightbulb,
+} from "lucide-react";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import styles from "./Consultations.module.css";
 import { useNavigate } from "react-router-dom";
@@ -227,7 +227,7 @@ export default function Consultations() {
           <div className={styles.pageHeader}>
             <h1 className={styles.pageTitle}>Consultations</h1>
             <p className={styles.pageSubtitle}>
-              Manage your consultations and connect with doctors.
+              Manage upcoming visits, review past consultations, and connect with doctors
             </p>
           </div>
 
@@ -240,7 +240,7 @@ export default function Consultations() {
               }`}
               onClick={() => setActiveTab("upcoming")}
             >
-              Upcoming Consultations
+              Upcoming consultations
             </button>
 
             <button
@@ -249,7 +249,7 @@ export default function Consultations() {
               }`}
               onClick={() => setActiveTab("history")}
             >
-              Consultation History
+              Consultation history
             </button>
 
             <button
@@ -258,7 +258,7 @@ export default function Consultations() {
               }`}
               onClick={() => setActiveTab("doctors")}
             >
-              Available Doctors
+              Available doctors
             </button>
           </div>
 
@@ -272,15 +272,9 @@ export default function Consultations() {
                 </div>
               ) : upcoming.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <FiFileText size={24} />
-                  <p>No upcoming consultations</p>
-                  <p
-                    style={{
-                      fontSize: "0.9rem",
-                      color: "#666",
-                      marginTop: "8px",
-                    }}
-                  >
+                  <FileText size={24} strokeWidth={1.5} className={styles.emptyIcon} />
+                  <p className={styles.emptyTitle}>No upcoming consultations</p>
+                  <p className={styles.emptySub}>
                     Book a consultation with an available doctor
                   </p>
                 </div>
@@ -289,7 +283,7 @@ export default function Consultations() {
                   {upcoming.map((consultation) => (
                     <div
                       key={consultation._id}
-                      className={styles.consultationCard}
+                      className={`${styles.consultationCard} ${styles.consultationCardUpcoming}`}
                     >
                       <div className={styles.cardHeader}>
                         <div className={styles.doctorProfile}>
@@ -324,7 +318,7 @@ export default function Consultations() {
                         </div>
                         <div className={styles.detailRow}>
                           <span className={styles.detailLabel}>
-                            Current Problem
+                            Current problem
                           </span>
                           <span className={styles.detailValue}>
                             {consultation.currentProblem || "Not provided"}
@@ -335,7 +329,7 @@ export default function Consultations() {
                       <div className={styles.cardFooter}>
                         <div className={styles.metaInfo}>
                           <div className={styles.metaItem}>
-                            <FiCalendar />
+                            <Calendar size={14} strokeWidth={1.5} />
                             <span>
                               {new Date(
                                 consultation.consultationDate,
@@ -347,13 +341,13 @@ export default function Consultations() {
                             </span>
                           </div>
                           <div className={styles.metaItem}>
-                            <FiClock />
+                            <Clock size={14} strokeWidth={1.5} />
                             <span>
                               {consultation.startTime} - {consultation.endTime}
                             </span>
                           </div>
                           <div className={styles.metaItemBadge}>
-                            {consultation.consultationType?.toUpperCase()}
+                            {consultation.consultationType || "Video"}
                           </div>
                         </div>
 
@@ -363,7 +357,8 @@ export default function Consultations() {
                             navigate(`/video-call/${consultation._id}`)
                           }
                         >
-                          Join Call <FiArrowRight />
+                          <span>Join call</span>
+                          <ArrowRight size={14} strokeWidth={1.5} />
                         </button>
                       </div>
                     </div>
@@ -383,15 +378,9 @@ export default function Consultations() {
                 </div>
               ) : history.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <FiFileText size={24} />
-                  <p>No consultation history</p>
-                  <p
-                    style={{
-                      fontSize: "0.9rem",
-                      color: "#666",
-                      marginTop: "8px",
-                    }}
-                  >
+                  <FileText size={24} strokeWidth={1.5} className={styles.emptyIcon} />
+                  <p className={styles.emptyTitle}>No consultation history</p>
+                  <p className={styles.emptySub}>
                     Your completed consultations will appear here
                   </p>
                 </div>
@@ -435,7 +424,7 @@ export default function Consultations() {
                         </div>
                         <div className={styles.detailRow}>
                           <span className={styles.detailLabel}>
-                            Current Problem
+                            Current problem
                           </span>
                           <span className={styles.detailValue}>
                             {consultation.currentProblem || "Not provided"}
@@ -446,7 +435,7 @@ export default function Consultations() {
                       <div className={styles.cardFooter}>
                         <div className={styles.metaInfo}>
                           <div className={styles.metaItem}>
-                            <FiCalendar />
+                            <Calendar size={14} strokeWidth={1.5} />
                             <span>
                               {new Date(
                                 consultation.consultationDate,
@@ -458,22 +447,22 @@ export default function Consultations() {
                             </span>
                           </div>
                           <div className={styles.metaItem}>
-                            <FiClock />
+                            <Clock size={14} strokeWidth={1.5} />
                             <span>
                               {consultation.startTime} - {consultation.endTime}
                             </span>
                           </div>
                           <div className={styles.metaItemBadge}>
-                            {consultation.consultationType?.toUpperCase()}
+                            {consultation.consultationType || "Video"}
                           </div>
                         </div>
 
                         {consultation.status === "completed" ? (
                           <button
-                            className={styles.viewPrescriptionBtn || styles.joinBtn}
+                            className={styles.viewPrescriptionBtn}
                             onClick={() => navigate("/clinical-records")}
                           >
-                            <FiFileText size={13} /> View Prescription
+                            <FileText size={14} strokeWidth={1.5} /> View prescription
                           </button>
                         ) : consultation.status !== "cancelled" ? (
                           <button
@@ -482,7 +471,8 @@ export default function Consultations() {
                               navigate(`/video-call/${consultation._id}`)
                             }
                           >
-                            Join Call <FiArrowRight />
+                            <span>Join call</span>
+                            <ArrowRight size={14} strokeWidth={1.5} />
                           </button>
                         ) : (
                           <span className={styles.cancelledNote}>Cancelled</span>
@@ -503,22 +493,22 @@ export default function Consultations() {
 
               <div className={styles.filterBar}>
                 <div className={styles.searchBox}>
-                  <FiSearch />
+                  <Search size={16} strokeWidth={1.5} className={styles.filterIcon} />
                   <input
                     type="text"
-                    placeholder="Search doctor..."
+                    placeholder="Search doctor by name"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
 
                 <div className={styles.selectBox}>
-                  <FiFilter />
+                  <Filter size={16} strokeWidth={1.5} className={styles.filterIcon} />
                   <select
                     value={specialization}
                     onChange={(e) => setSpecialization(e.target.value)}
                   >
-                    <option value="">All Specializations</option>
+                    <option value="">All specializations</option>
                     <option value="Cardiology">Cardiology</option>
                     <option value="Dermatology">Dermatology</option>
                     <option value="Neurology">Neurology</option>
@@ -534,15 +524,16 @@ export default function Consultations() {
                   disabled={locationLoading}
                   title="Find doctors near your location"
                 >
-                  <MapPin size={14} />{" "}
-                  {locationLoading ? "Getting Location..." : "Doctors Near Me"}
+                  <MapPin size={16} strokeWidth={1.5} />
+                  <span>{locationLoading ? "Getting location" : "Doctors near me"}</span>
                 </button>
               </div>
 
               {/* Location Info */}
               {showNearMe && userLocation && (
                 <div className={styles.locationInfo}>
-                  <CheckCircle size={14} /> Showing doctors within 50km of your location
+                  <CheckCircle size={16} strokeWidth={1.5} />
+                  <span>Showing doctors within 50km of your location</span>
                 </div>
               )}
 
@@ -554,22 +545,18 @@ export default function Consultations() {
                 </div>
               ) : doctors.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <FiFileText size={24} />
-                  <p>No doctors found</p>
+                  <FileText size={24} strokeWidth={1.5} className={styles.emptyIcon} />
+                  <p className={styles.emptyTitle}>No doctors found</p>
                   {showNearMe && (
-                    <div
-                      style={{
-                        marginTop: "12px",
-                        fontSize: "13px",
-                        color: "#6b7280",
-                      }}
-                    >
-                      <p style={{ margin: "8px 0" }}>
-                        No doctors with clinic addresses in your area yet.
+                    <div className={styles.emptyLocationNote}>
+                      <p>
+                        No doctors with clinic addresses in your area yet
                       </p>
-                      <p style={{ margin: "0" }}>
-                        <Lightbulb size={14} /> Encourage doctors to add their clinic location in
-                        their profile settings.
+                      <p className={styles.emptyTipRow}>
+                        <Lightbulb size={14} strokeWidth={1.5} />
+                        <span>
+                          Encourage doctors to add their clinic location in their profile settings
+                        </span>
                       </p>
                     </div>
                   )}
@@ -581,7 +568,7 @@ export default function Consultations() {
                       {/* Distance Badge */}
                       {showNearMe && doctor.distanceInKm && (
                         <div className={styles.distanceBadge}>
-                          <MapPin size={12} /> {doctor.distanceInKm.toFixed(1)} km away
+                          <MapPin size={14} strokeWidth={1.5} /> {doctor.distanceInKm.toFixed(1)} km away
                         </div>
                       )}
 
@@ -598,23 +585,23 @@ export default function Consultations() {
                         {doctor.qualification || "Qualified"}
                       </p>
                       <p className={styles.docExp}>
-                        {doctor.experience || 0} years exp.
+                        {doctor.experience || 0} years exp
                       </p>
 
                       <div className={styles.actionRow}>
                         <button className={styles.iconBtn}>
-                          <FiVideo />
+                          <Video size={16} strokeWidth={1.5} />
                         </button>
 
                         <button className={styles.iconBtn}>
-                          <FiPhone />
+                          <Phone size={16} strokeWidth={1.5} />
                         </button>
 
                         <button
                           className={styles.bookBtn}
                           onClick={() => handleBookConsultation(doctor)}
                         >
-                          Book Appt
+                          Book appointment
                         </button>
                       </div>
                     </div>

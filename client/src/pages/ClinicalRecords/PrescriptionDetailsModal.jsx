@@ -3,13 +3,10 @@ import {
   X,
   Download,
   Calendar,
-  Building,
   User,
   Stethoscope,
   Pill,
   ShieldCheck,
-  ClipboardList,
-  AlertCircle,
 } from "lucide-react";
 import { prescriptionApi, triggerBlobDownload } from "../../utils/api";
 import styles from "./PrescriptionDetailsModal.module.css";
@@ -52,15 +49,15 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
         <div className={styles.modalHeader}>
           <div className={styles.headerTitleBox}>
             <div className={styles.headerIcon}>
-              <ShieldCheck size={22} />
+              <ShieldCheck size={18} strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className={styles.modalTitle}>Digital Prescription Details</h3>
-              <p className={styles.modalSubtitle}>eSanjeevani Verified Telemedicine Consultation</p>
+              <h3 className={styles.modalTitle}>Digital prescription details</h3>
+              <p className={styles.modalSubtitle}>eSanjeevani verified telemedicine consultation</p>
             </div>
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close modal">
-            <X size={20} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -69,21 +66,21 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
           {/* Metadata Grid */}
           <div className={styles.infoGrid}>
             <div className={styles.infoBlock}>
-              <span className={styles.infoLabel}>Prescribing Doctor</span>
+              <span className={styles.infoLabel}>Prescribing doctor</span>
               <span className={styles.infoValue}>
-                <Stethoscope size={16} /> {doctorName}
+                <Stethoscope size={16} strokeWidth={1.5} /> {doctorName}
               </span>
               <span className={styles.infoSub}>{record.hospitalName || "E-Sanjeevani Teleconsultation"}</span>
             </div>
 
             <div className={styles.infoBlock}>
-              <span className={styles.infoLabel}>Patient & Date</span>
+              <span className={styles.infoLabel}>Patient & date</span>
               <span className={styles.infoValue}>
-                <User size={16} /> {record.patientName || "Patient"}
+                <User size={16} strokeWidth={1.5} /> {record.patientName || "Patient"}
               </span>
               <span className={styles.infoSub}>
-                <Calendar size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
-                {dateStr}
+                <Calendar size={14} strokeWidth={1.5} />
+                <span>{dateStr}</span>
               </span>
             </div>
           </div>
@@ -91,7 +88,7 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
           {/* Diagnosis */}
           {record.diagnosis && (
             <div className={styles.diagnosisCard}>
-              <span className={styles.diagnosisTag}>Clinical Diagnosis</span>
+              <span className={styles.diagnosisTag}>Clinical diagnosis</span>
               <h4 className={styles.diagnosisHeading}>{record.diagnosis}</h4>
             </div>
           )}
@@ -100,7 +97,7 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
           <div className={styles.medSection}>
             <div className={styles.sectionHeader}>
               <h4 className={styles.sectionTitle}>
-                <Pill size={18} /> Rx — Prescribed Medicines ({medicines.length})
+                <Pill size={16} strokeWidth={1.5} /> Prescribed medicines ({medicines.length})
               </h4>
             </div>
 
@@ -110,7 +107,7 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
                   <thead>
                     <tr>
                       <th>#</th>
-                      <th>Medicine Name</th>
+                      <th>Medicine</th>
                       <th>Dosage</th>
                       <th>Frequency</th>
                       <th>Duration</th>
@@ -120,14 +117,14 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
                   <tbody>
                     {medicines.map((med, idx) => (
                       <tr key={med.id || idx}>
-                        <td style={{ color: "#64748b", fontWeight: 600 }}>{idx + 1}</td>
+                        <td className={styles.medIndexCell}>{idx + 1}</td>
                         <td>
                           <div className={styles.medNameCell}>{med.medicineName}</div>
                           {med.instructions && (
                             <div className={styles.medInstructionSub}>Notes: {med.instructions}</div>
                           )}
                         </td>
-                        <td><strong>{med.dosage || "As directed"}</strong></td>
+                        <td><span className={styles.medDosageCell}>{med.dosage || "As directed"}</span></td>
                         <td>{med.frequency || "—"}</td>
                         <td>{med.duration || "—"}</td>
                         <td>
@@ -140,8 +137,8 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
               </div>
             ) : (
               <div className={styles.detailCard}>
-                <p style={{ margin: 0, color: "#64748b", fontStyle: "italic", fontSize: "0.9rem" }}>
-                  {record.prescription || "No structured medicines recorded for this consultation."}
+                <p className={styles.emptyMedText}>
+                  {record.prescription || "No structured medicines recorded for this consultation"}
                 </p>
               </div>
             )}
@@ -151,37 +148,37 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
           <div className={styles.detailGrid}>
             {record.advice && (
               <div className={styles.detailCard}>
-                <span className={styles.detailCardLabel}>Advice & Patient Recommendations</span>
+                <span className={styles.detailCardLabel}>Advice & recommendations</span>
                 <p className={styles.detailCardText}>{record.advice}</p>
               </div>
             )}
 
             {record.recommendedTests && (
               <div className={styles.detailCard}>
-                <span className={styles.detailCardLabel}>Recommended Lab Tests & Investigations</span>
+                <span className={styles.detailCardLabel}>Recommended tests</span>
                 <p className={styles.detailCardText}>{record.recommendedTests}</p>
               </div>
             )}
 
             {record.referralInfo && (
               <div className={styles.detailCard}>
-                <span className={styles.detailCardLabel}>Specialist Referral Information</span>
+                <span className={styles.detailCardLabel}>Specialist referral</span>
                 <p className={styles.detailCardText}>{record.referralInfo}</p>
               </div>
             )}
 
             {record.followUpInstructions && (
               <div className={styles.detailCard}>
-                <span className={styles.detailCardLabel}>Follow-up Instructions</span>
+                <span className={styles.detailCardLabel}>Follow-up instructions</span>
                 <p className={styles.detailCardText}>{record.followUpInstructions}</p>
               </div>
             )}
 
             {record.followUpRequired && record.followUpDays && (
-              <div className={styles.detailCard} style={{ background: "#f0fdf4", borderColor: "#bbf7d0" }}>
-                <span className={styles.detailCardLabel} style={{ color: "#166534" }}>Follow-up Schedule</span>
-                <p className={styles.detailCardText} style={{ color: "#14532d", fontWeight: 600 }}>
-                  Recommended follow-up appointment in {record.followUpDays} days.
+              <div className={`${styles.detailCard} ${styles.followUpCard}`}>
+                <span className={styles.followUpLabel}>Follow-up schedule</span>
+                <p className={styles.followUpText}>
+                  Recommended follow-up appointment in {record.followUpDays} days
                 </p>
               </div>
             )}
@@ -196,12 +193,11 @@ export default function PrescriptionDetailsModal({ isOpen, onClose, record }) {
               onClick={handleDownloadPdf}
               disabled={downloading}
               className={styles.downloadPdfBtn}
-              style={{ cursor: "pointer", border: "none" }}
             >
-              <Download size={16} /> {downloading ? "Downloading..." : "Download Signed PDF"}
+              <Download size={16} strokeWidth={1.5} /> {downloading ? "Downloading..." : "Download signed PDF"}
             </button>
           ) : (
-            <div style={{ fontSize: "0.82rem", color: "#64748b", fontStyle: "italic" }}>
+            <div className={styles.archiveNote}>
               Digital record archived in verified electronic health record
             </div>
           )}

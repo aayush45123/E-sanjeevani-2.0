@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { useAuthGuard } from "../../hooks/useAuthGuard";
 import dashboardMockupImg from "../../assets/dashboard_mockup.png";
 import styles from "./Hero.module.css";
@@ -13,40 +14,26 @@ const Hero = () => {
 
   return (
     <section className={styles.hero}>
-      {/* Subtle dot grid */}
-      <div className={styles.grid} aria-hidden="true" />
-
       <div className={styles.container}>
         {/* ── Text Content ── */}
         <div className={styles.content}>
           {/* Announcement pill */}
           <a href="#platform" className={styles.pill} id="hero-announce-pill">
             <span className={styles.pillDot} aria-hidden="true" />
-            <span>AI-powered triage now available</span>
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
+            <span>AI symptom triage &amp; clinical workflow</span>
+            <ArrowRight size={13} strokeWidth={1.5} aria-hidden="true" />
           </a>
 
           {/* Main headline */}
           <h1 className={styles.headline}>
-            AI-Powered Healthcare,
+            Clinical care,
             <br />
-            <span className={styles.highlight}>Delivered Anywhere</span>
+            <span className={styles.highlight}>coordinated securely.</span>
           </h1>
 
           {/* Subheadline */}
           <p className={styles.sub}>
-            Instant AI symptom triage and secure video consultations with verified doctors. 
-            Manage your clinical care journey in one streamlined platform.
+            Structured AI symptom triage, scheduled video consultations, and digital prescriptions in one patient and clinician workspace.
           </p>
 
           {/* CTA buttons */}
@@ -56,25 +43,15 @@ const Hero = () => {
               onClick={handleBook}
               id="hero-book-btn"
             >
-              Book a Consultation
+              Book a consultation
             </button>
             <button
               className={styles.btnSecondary}
               onClick={() => navigate("/auth")}
               id="hero-doctors-btn"
             >
-              Explore for Doctors
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
+              <span>Clinician sign in</span>
+              <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
         </div>

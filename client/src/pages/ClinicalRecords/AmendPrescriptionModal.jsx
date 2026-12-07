@@ -151,11 +151,11 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
         <div className={styles.modalHeader}>
           <div className={styles.headerLeft}>
             <div className={styles.headerIconCircle}>
-              <FilePen size={22} className={styles.headerIcon} />
+              <FilePen size={18} strokeWidth={1.5} className={styles.headerIcon} />
             </div>
             <div>
               <h2 id="amend-title" className={styles.headerTitle}>
-                Amend Prescription
+                Amend prescription
               </h2>
               <p className={styles.headerSubtitle}>
                 Creating a correction to the prescription issued on{" "}
@@ -165,13 +165,13 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
             </div>
           </div>
           <button onClick={onClose} className={styles.closeBtn} aria-label="Close">
-            <X size={20} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Immutability Notice */}
         <div className={styles.immutabilityNotice}>
-          <AlertCircle size={16} className={styles.noticeIcon} />
+          <AlertCircle size={16} strokeWidth={1.5} className={styles.noticeIcon} />
           <p>
             The original prescription will be <strong>marked as "Superseded"</strong> and cannot be further
             edited. A new prescription will be created with a reference to the original.
@@ -182,7 +182,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
         <form onSubmit={handleSubmit} className={styles.formBody}>
           {/* Diagnosis */}
           <div className={styles.formSection}>
-            <h3 className={styles.sectionTitle}>Clinical Details</h3>
+            <h3 className={styles.sectionTitle}>Clinical details</h3>
 
             <div className={styles.field}>
               <label className={styles.label}>
@@ -199,11 +199,11 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label}>Advice &amp; Recommendations</label>
+              <label className={styles.label}>Advice &amp; recommendations</label>
               <textarea
                 value={advice}
                 onChange={(e) => setAdvice(e.target.value)}
-                placeholder="Lifestyle advice, dietary restrictions, activity limitations..."
+                placeholder="Lifestyle advice, dietary restrictions, activity limitations"
                 className={styles.textarea}
                 rows={3}
               />
@@ -211,21 +211,21 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
 
             <div className={styles.fieldRow}>
               <div className={styles.field}>
-                <label className={styles.label}>Recommended Tests / Investigations</label>
+                <label className={styles.label}>Recommended tests / investigations</label>
                 <textarea
                   value={recommendedTests}
                   onChange={(e) => setRecommendedTests(e.target.value)}
-                  placeholder="CBC, LFT, Blood Culture..."
+                  placeholder="CBC, LFT, Blood Culture"
                   className={styles.textarea}
                   rows={2}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label}>Doctor&apos;s Notes (Internal)</label>
+                <label className={styles.label}>Doctor&apos;s notes (internal)</label>
                 <textarea
                   value={doctorNotes}
                   onChange={(e) => setDoctorNotes(e.target.value)}
-                  placeholder="Clinical reasoning, amendment rationale..."
+                  placeholder="Clinical reasoning and amendment rationale"
                   className={styles.textarea}
                   rows={2}
                 />
@@ -237,11 +237,11 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
           <div className={styles.formSection}>
             <div className={styles.sectionTitleRow}>
               <h3 className={styles.sectionTitle}>
-                <PillIcon size={16} className={styles.sectionIcon} />
-                Prescribed Medicines
+                <PillIcon size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                Prescribed medicines
               </h3>
               <button type="button" onClick={addItem} className={styles.addMedBtn}>
-                <Plus size={15} /> Add Medicine
+                <Plus size={16} strokeWidth={1.5} /> Add medicine
               </button>
             </div>
 
@@ -275,13 +275,13 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
                             className={styles.removeItemBtn}
                             title="Remove medicine"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={14} strokeWidth={1.5} />
                           </button>
                         )}
                         {isExpanded ? (
-                          <ChevronUp size={16} className={styles.toggleChevron} />
+                          <ChevronUp size={16} strokeWidth={1.5} className={styles.toggleChevron} />
                         ) : (
-                          <ChevronDown size={16} className={styles.toggleChevron} />
+                          <ChevronDown size={16} strokeWidth={1.5} className={styles.toggleChevron} />
                         )}
                       </div>
                     </div>
@@ -292,7 +292,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
                         <div className={styles.itemFieldRow}>
                           <div className={styles.field}>
                             <label className={styles.label}>
-                              Medicine Name <span className={styles.required}>*</span>
+                              Medicine name <span className={styles.required}>*</span>
                             </label>
                             <input
                               type="text"
@@ -304,7 +304,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
                             />
                           </div>
                           <div className={styles.field}>
-                            <label className={styles.label}>Dosage / Strength</label>
+                            <label className={styles.label}>Dosage / strength</label>
                             <input
                               type="text"
                               value={item.dosage}
@@ -317,7 +317,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
 
                         <div className={styles.itemFieldRow}>
                           <div className={styles.field}>
-                            <label className={styles.label}>Route of Administration</label>
+                            <label className={styles.label}>Route of administration</label>
                             <select
                               value={item.route}
                               onChange={(e) => updateItem(idx, "route", e.target.value)}
@@ -340,7 +340,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
                               className={styles.select}
                               required
                             >
-                              <option value="">— Select frequency —</option>
+                              <option value="">Select frequency</option>
                               {FREQUENCIES.map((f) => (
                                 <option key={f} value={f}>
                                   {f}
@@ -364,7 +364,7 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
                         </div>
 
                         <div className={styles.field}>
-                          <label className={styles.label}>Special Instructions</label>
+                          <label className={styles.label}>Special instructions</label>
                           <input
                             type="text"
                             value={item.instructions}
@@ -389,13 +389,13 @@ export default function AmendPrescriptionModal({ isOpen, onClose, prescription, 
             <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <FileEdit size={16} className={styles.spinnerIcon} />
-                  Amending Prescription...
+                  <FileEdit size={16} strokeWidth={1.5} className={styles.spinnerIcon} />
+                  Amending prescription...
                 </>
               ) : (
                 <>
-                  <CheckCircle2 size={16} />
-                  Submit Amendment
+                  <CheckCircle2 size={16} strokeWidth={1.5} />
+                  Submit amendment
                 </>
               )}
             </button>

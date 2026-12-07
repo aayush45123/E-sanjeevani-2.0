@@ -7,6 +7,9 @@ import {
   apiClient,
   feedbackApi,
   doctorAssistantApi,
+  prescriptionApi,
+  patientHistoryApi,
+  triggerBlobDownload,
   getAccessToken,
 } from "../../utils/api";
 import { formatDoctorName } from "../../utils/doctorUtils";
@@ -25,22 +28,103 @@ import {
   Volume2,
   ShieldCheck,
   PhoneCall,
+  PhoneOff,
   ArrowLeft,
   Star,
   Clock,
-  AlertCircle,
   Sparkles,
   Send,
-  History,
   Pill,
-  FileSpreadsheet,
   User,
-  Stethoscope,
   Activity,
-  HeartPulse,
+  MessageSquare,
+  ChevronLeft,
+  Maximize2,
+  Minus,
+  AlertTriangle,
+  Plus,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import LongitudinalHealthIntelligence from "../../components/LongitudinalHealthIntelligence/LongitudinalHealthIntelligence";
 import styles from "./VideoCall.module.css";
+
+function formatClinicalDate(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function renderInlineBold(text, keyPrefix) {
+  const parts = String(text).split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+      <strong key={`${keyPrefix}-${idx}`}>{part.slice(2, -2)}</strong>
+    ) : (
+      <React.Fragment key={`${keyPrefix}-${idx}`}>{part}</React.Fragment>
+    )
+  );
+}
+
+function renderFormattedClinicalText(text) {
+  if (!text) return null;
+  const lines = String(text).split(/\r?\n/);
+  const blocks = [];
+  let listItems = [];
+
+  const flushList = (keySeed) => {
+    if (listItems.length > 0) {
+      blocks.push(
+        <ul key={`ul-${keySeed}`} className={styles.aiMdList}>
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInlineBold(item, `li-${keySeed}-${idx}`)}</li>
+          ))}
+        </ul>
+      );
+      listItems = [];
+    }
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList(idx);
+      return;
+    }
+
+    const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      flushList(idx);
+      blocks.push(
+        <h5 key={`h-${idx}`} className={styles.aiMdHeading}>
+          {renderInlineBold(headingMatch[1], `h-${idx}`)}
+        </h5>
+      );
+      return;
+    }
+
+    const bulletMatch = line.match(/^(?:[-*]|\d+\.)\s+(.+)$/);
+    if (bulletMatch) {
+      listItems.push(bulletMatch[1]);
+      return;
+    }
+
+    flushList(idx);
+    blocks.push(
+      <p key={`p-${idx}`} className={styles.aiMdParagraph}>
+        {renderInlineBold(line, `p-${idx}`)}
+      </p>
+    );
+  });
+
+  flushList("end");
+  return blocks;
+}
 
 const SOCKET_URL =
   import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") ||
@@ -60,6 +144,11 @@ export default function VideoCall() {
   const { consultationId } = useParams();
   const navigate = useNavigate();
 
+  const userRole = localStorage.getItem("userRole");
+  const userName =
+    localStorage.getItem("userName") ||
+    (userRole === "doctor" ? "Doctor" : "Patient");
+
   const [connectionError, setConnectionError] = useState("");
   const [usersInRoom, setUsersInRoom] = useState(1);
   const [callStatus, setCallStatus] = useState("connecting");
@@ -76,10 +165,14 @@ export default function VideoCall() {
 
   // Doctor AI Assistant State
   const [doctorAssistantData, setDoctorAssistantData] = useState(null);
+  const [doctorAssistantLoading, setDoctorAssistantLoading] = useState(userRole === "doctor");
+  const [doctorAssistantError, setDoctorAssistantError] = useState("");
   const [doctorAiQuery, setDoctorAiQuery] = useState("");
-  const [doctorAiReply, setDoctorAiReply] = useState("");
   const [doctorAiLoading, setDoctorAiLoading] = useState(false);
   const [aiChatHistory, setAiChatHistory] = useState([]);
+  const [downloadingRxId, setDownloadingRxId] = useState(null);
+  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState(null);
+  const aiThreadEndRef = useRef(null);
 
   // Doctor Clinical Workspace State
   const [clinicalTab, setClinicalTab] = useState("info"); // 'info' | 'prescription' | 'ai'
@@ -115,12 +208,6 @@ export default function VideoCall() {
   const [consultationScheduledTime, setConsultationScheduledTime] = useState(null);
   const [consultationDoctor, setConsultationDoctor] = useState(null);
   const [timeCheckError, setTimeCheckError] = useState("");
-
-  const userRole = localStorage.getItem("userRole");
-
-  const userName =
-    localStorage.getItem("userName") ||
-    (userRole === "doctor" ? "Doctor" : "Patient");
 
   // Chat state
   const [messages, setMessages] = useState([]);
@@ -412,27 +499,34 @@ export default function VideoCall() {
   DOCTOR ASSISTANT DATA FETCH
   =============================================
   */
-  useEffect(() => {
-    const fetchDoctorAssistantData = async () => {
-      if (userRole !== "doctor") return;
+  const fetchDoctorAssistantData = useCallback(async () => {
+    if (userRole !== "doctor") return;
 
-      try {
-        const response = await apiClient.get(
-          `/doctor-assistant/data/${consultationId}`
-        );
+    try {
+      setDoctorAssistantLoading(true);
+      setDoctorAssistantError("");
+      const response = await apiClient.get(
+        `/doctor-assistant/data/${consultationId}`
+      );
 
-        if (response.data?.success) {
-          setDoctorAssistantData(response.data.data);
-        }
-      } catch (error) {
-        if (error?.response?.status !== 404) {
-          console.warn("Doctor Assistant Warning:", error);
-        }
+      if (response.data?.success) {
+        setDoctorAssistantData(response.data.data);
       }
-    };
-
-    fetchDoctorAssistantData();
+    } catch (error) {
+      if (error?.response?.status !== 404) {
+        console.warn("Doctor Assistant Warning:", error);
+      }
+      setDoctorAssistantError(
+        error.response?.data?.message || "Unable to load patient clinical dossier."
+      );
+    } finally {
+      setDoctorAssistantLoading(false);
+    }
   }, [consultationId, userRole]);
+
+  useEffect(() => {
+    fetchDoctorAssistantData();
+  }, [fetchDoctorAssistantData]);
 
   /*
   =============================================
@@ -453,7 +547,7 @@ export default function VideoCall() {
         console.warn("[Video] myVideo play:", err)
       );
     }
-  }, [localStream, pipMinimized, isCameraOff]);
+  }, [localStream, pipMinimized, isCameraOff, callStatus]);
 
   useEffect(() => {
     if (remoteVideo.current && remoteStream) {
@@ -503,6 +597,8 @@ export default function VideoCall() {
             console.warn("[Video] myVideo initial play:", err)
           );
         }
+
+        setCallStatus("connected");
 
 
         const socket = io(SOCKET_URL, {
@@ -806,20 +902,24 @@ export default function VideoCall() {
   DOCTOR AI QUERY
   =============================================
   */
+  useEffect(() => {
+    aiThreadEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [aiChatHistory]);
+
   const handleDoctorAiQuery = async (overridePrompt) => {
     const q = (overridePrompt || doctorAiQuery || "").trim();
-    if (!q) return;
+    if (!q || doctorAiLoading) return;
 
+    const priorHistory = [...aiChatHistory];
     setDoctorAiLoading(true);
-    const newHistory = [...aiChatHistory, { role: "doctor", content: q }];
-    setAiChatHistory(newHistory);
+    setAiChatHistory([...priorHistory, { role: "doctor", content: q }]);
     setDoctorAiQuery("");
 
     try {
       const response = await doctorAssistantApi.chat({
         consultationId,
         query: q,
-        history: newHistory,
+        history: priorHistory,
       });
 
       const reply =
@@ -827,16 +927,52 @@ export default function VideoCall() {
         response.data?.reply ||
         "No AI response generated.";
 
-      setDoctorAiReply(reply);
       setAiChatHistory((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (error) {
       console.error("Doctor AI chat error:", error);
       const errMsg =
         error.response?.data?.message || "Failed to get AI assistant advice.";
-      setDoctorAiReply(errMsg);
       setAiChatHistory((prev) => [...prev, { role: "assistant", content: errMsg }]);
     } finally {
       setDoctorAiLoading(false);
+    }
+  };
+
+  const handleDownloadPrescriptionPdf = async (rxId) => {
+    if (!rxId) {
+      NotificationService.showToast(
+        "Prescription download is available from your Clinical Records.",
+        "info"
+      );
+      return;
+    }
+    try {
+      setDownloadingRxId(rxId);
+      const res = await prescriptionApi.downloadPrescriptionPdf(rxId);
+      triggerBlobDownload(res.data, `prescription-${rxId}.pdf`);
+    } catch (err) {
+      NotificationService.showToast(
+        err.response?.data?.message || "Failed to download prescription PDF.",
+        "error"
+      );
+    } finally {
+      setDownloadingRxId(null);
+    }
+  };
+
+  const handleDownloadClinicalAttachment = async (attachmentId, fileName) => {
+    if (!attachmentId) return;
+    try {
+      setDownloadingAttachmentId(attachmentId);
+      const res = await patientHistoryApi.downloadAttachment(attachmentId);
+      triggerBlobDownload(res.data, fileName || `medical-record-${attachmentId}`);
+    } catch (err) {
+      NotificationService.showToast(
+        err.response?.data?.message || "Failed to download medical document.",
+        "error"
+      );
+    } finally {
+      setDownloadingAttachmentId(null);
     }
   };
 
@@ -886,9 +1022,11 @@ export default function VideoCall() {
         doctorNotes: rxDoctorNotes.trim(),
       });
 
+      const prescriptionId = res.data.record?.id || null;
       const pdfUrl = res.data.record?.pdfUrl || res.data.record?.prescriptionPdfUrl || null;
 
       setRxSuccess({
+        prescriptionId,
         message: res.data.message || "Prescription issued successfully!",
         pdfUrl,
       });
@@ -899,6 +1037,7 @@ export default function VideoCall() {
         socketRef.current.emit("prescription-issued", {
           consultationId,
           prescription: {
+            prescriptionId,
             diagnosis: rxDiagnosis.trim(),
             medicines: validMeds,
             advice: rxAdvice.trim(),
@@ -1148,8 +1287,6 @@ export default function VideoCall() {
     navigate("/dashboard");
   };
 
-  const sidebarWidth = userRole === "doctor" ? 230 : 260;
-
   if (isPreJoin) {
     const joinAllowed = canJoinNow();
     const minsLeft = getMinutesUntilJoin();
@@ -1158,12 +1295,12 @@ export default function VideoCall() {
       <div className={styles.root}>
         {userRole === "doctor" ? <DoctorSidebar /> : <Sidebar />}
 
-        <div className={styles.callLayout} style={{ marginLeft: sidebarWidth }}>
+        <div className={styles.callLayout}>
           <div className={styles.prejoinContainer}>
             <div className={styles.prejoinCard}>
               <div className={styles.prejoinHeader}>
                 <div className={styles.prejoinBadge}>
-                  <ShieldCheck size={14} /> Consultation Room Check-In
+                  <ShieldCheck size={14} strokeWidth={1.5} /> Consultation room check-in
                 </div>
                 <h2 className={styles.prejoinTitle}>Ready for your consultation?</h2>
                 <p className={styles.prejoinSubtitle}>
@@ -1181,7 +1318,7 @@ export default function VideoCall() {
                     </div>
                     <div className={styles.prejoinPreviewName}>{userName}</div>
                     <div className={styles.prejoinModeTag}>
-                      <Volume2 size={14} /> Audio-Only Mode Selected
+                      <Volume2 size={14} strokeWidth={1.5} /> Audio-only mode selected
                     </div>
                     <p className={styles.prejoinPreviewNote}>
                       Camera permission will not be requested. You will join with voice only.
@@ -1190,32 +1327,23 @@ export default function VideoCall() {
                 ) : (
                   <div className={styles.prejoinVideoPlaceholder}>
                     <div className={styles.prejoinCamPlaceholder}>
-                      <Video size={36} className={styles.prejoinCamIcon} />
-                      <p>Video Mode Active (Camera will start upon joining)</p>
+                      <Video size={36} strokeWidth={1.5} className={styles.prejoinCamIcon} />
+                      <p>Video mode active (camera starts on join)</p>
                     </div>
-                    <div className={styles.prejoinPreviewBadge}>HD Video Enabled</div>
+                    <div className={styles.prejoinPreviewBadge}>HD video enabled</div>
                   </div>
                 )}
               </div>
 
               {/* 10-minute restriction banner */}
               {!joinAllowed && minsLeft !== null && (
-                <div style={{
-                  background: "#fff7ed",
-                  border: "1px solid #fed7aa",
-                  borderRadius: "10px",
-                  padding: "14px 18px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  margin: "0 0 16px 0",
-                }}>
-                  <Clock size={20} color="#f97316" />
+                <div className={styles.prejoinWaitBanner}>
+                  <Clock size={18} strokeWidth={1.5} className={styles.prejoinWaitIcon} />
                   <div>
-                    <strong style={{ color: "#9a3412", display: "block", fontSize: "0.95rem" }}>
+                    <strong className={styles.prejoinWaitTitle}>
                       Consultation starts in {minsLeft} minute{minsLeft !== 1 ? "s" : ""}
                     </strong>
-                    <span style={{ color: "#c2410c", fontSize: "0.82rem" }}>
+                    <span className={styles.prejoinWaitText}>
                       You can join up to 10 minutes before your scheduled time ({consultationScheduledTime?.startTime}).
                     </span>
                   </div>
@@ -1235,9 +1363,9 @@ export default function VideoCall() {
                   <div className={styles.prejoinToggleContent}>
                     <div className={styles.prejoinToggleTitleRow}>
                       {joinWithVideoOff ? (
-                        <VideoOff size={18} color="#ef4444" />
+                        <VideoOff size={18} strokeWidth={1.5} className={styles.iconDanger} />
                       ) : (
-                        <Video size={18} color="#059669" />
+                        <Video size={18} strokeWidth={1.5} className={styles.iconAccent} />
                       )}
                       <span className={styles.prejoinToggleHeading}>Join with video off</span>
                     </div>
@@ -1253,13 +1381,13 @@ export default function VideoCall() {
                     className={`${styles.prejoinQuickBtn} ${joinWithMicMuted ? styles.prejoinQuickBtnMuted : ""}`}
                     onClick={() => setJoinWithMicMuted(!joinWithMicMuted)}
                   >
-                    {joinWithMicMuted ? <MicOff size={16} /> : <Mic size={16} />}
-                    <span>{joinWithMicMuted ? "Mute Microphone on Join" : "Microphone Active"}</span>
+                    {joinWithMicMuted ? <MicOff size={16} strokeWidth={1.5} /> : <Mic size={16} strokeWidth={1.5} />}
+                    <span>{joinWithMicMuted ? "Mute microphone on join" : "Microphone active"}</span>
                   </button>
 
                   <div className={styles.prejoinBandwidthNote}>
-                    <ShieldCheck size={14} color="#059669" />
-                    <span>WebRTC Encrypted</span>
+                    <ShieldCheck size={14} strokeWidth={1.5} className={styles.iconAccent} />
+                    <span>WebRTC encrypted</span>
                   </div>
                 </div>
               </div>
@@ -1271,7 +1399,7 @@ export default function VideoCall() {
                   className={styles.prejoinBackBtn}
                   onClick={() => navigate("/dashboard")}
                 >
-                  <ArrowLeft size={16} /> Dashboard
+                  <ArrowLeft size={16} strokeWidth={1.5} /> Dashboard
                 </button>
 
                 <button
@@ -1279,15 +1407,14 @@ export default function VideoCall() {
                   id="prejoin-join-btn"
                   className={styles.prejoinJoinBtn}
                   disabled={!joinAllowed}
-                  style={!joinAllowed ? { opacity: 0.5, cursor: "not-allowed" } : {}}
                   onClick={() => {
                     if (!joinAllowed) return;
                     setIsPreJoin(false);
                     setCallStatus("connecting");
                   }}
                 >
-                  <PhoneCall size={18} />
-                  <span>{joinAllowed ? "Join Consultation" : `Opens in ${minsLeft ?? "..."} min`}</span>
+                  <PhoneCall size={18} strokeWidth={1.5} />
+                  <span>{joinAllowed ? "Join consultation" : `Opens in ${minsLeft ?? "…"} min`}</span>
                 </button>
               </div>
             </div>
@@ -1305,12 +1432,12 @@ export default function VideoCall() {
     <div className={styles.root}>
       {userRole === "doctor" ? <DoctorSidebar /> : <Sidebar />}
 
-      <div className={styles.callLayout} style={{ marginLeft: sidebarWidth }}>
+      <div className={styles.callLayout}>
         {/* ── TOP BAR ── */}
         <div className={styles.topBar}>
           <div className={styles.topBarLeft}>
             <div className={styles.statusDot} data-status={callStatus} />
-            <span className={styles.topBarTitle}>Live Consultation</span>
+            <span className={styles.topBarTitle}>Live consultation</span>
             {callStatus === "active" && (
               <span className={styles.timer}>
                 {formatDuration(callDuration)}
@@ -1337,48 +1464,22 @@ export default function VideoCall() {
           >
             <div className={styles.chatHeader}>
               <div className={styles.chatHeaderLeft}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                <span>Live Chat</span>
+                <MessageSquare size={16} strokeWidth={1.5} />
+                <span>Live chat</span>
               </div>
               <button
                 className={styles.chatToggleBtn}
                 onClick={() => setIsChatOpen(false)}
+                title="Collapse chat"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
+                <ChevronLeft size={16} strokeWidth={1.5} />
               </button>
             </div>
 
             <div className={styles.chatMessages}>
               {messages.length === 0 && (
                 <div className={styles.chatEmpty}>
-                  <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#c8d3e0"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
+                  <MessageSquare size={30} strokeWidth={1.5} className={styles.chatEmptyIcon} />
                   <p>No messages yet</p>
                   <span>Messages are end-to-end encrypted via WebRTC</span>
                 </div>
@@ -1416,7 +1517,7 @@ export default function VideoCall() {
             <div className={styles.chatInputRow}>
               <input
                 className={styles.chatInput}
-                placeholder="Type a message..."
+                placeholder="Type a message"
                 value={chatInput}
                 onChange={(e) => {
                   setChatInput(e.target.value);
@@ -1433,18 +1534,9 @@ export default function VideoCall() {
                 className={styles.chatSendBtn}
                 onClick={sendMessage}
                 disabled={!chatInput.trim()}
+                title="Send message"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
+                <Send size={16} strokeWidth={1.5} />
               </button>
             </div>
           </div>
@@ -1455,17 +1547,9 @@ export default function VideoCall() {
               <button
                 className={styles.chatOpenBtn}
                 onClick={() => setIsChatOpen(true)}
+                title="Open chat"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
+                <MessageSquare size={18} strokeWidth={1.5} />
                 {unreadCount > 0 && (
                   <span className={styles.unreadBadge}>{unreadCount}</span>
                 )}
@@ -1496,8 +1580,8 @@ export default function VideoCall() {
                       : formatDoctorName(doctorAssistantData?.doctorInfo?.name)}
                   </h3>
                   <div className={styles.remoteAudioOnlyBadge}>
-                    <Volume2 size={16} />
-                    <span>Audio-Only Consultation</span>
+                    <Volume2 size={15} strokeWidth={1.5} />
+                    <span>Audio-only consultation</span>
                   </div>
                   <p className={styles.remoteAudioOnlySub}>Participant is speaking with camera off</p>
                 </div>
@@ -1507,35 +1591,21 @@ export default function VideoCall() {
                 <div className={styles.waitingOverlay}>
                   <div className={styles.waitingSpinner} />
                   <p>Waiting for participant to join…</p>
-                  <div
-                    style={{
-                      marginTop: "20px",
-                      fontSize: "14px",
-                      opacity: 0.8,
-                    }}
-                  >
+                  <div className={styles.waitingStatusBox}>
                     <p>
                       Status:{" "}
                       {userRole === "doctor" ? (
                         <>
                           Patient:{" "}
-                          <strong
-                            style={{
-                              color: patientJoined ? "#22c55e" : "#ef4444",
-                            }}
-                          >
-                            {patientJoined ? "✓ Joined" : "Waiting..."}
+                          <strong className={patientJoined ? styles.statusJoined : styles.statusPending}>
+                            {patientJoined ? "Joined" : "Waiting…"}
                           </strong>
                         </>
                       ) : (
                         <>
                           Doctor:{" "}
-                          <strong
-                            style={{
-                              color: doctorJoined ? "#22c55e" : "#ef4444",
-                            }}
-                          >
-                            {doctorJoined ? "✓ Joined" : "Waiting..."}
+                          <strong className={doctorJoined ? styles.statusJoined : styles.statusPending}>
+                            {doctorJoined ? "Joined" : "Waiting…"}
                           </strong>
                         </>
                       )}
@@ -1545,7 +1615,7 @@ export default function VideoCall() {
               )}
               <div className={styles.mainVideoLabel}>
                 {userRole === "doctor" ? "Patient" : "Doctor"}{" "}
-                {!remoteVideoEnabled && callStatus === "active" ? "(Audio Only)" : ""}
+                {!remoteVideoEnabled && callStatus === "active" ? "(Audio only)" : ""}
               </div>
             </div>
 
@@ -1568,7 +1638,7 @@ export default function VideoCall() {
                       <div className={styles.selfAvatarCircle}>{getInitials(userName)}</div>
                       <div className={styles.selfAvatarText}>
                         <span className={styles.selfAvatarName}>{userName}</span>
-                        <span className={styles.selfAvatarBadge}>Audio Only</span>
+                        <span className={styles.selfAvatarBadge}>Audio only</span>
                       </div>
                     </div>
                   )}
@@ -1585,98 +1655,44 @@ export default function VideoCall() {
                 }}
                 title={pipMinimized ? "Expand camera" : "Minimize camera"}
               >
-                {pipMinimized ? "▢" : "—"}
+                {pipMinimized ? <Maximize2 size={12} strokeWidth={1.5} /> : <Minus size={12} strokeWidth={1.5} />}
               </button>
             </div>
 
             {/* Bottom Controls */}
             <div className={styles.controls}>
               <button
-                className={`${styles.controlBtn} ${isMuted ? styles.controlActive : ""}`}
+                className={`${styles.controlBtn} ${isMuted ? styles.controlDanger : ""}`}
                 onClick={toggleMic}
                 title={isMuted ? "Unmute" : "Mute"}
               >
                 {isMuted ? (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                    <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
-                    <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
-                    <line x1="12" y1="19" x2="12" y2="23" />
-                    <line x1="8" y1="23" x2="16" y2="23" />
-                  </svg>
+                  <MicOff size={18} strokeWidth={1.5} />
                 ) : (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                    <line x1="12" y1="19" x2="12" y2="23" />
-                    <line x1="8" y1="23" x2="16" y2="23" />
-                  </svg>
+                  <Mic size={18} strokeWidth={1.5} />
                 )}
                 <span>{isMuted ? "Unmute" : "Mute"}</span>
               </button>
 
               <button
-                className={`${styles.controlBtn} ${isCameraOff ? styles.controlActive : ""}`}
+                className={`${styles.controlBtn} ${isCameraOff ? styles.controlDanger : ""}`}
                 onClick={toggleCamera}
-                title={isCameraOff ? "Start Video" : "Stop Video"}
+                title={isCameraOff ? "Start video" : "Stop video"}
               >
                 {isCameraOff ? (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
+                  <VideoOff size={18} strokeWidth={1.5} />
                 ) : (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <polygon points="23 7 16 12 23 17 23 7" />
-                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-                  </svg>
+                  <Video size={18} strokeWidth={1.5} />
                 )}
-                <span>{isCameraOff ? "Start Video" : "Stop Video"}</span>
+                <span>{isCameraOff ? "Start video" : "Stop video"}</span>
               </button>
 
               <button
                 className={`${styles.controlBtn} ${isChatOpen ? styles.controlActive : ""}`}
                 onClick={() => setIsChatOpen(!isChatOpen)}
-                title="Toggle Chat"
+                title="Toggle chat"
               >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
+                <MessageSquare size={18} strokeWidth={1.5} />
                 <span>Chat</span>
                 {unreadCount > 0 && !isChatOpen && (
                   <span className={styles.controlBadge}>{unreadCount}</span>
@@ -1686,20 +1702,10 @@ export default function VideoCall() {
               <button
                 className={styles.endBtn}
                 onClick={() => leaveCall(true, true)}
-                title="End Call"
+                title="End call"
               >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.5 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.41 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.5 9.91a16 16 0 0 0 3.18 3.4z" />
-                  <line x1="23" y1="1" x2="1" y2="23" />
-                </svg>
-                <span>End Call</span>
+                <PhoneOff size={18} strokeWidth={1.5} />
+                <span>End call</span>
               </button>
             </div>
           </div>
@@ -1709,14 +1715,14 @@ export default function VideoCall() {
             <div className={styles.clinicalPanel}>
               {/* Panel Header */}
               <div className={styles.clinicalPanelHeader}>
-                <div>
-                  <span className={styles.clinicalPanelTitle}>Clinical Workspace</span>
+                <div className={styles.clinicalHeaderLeft}>
+                  <span className={styles.clinicalPanelTitle}>Clinical workspace</span>
                   {doctorAssistantData?.patientHistory?.patientOverview?.doctorStats?.consultationCount > 1 ? (
                     <span className={styles.repeatPatientBadge}>
-                      Repeat Patient ({doctorAssistantData.patientHistory.patientOverview.doctorStats.consultationCount} visits)
+                      Repeat patient ({doctorAssistantData.patientHistory.patientOverview.doctorStats.consultationCount} visits)
                     </span>
                   ) : (
-                    <span className={styles.firstVisitBadge}>First Visit with You</span>
+                    <span className={styles.firstVisitBadge}>First visit with you</span>
                   )}
                 </div>
                 <span className={styles.clinicalPanelPatient}>
@@ -1727,25 +1733,17 @@ export default function VideoCall() {
               {/* Trajectory Recurrence Alert Banner in Call */}
               {doctorAssistantData?.longitudinalIntelligence?.symptom_intelligence?.trajectory_alert && (
                 <div
-                  style={{
-                    background: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    margin: '0 16px 10px 16px',
-                    fontSize: '12px',
-                    color: '#991b1b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer',
-                    boxShadow: '0 1px 3px rgba(239, 68, 68, 0.1)',
-                  }}
+                  className={styles.trajectoryAlertBanner}
                   onClick={() => setClinicalTab("intelligence")}
-                  title="Click to view complete AI Longitudinal Intelligence"
+                  title="Click to view complete Longitudinal Intelligence"
                 >
-                  <span>⚠️ <strong>Recurring Symptom Alert:</strong> {doctorAssistantData.longitudinalIntelligence.symptom_intelligence.trajectory_alert.badge}</span>
-                  <span style={{ textDecoration: 'underline', fontWeight: 700 }}>Inspect &rarr;</span>
+                  <span className={styles.trajectoryAlertText}>
+                    <AlertTriangle size={14} strokeWidth={1.5} />
+                    <span>
+                      <strong>Recurring symptom alert:</strong> {doctorAssistantData.longitudinalIntelligence.symptom_intelligence.trajectory_alert.badge}
+                    </span>
+                  </span>
+                  <span className={styles.trajectoryAlertAction}>Inspect</span>
                 </div>
               )}
 
@@ -1755,28 +1753,32 @@ export default function VideoCall() {
                   className={`${styles.clinicalTab} ${clinicalTab === "intelligence" ? styles.clinicalTabActive : ""}`}
                   onClick={() => setClinicalTab("intelligence")}
                 >
-                  <Activity size={13} style={{ marginRight: 4 }} /> Intelligence
+                  <Activity size={14} strokeWidth={1.5} className={styles.clinicalTabIcon} />
+                  <span>Intelligence</span>
                   {doctorAssistantData?.longitudinalIntelligence?.symptom_intelligence?.trajectory_alert && (
-                    <span style={{ marginLeft: 4, width: 7, height: 7, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+                    <span className={styles.clinicalAlertDot} />
                   )}
                 </button>
                 <button
                   className={`${styles.clinicalTab} ${clinicalTab === "info" ? styles.clinicalTabActive : ""}`}
                   onClick={() => setClinicalTab("info")}
                 >
-                  <User size={13} style={{ marginRight: 4 }} /> Patient Info
+                  <User size={14} strokeWidth={1.5} className={styles.clinicalTabIcon} />
+                  <span>Patient info</span>
                 </button>
                 <button
                   className={`${styles.clinicalTab} ${clinicalTab === "prescription" ? styles.clinicalTabActive : ""}`}
                   onClick={() => setClinicalTab("prescription")}
                 >
-                  <FileText size={13} style={{ marginRight: 4 }} /> Prescription
+                  <FileText size={14} strokeWidth={1.5} className={styles.clinicalTabIcon} />
+                  <span>Prescription</span>
                 </button>
                 <button
                   className={`${styles.clinicalTab} ${clinicalTab === "ai" ? styles.clinicalTabActive : ""}`}
                   onClick={() => setClinicalTab("ai")}
                 >
-                  <Sparkles size={13} style={{ marginRight: 4 }} /> AI Assistant
+                  <Sparkles size={14} strokeWidth={1.5} className={styles.clinicalTabIcon} />
+                  <span>AI assistant</span>
                 </button>
               </div>
 
@@ -1784,23 +1786,66 @@ export default function VideoCall() {
               <div className={styles.clinicalTabContent}>
                 {/* ── AI LONGITUDINAL HEALTH INTELLIGENCE TAB ── */}
                 {clinicalTab === "intelligence" && (
-                  <div style={{ padding: '4px 8px 16px 8px' }}>
-                    <LongitudinalHealthIntelligence
-                      patientId={doctorAssistantData?.patientBasicInfo?.id}
-                      doctorId={doctorAssistantData?.consultationDetails?.doctorId}
-                      patientName={doctorAssistantData?.patientBasicInfo?.name}
-                      currentComplaint={doctorAssistantData?.consultationDetails?.symptoms}
-                      initialData={doctorAssistantData?.longitudinalIntelligence}
-                    />
+                  <div className={styles.intelligenceTabWrap}>
+                    {doctorAssistantLoading && !doctorAssistantData ? (
+                      <div className={styles.clinicalStateCard}>
+                        <div className={styles.clinicalSpinner} />
+                        <p className={styles.clinicalStateText}>Loading patient health intelligence…</p>
+                      </div>
+                    ) : doctorAssistantError && !doctorAssistantData ? (
+                      <div className={styles.clinicalErrorCard}>
+                        <AlertTriangle size={18} strokeWidth={1.5} className={styles.clinicalErrorIcon} />
+                        <p className={styles.clinicalStateText}>{doctorAssistantError}</p>
+                        <button
+                          type="button"
+                          className={styles.clinicalRetryBtn}
+                          onClick={fetchDoctorAssistantData}
+                        >
+                          <RefreshCw size={13} strokeWidth={1.5} /> Retry
+                        </button>
+                      </div>
+                    ) : (
+                      <LongitudinalHealthIntelligence
+                        patientId={doctorAssistantData?.patientBasicInfo?.id}
+                        doctorId={doctorAssistantData?.consultationDetails?.doctorId}
+                        consultationId={consultationId}
+                        patientName={doctorAssistantData?.patientBasicInfo?.name}
+                        currentComplaint={
+                          doctorAssistantData?.consultationDetails?.symptoms ||
+                          doctorAssistantData?.consultationDetails?.currentProblem ||
+                          ""
+                        }
+                        initialData={doctorAssistantData?.longitudinalIntelligence}
+                      />
+                    )}
                   </div>
                 )}
 
                 {/* ── PATIENT INFO TAB ── */}
                 {clinicalTab === "info" && (
                   <div className={styles.infoTab}>
+                    {doctorAssistantLoading && !doctorAssistantData ? (
+                      <div className={styles.clinicalStateCard}>
+                        <div className={styles.clinicalSpinner} />
+                        <p className={styles.clinicalStateText}>Loading patient dossier…</p>
+                      </div>
+                    ) : doctorAssistantError && !doctorAssistantData ? (
+                      <div className={styles.clinicalErrorCard}>
+                        <AlertTriangle size={18} strokeWidth={1.5} className={styles.clinicalErrorIcon} />
+                        <p className={styles.clinicalStateText}>{doctorAssistantError}</p>
+                        <button
+                          type="button"
+                          className={styles.clinicalRetryBtn}
+                          onClick={fetchDoctorAssistantData}
+                        >
+                          <RefreshCw size={13} strokeWidth={1.5} /> Retry
+                        </button>
+                      </div>
+                    ) : (
+                      <>
                     {/* Basic Information */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Demographics & Profile</div>
+                      <div className={styles.infoSectionTitle}>Demographics &amp; profile</div>
                       <div className={styles.infoGrid}>
                         <div className={styles.infoItem}>
                           <span className={styles.infoLabel}>Name</span>
@@ -1813,7 +1858,7 @@ export default function VideoCall() {
                           </span>
                         </div>
                         <div className={styles.infoItem}>
-                          <span className={styles.infoLabel}>Blood Group</span>
+                          <span className={styles.infoLabel}>Blood group</span>
                           <span className={styles.infoValue}>{doctorAssistantData?.patientProfile?.bloodGroup || "—"}</span>
                         </div>
                         <div className={styles.infoItem}>
@@ -1825,10 +1870,10 @@ export default function VideoCall() {
 
                     {/* Vitals & Lifestyle */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Vitals & Lifestyle History</div>
+                      <div className={styles.infoSectionTitle}>Vitals &amp; lifestyle history</div>
                       <div className={styles.infoGrid}>
                         <div className={styles.infoItem}>
-                          <span className={styles.infoLabel}>Blood Pressure</span>
+                          <span className={styles.infoLabel}>Blood pressure</span>
                           <span className={styles.infoValue}>{doctorAssistantData?.patientProfile?.bloodPressure || "Not recorded"}</span>
                         </div>
                         <div className={styles.infoItem}>
@@ -1854,7 +1899,7 @@ export default function VideoCall() {
 
                     {/* Chronic Conditions */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Chronic Conditions & Past Surgeries</div>
+                      <div className={styles.infoSectionTitle}>Chronic conditions &amp; past surgeries</div>
                       <div className={styles.infoChipRow}>
                         {doctorAssistantData?.patientProfile?.chronicConditions ? (
                           <span className={styles.infoChipWarning}>{doctorAssistantData.patientProfile.chronicConditions}</span>
@@ -1863,8 +1908,8 @@ export default function VideoCall() {
                         )}
                       </div>
                       {doctorAssistantData?.patientProfile?.pastSurgeries && (
-                        <div style={{ marginTop: 8 }}>
-                          <span className={styles.infoMiniLabel}>Past Surgeries / Procedures:</span>
+                        <div className={styles.pastSurgeriesBox}>
+                          <span className={styles.infoMiniLabel}>Past surgeries / procedures:</span>
                           <p className={styles.infoText}>{doctorAssistantData.patientProfile.pastSurgeries}</p>
                         </div>
                       )}
@@ -1872,11 +1917,12 @@ export default function VideoCall() {
 
                     {/* Known Allergies */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Known Allergies</div>
+                      <div className={styles.infoSectionTitle}>Known allergies</div>
                       <div className={styles.infoChipRow}>
                         {doctorAssistantData?.patientProfile?.allergies ? (
                           <span className={`${styles.infoChip} ${styles.infoChipRed}`}>
-                            ⚠️ {doctorAssistantData.patientProfile.allergies}
+                            <AlertTriangle size={13} strokeWidth={1.5} />
+                            <span>{doctorAssistantData.patientProfile.allergies}</span>
                           </span>
                         ) : (
                           <span className={styles.infoNone}>No allergies reported</span>
@@ -1886,7 +1932,7 @@ export default function VideoCall() {
 
                     {/* Current Medications */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Current Regular Medications</div>
+                      <div className={styles.infoSectionTitle}>Current regular medications</div>
                       <div className={styles.infoChipRow}>
                         {doctorAssistantData?.patientProfile?.currentMedications ? (
                           <span className={styles.infoChip}>{doctorAssistantData.patientProfile.currentMedications}</span>
@@ -1898,7 +1944,7 @@ export default function VideoCall() {
 
                     {/* Visit History with THIS Doctor */}
                     <div className={styles.infoSection}>
-                      <div className={styles.infoSectionTitle}>Prior Consultations with You</div>
+                      <div className={styles.infoSectionTitle}>Prior consultations with you</div>
                       {doctorAssistantData?.patientHistory?.previousConsultations?.filter(
                         (c) => c.doctorId === localStorage.getItem("userId") && c.id !== consultationId
                       )?.length > 0 ? (
@@ -1908,11 +1954,11 @@ export default function VideoCall() {
                             .map((c, i) => (
                               <div key={i} className={styles.historyCard}>
                                 <div className={styles.historyCardHeader}>
-                                  <span className={styles.historyDate}>{c.consultationDate}</span>
+                                  <span className={styles.historyDate}>{formatClinicalDate(c.consultationDate)}</span>
                                   <span className={styles.historyStatus}>{c.status}</span>
                                 </div>
                                 <p className={styles.historyDiagnosis}>
-                                  <strong>Diagnosis:</strong> {c.diagnosis || "General Evaluation"}
+                                  <strong>Diagnosis:</strong> {c.diagnosis || "General evaluation"}
                                 </p>
                                 {c.symptoms && (
                                   <p className={styles.historySymptoms}>
@@ -1923,14 +1969,14 @@ export default function VideoCall() {
                             ))}
                         </div>
                       ) : (
-                        <span className={styles.infoNone}>This is the patient's first consultation with you.</span>
+                        <span className={styles.infoNone}>This is the patient&apos;s first consultation with you.</span>
                       )}
                     </div>
 
                     {/* Past Prescriptions */}
                     <div className={styles.infoSection}>
                       <div className={styles.infoSectionTitle}>
-                        Past Prescriptions ({doctorAssistantData?.patientHistory?.prescriptions?.length || 0})
+                        Past prescriptions ({doctorAssistantData?.patientHistory?.prescriptions?.length || 0})
                       </div>
                       {doctorAssistantData?.patientHistory?.prescriptions?.length > 0 ? (
                         <div className={styles.historyList}>
@@ -1966,18 +2012,51 @@ export default function VideoCall() {
                     {doctorAssistantData?.patientHistory?.documents?.length > 0 && (
                       <div className={styles.infoSection}>
                         <div className={styles.infoSectionTitle}>
-                          Patient Medical Records & Lab Reports ({doctorAssistantData.patientHistory.documents.length})
+                          Patient medical records &amp; lab reports ({doctorAssistantData.patientHistory.documents.length})
                         </div>
                         <div className={styles.historyList}>
-                          {doctorAssistantData.patientHistory.documents.map((doc, idx) => (
-                            <div key={idx} className={styles.docCard}>
-                              <FileText size={15} className={styles.docIcon} />
-                              <div className={styles.docInfo}>
-                                <span className={styles.docTitle}>{doc.recordTitle || doc.recordType || "Medical Document"}</span>
-                                <span className={styles.docDate}>{doc.recordDate || "Uploaded document"}</span>
+                          {doctorAssistantData.patientHistory.documents.map((doc, idx) => {
+                            const attachments = doc.attachments || [];
+                            return (
+                              <div key={doc.id || idx} className={styles.docCard}>
+                                <FileText size={15} strokeWidth={1.5} className={styles.docIcon} />
+                                <div className={styles.docInfo}>
+                                  <span className={styles.docTitle}>{doc.recordTitle || doc.recordType || "Medical document"}</span>
+                                  <span className={styles.docDate}>
+                                    {doc.recordDate ? formatClinicalDate(doc.recordDate) : "Uploaded document"}
+                                  </span>
+                                </div>
+                                {attachments.length > 0 && (
+                                  <div className={styles.docActions}>
+                                    {attachments.map((att, aIdx) => (
+                                      <button
+                                        key={att.id || aIdx}
+                                        type="button"
+                                        className={styles.docDownloadBtn}
+                                        disabled={downloadingAttachmentId === att.id}
+                                        onClick={() =>
+                                          handleDownloadClinicalAttachment(
+                                            att.id,
+                                            att.originalName || att.fileName || doc.recordTitle
+                                          )
+                                        }
+                                        title={att.originalName || "Download attachment"}
+                                      >
+                                        <Download size={13} strokeWidth={1.5} />
+                                        <span>
+                                          {downloadingAttachmentId === att.id
+                                            ? "Downloading…"
+                                            : attachments.length > 1
+                                            ? `File ${aIdx + 1}`
+                                            : "View"}
+                                        </span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -1985,20 +2064,20 @@ export default function VideoCall() {
                     {/* AI Triage Result */}
                     {doctorAssistantData?.latestAITriage && (
                       <div className={styles.infoSection}>
-                        <div className={styles.infoSectionTitle}>Initial AI Triage Assessment</div>
+                        <div className={styles.infoSectionTitle}>Initial AI triage assessment</div>
                         <div className={styles.aiTriageBadge}>
                           <div className={styles.triageRow}>
-                            <span className={styles.triageLabel}>Predicted Condition</span>
+                            <span className={styles.triageLabel}>Predicted condition</span>
                             <span className={styles.triageValue}>{doctorAssistantData.latestAITriage.predictedDisease || "—"}</span>
                           </div>
                           <div className={styles.triageRow}>
-                            <span className={styles.triageLabel}>Urgency Level</span>
+                            <span className={styles.triageLabel}>Urgency level</span>
                             <span className={`${styles.triageValue} ${styles.urgencyBadge}`} data-urgency={doctorAssistantData.latestAITriage.urgency?.toLowerCase()}>
                               {doctorAssistantData.latestAITriage.urgency || "—"}
                             </span>
                           </div>
                           <div className={styles.triageRow}>
-                            <span className={styles.triageLabel}>Specialty Match</span>
+                            <span className={styles.triageLabel}>Specialty match</span>
                             <span className={styles.triageValue}>{doctorAssistantData.latestAITriage.doctorType || "—"}</span>
                           </div>
                         </div>
@@ -2008,11 +2087,15 @@ export default function VideoCall() {
                     {/* Presenting Complaints for this consultation */}
                     {doctorAssistantData?.consultationDetails && (
                       <div className={styles.infoSection}>
-                        <div className={styles.infoSectionTitle}>Presenting Complaints (Today)</div>
+                        <div className={styles.infoSectionTitle}>Presenting complaints (today)</div>
                         <p className={styles.infoText}>
-                          {doctorAssistantData.consultationDetails.symptoms || doctorAssistantData.consultationDetails.problemDescription || "No complaints recorded."}
+                          {doctorAssistantData.consultationDetails.symptoms ||
+                            doctorAssistantData.consultationDetails.currentProblem ||
+                            "No complaints recorded."}
                         </p>
                       </div>
+                    )}
+                      </>
                     )}
                   </div>
                 )}
@@ -2022,22 +2105,25 @@ export default function VideoCall() {
                   <div className={styles.rxTab}>
                     {rxSuccess ? (
                       <div className={styles.rxSuccessCard}>
-                        <div className={styles.rxSuccessIcon}><CheckCircle size={32} color="#16a34a" /></div>
-                        <h3>Prescription Issued!</h3>
+                        <div className={styles.rxSuccessIcon}>
+                          <CheckCircle size={30} strokeWidth={1.5} />
+                        </div>
+                        <h3>Prescription issued</h3>
                         <p>{rxSuccess.message}</p>
-                        {rxSuccess.pdfUrl && (
-                          <a
-                            href={
-                              rxSuccess.pdfUrl.startsWith("http")
-                                ? rxSuccess.pdfUrl
-                                : `${(import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api\/?$/, "")}${rxSuccess.pdfUrl.startsWith("/") ? "" : "/"}${rxSuccess.pdfUrl}`
-                            }
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        {(rxSuccess.prescriptionId || rxSuccess.pdfUrl) && (
+                          <button
+                            type="button"
                             className={styles.rxPdfDownload}
+                            disabled={downloadingRxId === rxSuccess.prescriptionId}
+                            onClick={() => handleDownloadPrescriptionPdf(rxSuccess.prescriptionId)}
                           >
-                            <FileText size={16} /> Download Prescription PDF
-                          </a>
+                            <FileText size={16} strokeWidth={1.5} />
+                            <span>
+                              {downloadingRxId === rxSuccess.prescriptionId
+                                ? "Downloading PDF…"
+                                : "Download prescription PDF"}
+                            </span>
+                          </button>
                         )}
                         <button
                           className={styles.rxNewBtn}
@@ -2053,7 +2139,7 @@ export default function VideoCall() {
                             setRxDoctorNotes("");
                           }}
                         >
-                          Write New Prescription
+                          Write new prescription
                         </button>
                       </div>
                     ) : (
@@ -2063,7 +2149,7 @@ export default function VideoCall() {
                           <label className={styles.rxLabel}>Diagnosis *</label>
                           <input
                             className={styles.rxInput}
-                            placeholder="e.g. Acute Bronchitis / Viral Pharyngitis"
+                            placeholder="e.g. Acute bronchitis / Viral pharyngitis"
                             value={rxDiagnosis}
                             onChange={(e) => setRxDiagnosis(e.target.value)}
                           />
@@ -2084,7 +2170,7 @@ export default function VideoCall() {
                                       onClick={() => removeMedicineRow(idx)}
                                       title="Remove medicine"
                                     >
-                                      ✕
+                                      <X size={14} strokeWidth={1.5} />
                                     </button>
                                   )}
                                 </div>
@@ -2169,17 +2255,18 @@ export default function VideoCall() {
                               className={styles.rxAddMedBtn}
                               onClick={addMedicineRow}
                             >
-                              + Add Another Medicine
+                              <Plus size={14} strokeWidth={1.5} />
+                              <span>Add another medicine</span>
                             </button>
                           </div>
                         </div>
 
                         {/* Advice */}
                         <div className={styles.rxField}>
-                          <label className={styles.rxLabel}>Clinical Advice</label>
+                          <label className={styles.rxLabel}>Clinical advice</label>
                           <textarea
                             className={styles.rxTextarea}
-                            placeholder="Rest, hydration, steam inhalation..."
+                            placeholder="Rest, hydration, steam inhalation"
                             value={rxAdvice}
                             onChange={(e) => setRxAdvice(e.target.value)}
                             rows={2}
@@ -2188,10 +2275,10 @@ export default function VideoCall() {
 
                         {/* Recommended Tests */}
                         <div className={styles.rxField}>
-                          <label className={styles.rxLabel}>Recommended Lab / Diagnostic Tests</label>
+                          <label className={styles.rxLabel}>Recommended lab / diagnostic tests</label>
                           <input
                             className={styles.rxInput}
-                            placeholder="e.g. CBC, Chest X-Ray PA view..."
+                            placeholder="e.g. CBC, Chest X-Ray PA view"
                             value={rxTests}
                             onChange={(e) => setRxTests(e.target.value)}
                           />
@@ -2199,7 +2286,7 @@ export default function VideoCall() {
 
                         {/* Referral Info */}
                         <div className={styles.rxField}>
-                          <label className={styles.rxLabel}>Referral Info</label>
+                          <label className={styles.rxLabel}>Referral info</label>
                           <input
                             className={styles.rxInput}
                             placeholder="e.g. Refer to Pulmonologist if fever persists"
@@ -2210,7 +2297,7 @@ export default function VideoCall() {
 
                         {/* Follow-Up */}
                         <div className={styles.rxField}>
-                          <label className={styles.rxLabel}>Follow-Up</label>
+                          <label className={styles.rxLabel}>Follow-up</label>
                           <div className={styles.rxFollowRow}>
                             <label className={styles.rxCheckboxLabel}>
                               <input
@@ -2239,10 +2326,10 @@ export default function VideoCall() {
 
                         {/* Doctor Notes */}
                         <div className={styles.rxField}>
-                          <label className={styles.rxLabel}>Private Doctor Notes (Internal)</label>
+                          <label className={styles.rxLabel}>Private doctor notes (internal)</label>
                           <textarea
                             className={styles.rxTextarea}
-                            placeholder="Internal clinical notes..."
+                            placeholder="Internal clinical notes"
                             value={rxDoctorNotes}
                             onChange={(e) => setRxDoctorNotes(e.target.value)}
                             rows={2}
@@ -2251,14 +2338,14 @@ export default function VideoCall() {
 
                         {rxError && <div className={styles.rxErrorMsg}>{rxError}</div>}
 
-                        {/* Sticky Action Footer (Always visible without zooming out!) */}
+                        {/* Sticky Action Footer */}
                         <div className={styles.rxActionsSticky}>
                           <button
                             className={styles.rxIssueBtn}
                             onClick={handleIssuePrescription}
                             disabled={rxSubmitting}
                           >
-                            {rxSubmitting ? "Generating PDF..." : <><FileText size={16} /> Issue Final Prescription</>}
+                            {rxSubmitting ? "Generating PDF…" : <><FileText size={16} strokeWidth={1.5} /> Issue final prescription</>}
                           </button>
                         </div>
                       </>
@@ -2269,18 +2356,31 @@ export default function VideoCall() {
                 {/* ── AI ASSISTANT TAB ── */}
                 {clinicalTab === "ai" && (
                   <div className={styles.aiTab}>
+                    {doctorAssistantError && !doctorAssistantData && (
+                      <div className={styles.clinicalErrorInline}>
+                        <span>{doctorAssistantError}</span>
+                        <button
+                          type="button"
+                          className={styles.clinicalRetryBtn}
+                          onClick={fetchDoctorAssistantData}
+                        >
+                          <RefreshCw size={12} strokeWidth={1.5} /> Retry
+                        </button>
+                      </div>
+                    )}
+
                     {/* Clinical Context Banner */}
                     <div className={styles.aiContextBanner}>
                       <div className={styles.aiContextTitle}>
-                        <Sparkles size={14} className={styles.sparkleIcon} />
-                        <span>Live Clinical Dossier Active</span>
+                        <Sparkles size={14} strokeWidth={1.5} className={styles.sparkleIcon} />
+                        <span>Live clinical dossier active</span>
                       </div>
                       <p className={styles.aiContextDesc}>
-                        AI has full context: Patient Profile, Chronic Conditions (
+                        AI has full context: Patient profile, chronic conditions (
                         {doctorAssistantData?.patientProfile?.chronicConditions || "None"}
-                        ), Allergies (
+                        ), allergies (
                         {doctorAssistantData?.patientProfile?.allergies || "None"}
-                        ), {doctorAssistantData?.patientHistory?.prescriptions?.length || 0} past prescriptions & visit history with Dr. {userName}.
+                        ), {doctorAssistantData?.patientHistory?.prescriptions?.length || 0} past prescriptions &amp; visit history with Dr. {userName}.
                       </p>
                     </div>
 
@@ -2289,23 +2389,26 @@ export default function VideoCall() {
                       <button
                         type="button"
                         className={styles.aiQuickBtn}
+                        disabled={doctorAiLoading}
                         onClick={() => handleDoctorAiQuery("Based on this patient's symptoms, chronic conditions, and previous visits with me, suggest a comprehensive differential diagnosis and initial treatment.")}
                       >
-                        Differential Diagnosis & Plan
+                        Differential diagnosis &amp; plan
                       </button>
                       <button
                         type="button"
                         className={styles.aiQuickBtn}
+                        disabled={doctorAiLoading}
                         onClick={() => handleDoctorAiQuery("Review this patient's known allergies and current regular medications. Are there any drug-drug or drug-disease contraindications?")}
                       >
-                        Check Drug Interactions & Allergies
+                        Check drug interactions &amp; allergies
                       </button>
                       <button
                         type="button"
                         className={styles.aiQuickBtn}
+                        disabled={doctorAiLoading}
                         onClick={() => handleDoctorAiQuery("Summarize the previous prescriptions issued to this patient and evaluate clinical response or disease progression.")}
                       >
-                        Review Past Prescriptions
+                        Review past prescriptions
                       </button>
                     </div>
 
@@ -2324,9 +2427,14 @@ export default function VideoCall() {
                             <span className={styles.aiMsgRole}>
                               {item.role === "doctor" ? `Dr. ${userName}` : "Clinical AI"}
                             </span>
-                            <div className={styles.aiMsgText}>{item.content}</div>
+                            <div className={styles.aiMsgText}>
+                              {item.role === "assistant"
+                                ? renderFormattedClinicalText(item.content)
+                                : item.content}
+                            </div>
                           </div>
                         ))}
+                        <div ref={aiThreadEndRef} />
                       </div>
                     )}
 
@@ -2336,7 +2444,7 @@ export default function VideoCall() {
                         className={styles.aiTextarea}
                         value={doctorAiQuery}
                         onChange={(e) => setDoctorAiQuery(e.target.value)}
-                        placeholder="Ask clinical assistant (e.g., 'Suggest dosage of Amoxicillin-Clavulanate given patient's age and history')..."
+                        placeholder="Ask clinical assistant (e.g. 'Suggest dosage of Amoxicillin-Clavulanate given patient age and history')"
                         rows={3}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !e.shiftKey) {
@@ -2351,9 +2459,9 @@ export default function VideoCall() {
                         disabled={doctorAiLoading || !doctorAiQuery.trim()}
                       >
                         {doctorAiLoading ? (
-                          "Analyzing Patient Dossier..."
+                          "Analyzing patient dossier…"
                         ) : (
-                          <><Send size={14} style={{ marginRight: 6 }} /> Ask Clinical Assistant</>
+                          <><Send size={14} strokeWidth={1.5} /> <span>Ask clinical assistant</span></>
                         )}
                       </button>
                     </div>
@@ -2365,90 +2473,36 @@ export default function VideoCall() {
 
           {/* ── PATIENT: LIVE PRESCRIPTION PANEL (received from doctor during call) ── */}
           {userRole === "patient" && livePrescription && (
-            <div
-              style={{
-                position: "fixed",
-                bottom: showLiveRx ? "0" : "-100%",
-                right: "0",
-                width: "380px",
-                maxHeight: "85vh",
-                background: "linear-gradient(160deg, #0f172a 0%, #0c1a35 100%)",
-                borderRadius: "20px 20px 0 0",
-                boxShadow: "0 -8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,179,237,0.15)",
-                zIndex: 9998,
-                display: "flex",
-                flexDirection: "column",
-                transition: "bottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                overflow: "hidden",
-              }}
-            >
+            <div className={`${styles.liveRxDrawer} ${showLiveRx ? styles.liveRxDrawerOpen : ""}`}>
               {/* Header */}
-              <div
-                style={{
-                  padding: "16px 20px 12px",
-                  background: "linear-gradient(135deg, #1e40af, #0284c7)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  borderRadius: "20px 20px 0 0",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <div
-                    style={{
-                      width: 36, height: 36,
-                      background: "rgba(255,255,255,0.15)",
-                      borderRadius: "50%",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                    }}
-                  >
-                    <Pill size={18} color="#fff" />
+              <div className={styles.liveRxHeader}>
+                <div className={styles.liveRxHeaderLeft}>
+                  <div className={styles.liveRxHeaderIcon}>
+                    <Pill size={18} strokeWidth={1.5} />
                   </div>
                   <div>
-                    <div style={{ color: "#fff", fontWeight: 700, fontSize: "0.95rem", lineHeight: 1.2 }}>
-                      Prescription Issued
-                    </div>
-                    <div style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.75rem" }}>
+                    <div className={styles.liveRxHeaderTitle}>Prescription issued</div>
+                    <div className={styles.liveRxHeaderSub}>
                       Dr. {livePrescription.doctorName} · Just now
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowLiveRx(false)}
-                  style={{
-                    background: "rgba(255,255,255,0.1)",
-                    border: "none",
-                    borderRadius: "8px",
-                    color: "#fff",
-                    width: 30, height: 30,
-                    cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: "1rem",
-                  }}
+                  className={styles.liveRxCloseBtn}
+                  title="Minimize prescription"
                 >
-                  <X size={16} />
+                  <X size={16} strokeWidth={1.5} />
                 </button>
               </div>
 
               {/* Body */}
-              <div style={{ overflowY: "auto", padding: "16px 20px", flex: 1 }}>
+              <div className={styles.liveRxBody}>
                 {/* Diagnosis */}
                 {livePrescription.diagnosis && (
-                  <div style={{ marginBottom: 14 }}>
-                    <div style={{ color: "#94a3b8", fontSize: "0.7rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
-                      Diagnosis
-                    </div>
-                    <div
-                      style={{
-                        background: "rgba(14,165,233,0.12)",
-                        border: "1px solid rgba(14,165,233,0.25)",
-                        borderRadius: 10,
-                        padding: "9px 13px",
-                        color: "#e2e8f0",
-                        fontSize: "0.88rem",
-                        fontWeight: 600,
-                      }}
-                    >
+                  <div className={styles.liveRxSection}>
+                    <div className={styles.liveRxSectionTitle}>Diagnosis</div>
+                    <div className={styles.liveRxDiagnosis}>
                       {livePrescription.diagnosis}
                     </div>
                   </div>
@@ -2456,29 +2510,20 @@ export default function VideoCall() {
 
                 {/* Medicines */}
                 {livePrescription.medicines?.length > 0 && (
-                  <div style={{ marginBottom: 14 }}>
-                    <div style={{ color: "#94a3b8", fontSize: "0.7rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
-                      Medicines
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className={styles.liveRxSection}>
+                    <div className={styles.liveRxSectionTitle}>Medicines</div>
+                    <div className={styles.liveRxMedsList}>
                       {livePrescription.medicines.map((med, i) => (
-                        <div
-                          key={i}
-                          style={{
-                            background: "rgba(255,255,255,0.05)",
-                            border: "1px solid rgba(255,255,255,0.08)",
-                            borderRadius: 10,
-                            padding: "9px 13px",
-                          }}
-                        >
-                          <div style={{ color: "#f1f5f9", fontWeight: 600, fontSize: "0.88rem" }}>
-                            {med.medicineName} {med.dosage && <span style={{ color: "#7dd3fc", fontWeight: 400 }}>· {med.dosage}</span>}
+                        <div key={i} className={styles.liveRxMedCard}>
+                          <div className={styles.liveRxMedName}>
+                            {med.medicineName}{" "}
+                            {med.dosage && <span className={styles.liveRxMedDosage}>· {med.dosage}</span>}
                           </div>
-                          <div style={{ color: "#94a3b8", fontSize: "0.78rem", marginTop: 2 }}>
+                          <div className={styles.liveRxMedMeta}>
                             {[med.route, med.frequency, med.duration && `for ${med.duration}`].filter(Boolean).join(" · ")}
                           </div>
                           {med.instructions && (
-                            <div style={{ color: "#64748b", fontSize: "0.75rem", marginTop: 2, fontStyle: "italic" }}>{med.instructions}</div>
+                            <div className={styles.liveRxMedNotes}>{med.instructions}</div>
                           )}
                         </div>
                       ))}
@@ -2488,69 +2533,50 @@ export default function VideoCall() {
 
                 {/* Advice */}
                 {livePrescription.advice && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div style={{ color: "#94a3b8", fontSize: "0.7rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Clinical Advice</div>
-                    <p style={{ color: "#cbd5e1", fontSize: "0.82rem", margin: 0, lineHeight: 1.5 }}>{livePrescription.advice}</p>
+                  <div className={styles.liveRxSection}>
+                    <div className={styles.liveRxSectionTitle}>Clinical advice</div>
+                    <p className={styles.liveRxText}>{livePrescription.advice}</p>
                   </div>
                 )}
 
                 {/* Tests */}
                 {livePrescription.recommendedTests && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div style={{ color: "#94a3b8", fontSize: "0.7rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Recommended Tests</div>
-                    <p style={{ color: "#cbd5e1", fontSize: "0.82rem", margin: 0 }}>{livePrescription.recommendedTests}</p>
+                  <div className={styles.liveRxSection}>
+                    <div className={styles.liveRxSectionTitle}>Recommended tests</div>
+                    <p className={styles.liveRxText}>{livePrescription.recommendedTests}</p>
                   </div>
                 )}
 
                 {/* Follow-up */}
                 {livePrescription.followUpRequired && (
-                  <div
-                    style={{
-                      background: "rgba(245,158,11,0.1)",
-                      border: "1px solid rgba(245,158,11,0.25)",
-                      borderRadius: 10,
-                      padding: "8px 12px",
-                      display: "flex", alignItems: "center", gap: 8,
-                      marginBottom: 12,
-                    }}
-                  >
-                    <Clock size={14} color="#f59e0b" />
-                    <span style={{ color: "#fbbf24", fontSize: "0.82rem", fontWeight: 600 }}>
+                  <div className={styles.liveRxFollowUp}>
+                    <Clock size={14} strokeWidth={1.5} />
+                    <span>
                       Follow-up in {livePrescription.followUpDays} day{livePrescription.followUpDays !== 1 ? "s" : ""}
                     </span>
                   </div>
                 )}
 
                 {/* PDF Download */}
-                {livePrescription.pdfUrl && (
-                  <a
-                    href={
-                      livePrescription.pdfUrl.startsWith("http")
-                        ? livePrescription.pdfUrl
-                        : `${
-                            (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api\/?$/, "")
-                          }${livePrescription.pdfUrl.startsWith("/") ? "" : "/"}${livePrescription.pdfUrl}`
+                {(livePrescription.prescriptionId || livePrescription.id || livePrescription.pdfUrl) && (
+                  <button
+                    type="button"
+                    className={styles.liveRxDownloadBtn}
+                    disabled={downloadingRxId === (livePrescription.prescriptionId || livePrescription.id)}
+                    onClick={() =>
+                      handleDownloadPrescriptionPdf(
+                        livePrescription.prescriptionId || livePrescription.id
+                      )
                     }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      padding: "10px 16px",
-                      background: "linear-gradient(135deg, #0284c7, #0369a1)",
-                      borderRadius: 10,
-                      color: "#fff",
-                      fontWeight: 600,
-                      fontSize: "0.88rem",
-                      textDecoration: "none",
-                      boxShadow: "0 4px 14px rgba(2,132,199,0.4)",
-                      marginTop: 6,
-                    }}
                   >
-                    <FileText size={15} /> Download Prescription PDF
-                  </a>
+                    <FileText size={15} strokeWidth={1.5} />
+                    <span>
+                      {downloadingRxId &&
+                      downloadingRxId === (livePrescription.prescriptionId || livePrescription.id)
+                        ? "Downloading PDF…"
+                        : "Download prescription PDF"}
+                    </span>
+                  </button>
                 )}
               </div>
             </div>
@@ -2560,104 +2586,29 @@ export default function VideoCall() {
           {userRole === "patient" && livePrescription && !showLiveRx && (
             <button
               onClick={() => setShowLiveRx(true)}
-              style={{
-                position: "fixed",
-                bottom: 24,
-                right: 24,
-                zIndex: 9997,
-                background: "linear-gradient(135deg, #0284c7, #0369a1)",
-                border: "none",
-                borderRadius: "50px",
-                color: "#fff",
-                padding: "10px 18px",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontWeight: 700,
-                fontSize: "0.85rem",
-                cursor: "pointer",
-                boxShadow: "0 4px 20px rgba(2,132,199,0.5)",
-                animation: "pulse 2s infinite",
-              }}
+              className={styles.liveRxFloatingBtn}
             >
-              <Pill size={16} /> View Prescription
+              <Pill size={16} strokeWidth={1.5} /> View prescription
             </button>
           )}
         </div>
 
         {/* Mandatory Post-Call Feedback Modal for Patients */}
         {showFeedbackModal && (
-          <div
-            style={{
-              position: "fixed",
-              inset: 0,
-              backgroundColor: "rgba(15, 23, 42, 0.8)",
-              backdropFilter: "blur(8px)",
-              zIndex: 99999,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "20px",
-            }}
-          >
-            <div
-              style={{
-                background: "#ffffff",
-                borderRadius: "20px",
-                padding: "36px 32px",
-                maxWidth: "480px",
-                width: "100%",
-                boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-                textAlign: "center",
-                position: "relative",
-              }}
-            >
-              <div
-                style={{
-                  width: "56px",
-                  height: "56px",
-                  borderRadius: "50%",
-                  background: "linear-gradient(135deg, #fef3c7, #fde68a)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 16px auto",
-                }}
-              >
-                <Star size={30} color="#d97706" fill="#f59e0b" />
+          <div className={styles.feedbackOverlay}>
+            <div className={styles.feedbackCard}>
+              <div className={styles.feedbackIconBadge}>
+                <Star size={26} strokeWidth={1.5} />
               </div>
 
-              <h2
-                style={{
-                  fontSize: "1.45rem",
-                  fontWeight: 700,
-                  color: "#0f172a",
-                  marginBottom: "6px",
-                }}
-              >
-                Rate Your Consultation
-              </h2>
-              <p
-                style={{
-                  color: "#64748b",
-                  fontSize: "0.92rem",
-                  marginBottom: "20px",
-                  lineHeight: "1.45",
-                }}
-              >
-                Consultation feedback is <strong>compulsory</strong>. Please rate your experience with{" "}
+              <h2 className={styles.feedbackTitle}>Rate your consultation</h2>
+              <p className={styles.feedbackSubtitle}>
+                Consultation feedback is required. Please rate your experience with{" "}
                 <strong>{formatDoctorName(consultationDoctor?.name)}</strong> to complete this consultation.
               </p>
 
               {/* Stars */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  gap: "10px",
-                  marginBottom: "8px",
-                }}
-              >
+              <div className={styles.feedbackStarsRow}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
@@ -2668,44 +2619,30 @@ export default function VideoCall() {
                     }}
                     onMouseEnter={() => setFeedbackHover(star)}
                     onMouseLeave={() => setFeedbackHover(0)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      padding: "6px",
-                      transition: "transform 0.15s ease",
-                      transform:
-                        (feedbackHover || feedbackRating) >= star
-                          ? "scale(1.18)"
-                          : "scale(1)",
-                    }}
+                    className={`${styles.feedbackStarBtn} ${(feedbackHover || feedbackRating) >= star ? styles.feedbackStarBtnActive : ""}`}
                   >
                     <Star
-                      size={36}
+                      size={32}
                       fill={
                         (feedbackHover || feedbackRating) >= star
-                          ? "#f59e0b"
+                          ? "#0d7473"
                           : "none"
                       }
                       color={
                         (feedbackHover || feedbackRating) >= star
-                          ? "#f59e0b"
+                          ? "#0d7473"
                           : "#cbd5e1"
                       }
-                      strokeWidth={2}
+                      strokeWidth={1.5}
                     />
                   </button>
                 ))}
               </div>
 
               {/* Rating Label */}
-              <div style={{ minHeight: "24px", marginBottom: "16px" }}>
+              <div className={styles.feedbackRatingWrap}>
                 <span
-                  style={{
-                    fontSize: "0.9rem",
-                    fontWeight: 600,
-                    color: (feedbackHover || feedbackRating) ? "#d97706" : "#94a3b8",
-                  }}
+                  className={`${styles.feedbackRatingLabel} ${(feedbackHover || feedbackRating) ? styles.feedbackRatingLabelActive : ""}`}
                 >
                   {(feedbackHover || feedbackRating) === 1
                     ? "1 / 5 — Poor"
@@ -2714,100 +2651,46 @@ export default function VideoCall() {
                     : (feedbackHover || feedbackRating) === 3
                     ? "3 / 5 — Good"
                     : (feedbackHover || feedbackRating) === 4
-                    ? "4 / 5 — Very Good"
+                    ? "4 / 5 — Very good"
                     : (feedbackHover || feedbackRating) === 5
-                    ? "5 / 5 — Excellent!"
+                    ? "5 / 5 — Excellent"
                     : "Tap a star to rate"}
                 </span>
               </div>
 
-              <div style={{ textAlign: "left", marginBottom: "18px" }}>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "0.85rem",
-                    fontWeight: 600,
-                    color: "#334155",
-                    marginBottom: "6px",
-                  }}
-                >
+              <div className={styles.feedbackCommentWrap}>
+                <label className={styles.feedbackCommentLabel}>
                   Feedback comments (optional):
                 </label>
                 <textarea
-                  placeholder="Tell us about the consultation quality, audio/video clarity, or advice received..."
+                  placeholder="Share notes on consultation quality, audio/video clarity, or medical guidance"
                   value={feedbackComment}
                   onChange={(e) => setFeedbackComment(e.target.value)}
                   rows={3}
-                  style={{
-                    width: "100%",
-                    borderRadius: "10px",
-                    border: "1px solid #cbd5e1",
-                    padding: "10px 14px",
-                    fontSize: "0.9rem",
-                    color: "#1e293b",
-                    resize: "none",
-                    outline: "none",
-                    boxSizing: "border-box",
-                    fontFamily: "inherit",
-                  }}
+                  className={styles.feedbackTextarea}
                 />
               </div>
 
               {feedbackError && (
-                <div
-                  style={{
-                    background: "#fef2f2",
-                    border: "1px solid #fecaca",
-                    borderRadius: "8px",
-                    padding: "8px 12px",
-                    color: "#b91c1c",
-                    fontSize: "0.84rem",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {feedbackError}
-                </div>
+                <div className={styles.feedbackErrorBox}>{feedbackError}</div>
               )}
 
               <button
                 type="button"
                 disabled={feedbackSubmitting}
                 onClick={handleFeedbackSubmit}
-                style={{
-                  width: "100%",
-                  padding: "13px 20px",
-                  borderRadius: "10px",
-                  background: "linear-gradient(135deg, #0284c7, #0369a1)",
-                  color: "#ffffff",
-                  border: "none",
-                  fontSize: "0.95rem",
-                  fontWeight: 600,
-                  cursor: feedbackSubmitting ? "not-allowed" : "pointer",
-                  boxShadow: "0 4px 12px rgba(2, 132, 199, 0.3)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
+                className={styles.feedbackSubmitBtn}
               >
                 {feedbackSubmitting
-                  ? "Submitting Rating..."
-                  : "Submit Rating & Finish"}
+                  ? "Submitting rating…"
+                  : "Submit rating & finish"}
               </button>
 
               {feedbackError && (
                 <button
                   type="button"
                   onClick={handleSkipFeedback}
-                  style={{
-                    marginTop: "12px",
-                    background: "transparent",
-                    border: "none",
-                    color: "#64748b",
-                    fontSize: "0.82rem",
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                  }}
+                  className={styles.feedbackSkipBtn}
                 >
                   Having trouble? Continue to dashboard
                 </button>

@@ -1,128 +1,143 @@
-/* CtaBanner.module.css — Minimal dark CTA */
+/* ==========================================================================
+   CtaBanner.module.css — Clinical Slate & Teal CTA Surface
+   ========================================================================== */
 
 .section {
-  background: var(--slate-900);
-  padding: var(--sp-24) var(--sp-6);
-  text-align: center;
-  border-top: 1px solid var(--slate-800);
+  background: #f8fafc;
+  padding: 64px 24px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .container {
-  max-width: 580px;
+  max-width: 760px;
   margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-left: 2px solid #0d7473;
+  border-radius: 12px;
+  padding: 40px 32px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-5);
+  gap: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0d7473;
 }
 
 .eyebrowDot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2.5s ease infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  background: #0d7473;
 }
 
 .title {
-  font-size: clamp(1.875rem, 4vw, 2.75rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--white);
-  line-height: 1.1;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  line-height: 1.2;
 }
 
 .sub {
-  font-size: var(--text-sm);
-  color: var(--slate-400);
-  line-height: 1.7;
-  max-width: 420px;
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.65;
+  max-width: 480px;
 }
 
 .buttons {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
+  margin-top: 4px;
 }
 
-/* Primary — white on dark */
 .btnPrimary {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  padding: 11px 24px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--slate-900);
-  background: var(--white);
-  border: none;
-  border-radius: var(--radius-full);
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #0d7473;
+  border: 1px solid #0d7473;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btnPrimary:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
+  background: #0a5c5b;
+  border-color: #0a5c5b;
 }
 
-.btnPrimary:active { transform: scale(0.98); }
+.btnPrimary:active {
+  transform: scale(0.98);
+}
 
-/* Secondary — outline on dark */
 .btnSecondary {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  padding: 11px 24px;
-  font-size: var(--text-sm);
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--slate-300);
-  background: transparent;
-  border: 1px solid var(--slate-700);
-  border-radius: var(--radius-full);
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btnSecondary:hover {
-  color: var(--white);
-  border-color: var(--slate-500);
-  background: rgba(255, 255, 255, 0.04);
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.24);
 }
 
 .trust {
-  font-size: var(--text-xs);
-  color: var(--slate-600);
-  letter-spacing: 0.01em;
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
 }
 
-/* ── Responsive ──────────────────────────────── */
 @media (max-width: 560px) {
-  .section { padding: var(--sp-16) var(--sp-4); }
-  .title { font-size: 1.875rem; }
-  .btnPrimary, .btnSecondary {
+  .section {
+    padding: 48px 16px;
+  }
+
+  .container {
+    padding: 28px 20px;
+  }
+
+  .buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
     width: 100%;
     justify-content: center;
   }
-  .buttons { width: 100%; flex-direction: column; }
 }

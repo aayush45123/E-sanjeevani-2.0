@@ -9,37 +9,37 @@ const Footer = () => {
     {
       title: "Platform",
       links: [
-        { label: "AI Symptom Triage", href: "#triage" },
-        { label: "Video Consultations", href: "#platform" },
-        { label: "Smart Scheduling", href: "#platform" },
-        { label: "Digital Prescriptions", href: "#platform" },
+        { label: "AI symptom triage", href: "#triage" },
+        { label: "Video consultations", href: "#platform" },
+        { label: "Schedule booking", href: "#platform" },
+        { label: "Digital prescriptions", href: "#platform" },
       ],
     },
     {
-      title: "For Doctors",
+      title: "For doctors",
       links: [
-        { label: "Doctor Dashboard", href: "#doctors" },
-        { label: "Patient Management", href: "#doctors" },
-        { label: "Analytics & Reports", href: "#doctors" },
-        { label: "Schedule Management", href: "#doctors" },
+        { label: "Doctor dashboard", href: "#doctors" },
+        { label: "Patient management", href: "#doctors" },
+        { label: "Clinical analytics", href: "#doctors" },
+        { label: "Availability settings", href: "#doctors" },
       ],
     },
     {
-      title: "Company",
+      title: "Documentation",
       links: [
-        { label: "About Us", href: "#about" },
-        { label: "System Architecture", href: "#architecture" },
-        { label: "Technical Whitepaper", href: "/whitepaper.pdf" },
-        { label: "GitHub Repository", href: "#github" },
+        { label: "Overview", href: "#about" },
+        { label: "System architecture", href: "#architecture" },
+        { label: "Technical whitepaper", href: "/whitepaper.pdf" },
+        { label: "Source repository", href: "#github" },
       ],
     },
     {
-      title: "Legal",
+      title: "Compliance",
       links: [
-        { label: "Privacy Policy", href: "#privacy" },
-        { label: "Terms of Service", href: "#terms" },
-        { label: "HIPAA Compliance", href: "#hipaa" },
-        { label: "Cookie Policy", href: "#cookie" },
+        { label: "Privacy policy", href: "#privacy" },
+        { label: "Terms of service", href: "#terms" },
+        { label: "HIPAA alignment", href: "#hipaa" },
+        { label: "Cookie notice", href: "#cookie" },
       ],
     },
   ];
@@ -60,7 +60,7 @@ const Footer = () => {
             <span className={styles.brandName}>eSanjeevani</span>
           </div>
           <p className={styles.copyright}>
-            © copyright eSanjeevani {currentYear}. All rights reserved.
+            © {currentYear} eSanjeevani. All rights reserved.
           </p>
         </div>
 

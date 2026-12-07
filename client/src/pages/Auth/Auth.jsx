@@ -155,47 +155,46 @@ const Auth = () => {
                 <img
                   src="/logo-svg.svg"
                   alt="eSanjeevani Logo"
-                  style={{
-                    width: "20px",
-                    height: "20px",
-                    objectFit: "contain",
-                    filter: "brightness(0) invert(1)",
-                  }}
+                  className={styles.logoImg}
                 />
               </div>
               <span className={styles.logoText}>eSanjeevani</span>
             </div>
 
             <h1 className={styles.headline}>
-              Clinical intelligence,
+              Clinical triage and care,
               <br />
-              <span className={styles.highlight}>at your fingertips.</span>
+              <span className={styles.highlight}>in one workspace.</span>
             </h1>
 
             <p className={styles.tagline}>
-              Integrate advanced AI symptom triage with secure video
-              consultations. Get matched with the right healthcare specialist
-              instantly.
+              Structured symptom assessment, specialist matching, and encrypted video consultations for patients and clinicians.
             </p>
 
             <ul className={styles.featuresList}>
               <li className={styles.featureItem}>
-                <div className={styles.featureIcon}><Check size={14} /></div>
+                <div className={styles.featureIcon}>
+                  <Check size={14} strokeWidth={1.5} />
+                </div>
                 <span>AI symptom analysis with II-Medical-8B</span>
               </li>
               <li className={styles.featureItem}>
-                <div className={styles.featureIcon}><Check size={14} /></div>
-                <span>Direct, secure WebRTC video sessions</span>
+                <div className={styles.featureIcon}>
+                  <Check size={14} strokeWidth={1.5} />
+                </div>
+                <span>Direct, encrypted WebRTC video sessions</span>
               </li>
               <li className={styles.featureItem}>
-                <div className={styles.featureIcon}><Check size={14} /></div>
+                <div className={styles.featureIcon}>
+                  <Check size={14} strokeWidth={1.5} />
+                </div>
                 <span>Automated specialist matching by triage severity</span>
               </li>
             </ul>
 
             <div className={styles.socialProof}>
               <p className={styles.proofText}>
-                Verified and secure <strong>HIPAA-aligned architecture</strong>
+                Role-based access · <strong>HIPAA-aligned clinical architecture</strong>
               </p>
             </div>
           </div>
@@ -205,23 +204,23 @@ const Auth = () => {
           <div className={styles.formContainer}>
             <div className={styles.formHeader}>
               <h2 className={styles.formTitle}>
-                {isLogin ? "Welcome back" : "Create account"}
+                {isLogin ? "Sign in" : "Create account"}
               </h2>
               <p className={styles.formSubtitle}>
                 {isLogin
-                  ? "Enter your details to access your dashboard."
-                  : "Join thousands of patients getting expert healthcare."}
+                  ? "Enter your credentials to access your clinical workspace."
+                  : "Register a patient or clinician account to continue."}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className={styles.form}>
               {!isLogin && (
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>Full Name</label>
+                  <label className={styles.label}>Full name</label>
                   <input
                     type="text"
                     name="name"
-                    placeholder="John Doe"
+                    placeholder="Full name"
                     value={form.name}
                     onChange={handleChange}
                     required
@@ -231,7 +230,7 @@ const Auth = () => {
               )}
 
               <div className={styles.formGroup}>
-                <label className={styles.label}>Email Address</label>
+                <label className={styles.label}>Email address</label>
                 <input
                   type="email"
                   name="email"
@@ -248,7 +247,7 @@ const Auth = () => {
                 <input
                   type="password"
                   name="password"
-                  placeholder="••••••••"
+                  placeholder="Enter password"
                   value={form.password}
                   onChange={handleChange}
                   required
@@ -258,7 +257,7 @@ const Auth = () => {
 
               {!isLogin && (
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>I am a</label>
+                  <label className={styles.label}>Account role</label>
                   <select
                     name="role"
                     value={form.role}
@@ -288,7 +287,7 @@ const Auth = () => {
                   ? "Processing..."
                   : isLogin
                     ? "Sign in"
-                    : "Create Account"}
+                    : "Create account"}
               </button>
             </form>
 

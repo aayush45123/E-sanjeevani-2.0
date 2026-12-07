@@ -2,21 +2,19 @@ import React, { useEffect, useState } from "react";
 import { DoctorDashboardSkeleton } from "../../components/Skeletons";
 
 import {
-  FiLoader,
-  FiUsers,
-  FiCalendar,
-  FiStar,
-  FiCheckCircle,
-  FiClock,
-  FiVideo,
-  FiPhone,
-  FiChevronRight,
-  FiTrendingUp,
-  FiAlertCircle,
-  FiZap,
-} from "react-icons/fi";
+  Users,
+  Calendar,
+  CheckCircle,
+  Clock,
+  Video,
+  Phone,
+  ChevronRight,
+  TrendingUp,
+  AlertCircle,
+  AlertTriangle,
+  Info,
+} from "lucide-react";
 import io from "socket.io-client";
-import { AlertCircle, AlertTriangle, Info, CheckCircle } from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import NotificationService from "../../utils/notificationService";
 import { useNavigate } from "react-router-dom";
@@ -391,20 +389,16 @@ const SOCKET_URL =
 
   const getAvatarColor = (name) => {
     const colors = [
-      "#dbeafe",
-      "#fce7f3",
-      "#fef3c7",
-      "#d1fae5",
-      "#e0e7ff",
-      "#ffedd5",
+      "#f1f5f9",
+      "rgba(13, 116, 115, 0.08)",
+      "#e2e8f0",
+      "#f8fafc",
     ];
     const textColors = [
-      "#1e40af",
-      "#be185d",
-      "#b45309",
-      "#047857",
-      "#4338ca",
-      "#c2410c",
+      "#0f172a",
+      "#0d7473",
+      "#334155",
+      "#475569",
     ];
     let hash = 0;
     const safeName = name || "Patient";
@@ -443,20 +437,20 @@ const SOCKET_URL =
 
         <header className={styles.pageHeader}>
           <div className={styles.headerLeft}>
-            <h1 className={styles.pageTitle}>
+            <h1 className={styles.pageTitle}>Clinical overview</h1>
+
+            <p className={styles.pageSubtitle}>
               {(() => {
                 const hour = new Date().getHours();
                 const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-                return `${greeting}, Dr. ${getCleanDoctorName(user?.name)}`;
+                return `${greeting}, Dr. ${getCleanDoctorName(user?.name)} · ${todayFormatted}`;
               })()}
-            </h1>
-
-            <p className={styles.pageSubtitle}>{todayFormatted}</p>
+            </p>
           </div>
 
           <div className={styles.headerRight}>
             <div className={styles.progressTextRow}>
-              <span className={styles.progressLabel}>Today's Progress</span>
+              <span className={styles.progressLabel}>Today&apos;s progress</span>
               <span className={styles.progressCount}>
                 {stats.completedToday} / {stats.todayConsultations}
               </span>
@@ -472,59 +466,22 @@ const SOCKET_URL =
 
         {/* Profile Incompleteness Banner - Only show if doctor HAS clinic but address incomplete */}
         {profileStatus.hasClinic && !profileStatus.clinicAddressComplete && (
-          <div
-            style={{
-              background: "linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%)",
-              border: "1px solid #fbbf24",
-              padding: "16px 24px",
-              margin: "24px 0",
-              borderRadius: "8px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-            }}
-          >
-            <div>
-              <p
-                style={{
-                  margin: "0 0 4px 0",
-                  fontWeight: "600",
-                  color: "#78350f",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                }}
-              >
-                <FiAlertCircle size={16} /> Complete Your Profile
+          <div className={styles.profileAlertBanner}>
+            <div className={styles.profileAlertContent}>
+              <p className={styles.profileAlertTitle}>
+                <AlertCircle size={16} strokeWidth={1.5} />
+                Complete your profile
               </p>
-              <p
-                style={{
-                  margin: "0",
-                  fontSize: "13px",
-                  color: "#92400e",
-                  lineHeight: "1.4",
-                }}
-              >
+              <p className={styles.profileAlertDesc}>
                 Add your clinic address to appear in location-based searches and
                 make it easier for patients to find you.
               </p>
             </div>
             <button
               onClick={() => navigate("/doctor-profile-edit")}
-              style={{
-                whiteSpace: "nowrap",
-                padding: "8px 16px",
-                background: "white",
-                border: "1px solid #fbbf24",
-                borderRadius: "6px",
-                cursor: "pointer",
-                fontWeight: "600",
-                color: "#78350f",
-                marginLeft: "16px",
-              }}
+              className={styles.profileAlertBtn}
             >
-              Add Address
+              Add address
             </button>
           </div>
         )}
@@ -534,28 +491,23 @@ const SOCKET_URL =
 
           <section className={styles.statsRow}>
             <StatCard
-              icon={FiCalendar}
-              iconColor="#059669"
-              iconBg="#f0fdf4"
-              label="Today's Consultations"
+              icon={Calendar}
+              isAccent
+              label="Today's consultations"
               value={stats.todayConsultations}
               trend={`${stats.completedToday} completed today`}
             />
 
             <StatCard
-              icon={FiUsers}
-              iconColor="#2563eb"
-              iconBg="#eff6ff"
-              label="Total Patients"
+              icon={Users}
+              label="Total patients"
               value={overviewStats?.totalPatients || stats.totalPatients}
               trend="Consulted patient portfolio"
             />
 
             <StatCard
-              icon={FiAlertCircle}
-              iconColor="#dc2626"
-              iconBg="#fef2f2"
-              label="Urgent Patients"
+              icon={AlertCircle}
+              label="Urgent patients"
               value={
                 overviewStats?.urgentPatients ??
                 Object.values(urgencyMap).filter(
@@ -566,10 +518,8 @@ const SOCKET_URL =
             />
 
             <StatCard
-              icon={FiClock}
-              iconColor="#d97706"
-              iconBg="#fffbeb"
-              label="Follow-ups Due"
+              icon={Clock}
+              label="Follow-ups due"
               value={
                 overviewStats?.followUpsDue ??
                 followUps.filter(
@@ -589,8 +539,8 @@ const SOCKET_URL =
             <section className={styles.scheduleCard}>
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitleGroup}>
-                  <FiClock size={16} className={styles.cardIcon} />
-                  <h2 className={styles.cardTitle}>Today's Schedule</h2>
+                  <Clock size={16} strokeWidth={1.5} className={styles.cardIcon} />
+                  <h2 className={styles.cardTitle}>Today&apos;s schedule</h2>
                 </div>
 
                 <span className={styles.badge}>
@@ -622,10 +572,10 @@ const SOCKET_URL =
               <section className={styles.quickCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleGroup}>
-                    <FiTrendingUp size={16} className={styles.cardIcon} />
+                    <TrendingUp size={16} strokeWidth={1.5} className={styles.cardIcon} />
                     <div>
-                      <h2 className={styles.cardTitle}>Weekly Consultations Overview</h2>
-                      <p style={{ margin: "2px 0 0", fontSize: "11.5px", color: "#64748b" }}>
+                      <h2 className={styles.cardTitle}>Weekly consultations overview</h2>
+                      <p className={styles.cardSubtitle}>
                         Consultation volume per day
                       </p>
                     </div>
@@ -669,9 +619,9 @@ const SOCKET_URL =
                   })}
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "#64748b", marginTop: "10px", borderTop: "1px solid #f1f5f9", paddingTop: "6px" }}>
-                  <span>X-axis: Day of Week</span>
-                  <span>Y-axis: Number of Consultations</span>
+                <div className={styles.chartAxisFooter}>
+                  <span>X-axis: Day of week</span>
+                  <span>Y-axis: Consultations</span>
                 </div>
               </section>
 
@@ -680,16 +630,16 @@ const SOCKET_URL =
               <section className={styles.recentCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardTitleGroup}>
-                    <FiUsers size={16} className={styles.cardIcon} />
-                    <h2 className={styles.cardTitle}>Recent Patients</h2>
+                    <Users size={16} strokeWidth={1.5} className={styles.cardIcon} />
+                    <h2 className={styles.cardTitle}>Recent patients</h2>
                   </div>
 
                   <button
                     className={styles.viewAllBtn}
                     onClick={handleViewAllPatients}
                   >
-                    {showAllPatients ? "Show Less" : "View all"}{" "}
-                    <FiChevronRight size={13} />
+                    {showAllPatients ? "Show less" : "View all"}
+                    <ChevronRight size={14} strokeWidth={1.5} />
                   </button>
                 </div>
 
@@ -741,17 +691,17 @@ const SOCKET_URL =
           <section className={styles.followUpsCard}>
             <div className={styles.cardHeader}>
               <div className={styles.cardTitleGroup}>
-                <FiClock size={18} style={{ color: "#0ea5a4" }} />
+                <Clock size={16} strokeWidth={1.5} className={styles.accentIcon} />
                 <div>
-                  <h2 className={styles.cardTitle}>Follow-ups Required</h2>
-                  <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748b" }}>
+                  <h2 className={styles.cardTitle}>Follow-ups required</h2>
+                  <p className={styles.cardSubtitle}>
                     Patients requiring proactive clinical follow-up based on consultation records
                   </p>
                 </div>
               </div>
 
-              <span className={styles.badge} style={{ background: "#e0f2fe", color: "#0369a1" }}>
-                {followUps.length} Pending
+              <span className={styles.pendingBadge}>
+                {followUps.length} pending
               </span>
             </div>
 
@@ -765,9 +715,9 @@ const SOCKET_URL =
                   <thead>
                     <tr>
                       <th>Patient</th>
-                      <th>Last Consultation</th>
-                      <th>Follow-up Due</th>
-                      <th>Reason / Clinical Note</th>
+                      <th>Last consultation</th>
+                      <th>Follow-up due</th>
+                      <th>Reason / Clinical note</th>
                       <th>Status</th>
                       <th>Priority</th>
                       <th>Action</th>
@@ -782,7 +732,7 @@ const SOCKET_URL =
                             <div className={styles.fuPatientMeta}>{fu.patientPhone}</div>
                           )}
                         </td>
-                        <td>
+                        <td className={styles.tabularCell}>
                           {fu.lastConsultationDate
                             ? new Date(fu.lastConsultationDate).toLocaleDateString("en-IN", {
                                 day: "numeric",
@@ -791,7 +741,7 @@ const SOCKET_URL =
                               })
                             : "—"}
                         </td>
-                        <td>
+                        <td className={styles.tabularCell}>
                           <strong>
                             {fu.followUpDate
                               ? new Date(fu.followUpDate).toLocaleDateString("en-IN", {
@@ -802,7 +752,7 @@ const SOCKET_URL =
                               : "Scheduled"}
                           </strong>
                         </td>
-                        <td style={{ maxWidth: "240px" }}>{fu.reason || "Clinical follow-up"}</td>
+                        <td className={styles.reasonCell}>{fu.reason || "Clinical follow-up"}</td>
                         <td>
                           <span
                             className={`${styles.fuStatusPill} ${
@@ -818,9 +768,9 @@ const SOCKET_URL =
                             }`}
                           >
                             {fu.status === "due_today"
-                              ? "Due Today"
+                              ? "Due today"
                               : fu.status === "due_soon"
-                              ? "Due Soon"
+                              ? "Due soon"
                               : fu.status === "overdue"
                               ? "Overdue"
                               : fu.status === "completed"
@@ -844,7 +794,7 @@ const SOCKET_URL =
                         <td>
                           {fu.status === "completed" ? (
                             <span className={styles.completedCheck}>
-                              <CheckCircle size={14} /> Done
+                              <CheckCircle size={14} strokeWidth={1.5} /> Done
                             </span>
                           ) : (
                             <button
@@ -853,7 +803,7 @@ const SOCKET_URL =
                               onClick={() => handleCompleteFollowUp(fu.consultationId)}
                               title="Mark this follow-up as completed"
                             >
-                              <CheckCircle size={13} /> Mark Done
+                              <CheckCircle size={14} strokeWidth={1.5} /> Mark done
                             </button>
                           )}
                         </td>
@@ -876,11 +826,11 @@ STAT CARD
 ==================================================
 */
 
-function StatCard({ icon: Icon, iconColor, iconBg, label, value, trend }) {
+function StatCard({ icon: Icon, isAccent = false, label, value, trend }) {
   return (
-    <div className={styles.statCard}>
-      <div className={styles.statIconWrapper} style={{ background: iconBg }}>
-        <Icon size={18} style={{ color: iconColor }} />
+    <div className={`${styles.statCard} ${isAccent ? styles.statCardAccent : ""}`}>
+      <div className={`${styles.statIconWrapper} ${isAccent ? styles.statIconAccent : ""}`}>
+        <Icon size={18} strokeWidth={1.5} />
       </div>
 
       <div className={styles.statBody}>
@@ -927,37 +877,29 @@ function AppointmentRow({ appt, avatarColor, urgency }) {
     navigate(`/video-call/${appt._id}`);
   };
 
-  // Get urgency color and icon based on level
+  // Get urgency class and icon based on level
   const getUrgencyStyles = () => {
     const level = urgency?.urgency?.toLowerCase() || "medium";
 
     const urgencyConfig = {
       critical: {
-        bg: "#fee2e2",
-        border: "#fecaca",
-        text: "#991b1b",
-        icon: <AlertCircle size={14} color="#dc2626" />,
+        variantClass: styles.urgencyCritical,
+        icon: <AlertCircle size={14} strokeWidth={1.5} />,
         label: "Critical",
       },
       high: {
-        bg: "#fed7aa",
-        border: "#fdba74",
-        text: "#92400e",
-        icon: <AlertTriangle size={14} color="#d97706" />,
+        variantClass: styles.urgencyHigh,
+        icon: <AlertTriangle size={14} strokeWidth={1.5} />,
         label: "High",
       },
       medium: {
-        bg: "#fef3c7",
-        border: "#fcd34d",
-        text: "#92400e",
-        icon: <Info size={14} color="#b45309" />,
+        variantClass: styles.urgencyMedium,
+        icon: <Info size={14} strokeWidth={1.5} />,
         label: "Medium",
       },
       low: {
-        bg: "#dcfce7",
-        border: "#86efac",
-        text: "#166534",
-        icon: <CheckCircle size={14} color="#16a34a" />,
+        variantClass: styles.urgencyLow,
+        icon: <CheckCircle size={14} strokeWidth={1.5} />,
         label: "Low",
       },
     };
@@ -972,7 +914,7 @@ function AppointmentRow({ appt, avatarColor, urgency }) {
       {/* TIME */}
 
       <div className={styles.apptTime}>
-        <FiClock size={12} />
+        <Clock size={14} strokeWidth={1.5} />
         {appt.startTime || "N/A"}
       </div>
 
@@ -997,26 +939,14 @@ function AppointmentRow({ appt, avatarColor, urgency }) {
         {/* URGENCY BADGE */}
         {urgency && (
           <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              marginTop: "6px",
-              padding: "4px 8px",
-              backgroundColor: urgencyStyle.bg,
-              border: `1.5px solid ${urgencyStyle.border}`,
-              borderRadius: "4px",
-              fontSize: "11px",
-              fontWeight: "600",
-              color: urgencyStyle.text,
-            }}
+            className={`${styles.urgencyBadge} ${urgencyStyle.variantClass}`}
             title={`Urgency: ${urgencyStyle.label} | Disease: ${urgency.predictedDisease || "N/A"} | Specialist: ${urgency.doctorType || "General"}`}
           >
-            <span>{urgencyStyle.icon}</span>
+            <span className={styles.urgencyIcon}>{urgencyStyle.icon}</span>
             <span>{urgencyStyle.label}</span>
             {urgency.predictedDisease && (
-              <span style={{ opacity: 0.7, fontSize: "10px" }}>
-                • {urgency.predictedDisease}
+              <span className={styles.urgencyDisease}>
+                · {urgency.predictedDisease}
               </span>
             )}
           </div>
@@ -1034,9 +964,9 @@ function AppointmentRow({ appt, avatarColor, urgency }) {
           }`}
         >
           {appt.consultationType === "video" ? (
-            <FiVideo size={11} />
+            <Video size={12} strokeWidth={1.5} />
           ) : (
-            <FiPhone size={11} />
+            <Phone size={12} strokeWidth={1.5} />
           )}
 
           {appt.consultationType || "video"}
@@ -1050,7 +980,7 @@ function AppointmentRow({ appt, avatarColor, urgency }) {
           </button>
         ) : (
           <span className={styles.completedBadge}>
-            <FiCheckCircle size={12} /> Completed
+            <CheckCircle size={12} strokeWidth={1.5} /> Completed
           </span>
         )}
       </div>

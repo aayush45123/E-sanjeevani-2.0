@@ -3,17 +3,18 @@ import { MyPatientsSkeleton } from "../../components/Skeletons";
 
 import { useNavigate } from "react-router-dom";
 import {
-  FiSearch,
-  FiFilter,
-  FiUsers,
-  FiPhone,
-  FiCalendar,
-  FiMessageSquare,
-  FiTrendingUp,
-  FiLoader,
-  FiChevronDown,
-} from "react-icons/fi";
-import { FileText, CheckCircle } from "lucide-react";
+  Search,
+  Filter,
+  Users,
+  Phone,
+  Calendar,
+  MessageSquare,
+  TrendingUp,
+  ChevronDown,
+  Activity,
+  FileText,
+  CheckCircle,
+} from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import styles from "./MyPatients.module.css";
 import { performLogout } from "../../utils/auth";
@@ -159,23 +160,27 @@ export default function MyPatients() {
           {/* Header */}
           <div className={styles.header}>
             <div>
-              <h1 className={styles.title}>My Patients</h1>
+              <h1 className={styles.title}>My patients</h1>
               <p className={styles.subtitle}>
-                Manage and view all your patients' consultation history
+                Manage and view all your patients&apos; consultation history
               </p>
             </div>
             <div className={styles.statsOverview}>
-              <div className={styles.statBox}>
-                <FiUsers size={20} />
+              <div className={`${styles.statBox} ${styles.statBoxAccent}`}>
+                <div className={styles.statBoxIcon}>
+                  <Users size={18} strokeWidth={1.5} />
+                </div>
                 <div>
-                  <p className={styles.statLabel}>Total Patients</p>
+                  <p className={styles.statLabel}>Total patients</p>
                   <p className={styles.statValue}>{patients.length}</p>
                 </div>
               </div>
               <div className={styles.statBox}>
-                <FiTrendingUp size={20} />
+                <div className={styles.statBoxIcon}>
+                  <TrendingUp size={18} strokeWidth={1.5} />
+                </div>
                 <div>
-                  <p className={styles.statLabel}>Total Consultations</p>
+                  <p className={styles.statLabel}>Total consultations</p>
                   <p className={styles.statValue}>
                     {patients.reduce((sum, p) => sum + p.totalSessions, 0)}
                   </p>
@@ -187,24 +192,24 @@ export default function MyPatients() {
           {/* Controls */}
           <div className={styles.controls}>
             <div className={styles.searchBox}>
-              <FiSearch size={18} />
+              <Search size={16} strokeWidth={1.5} />
               <input
                 type="text"
-                placeholder="Search patients by name..."
+                placeholder="Search patients by name"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
             <div className={styles.filterBox}>
-              <FiFilter size={18} />
+              <Filter size={16} strokeWidth={1.5} />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
               >
-                <option value="consultations">Most Consultations</option>
-                <option value="recent">Most Recent</option>
-                <option value="name">Name (A-Z)</option>
+                <option value="consultations">Most consultations</option>
+                <option value="recent">Most recent</option>
+                <option value="name">Name (A–Z)</option>
               </select>
             </div>
           </div>
@@ -212,7 +217,7 @@ export default function MyPatients() {
           {/* Patient List */}
           {filteredPatients.length === 0 ? (
             <div className={styles.emptyState}>
-              <FiUsers size={48} />
+              <Users size={40} strokeWidth={1.5} />
               <h2>No patients found</h2>
               <p>
                 {searchQuery
@@ -223,7 +228,12 @@ export default function MyPatients() {
           ) : (
             <div className={styles.patientsList}>
               {filteredPatients.map((patient) => (
-                <div key={patient.id} className={styles.patientCard}>
+                <div
+                  key={patient.id}
+                  className={`${styles.patientCard} ${
+                    expandedPatient === patient.id ? styles.patientCardExpanded : ""
+                  }`}
+                >
                   <div className={styles.cardHeader}>
                     <div className={styles.patientInfo}>
                       <div className={styles.avatar}>
@@ -237,13 +247,13 @@ export default function MyPatients() {
 
                     <div className={styles.quickStats}>
                       <div className={styles.stat}>
-                        <FileText size={14} className={styles.statIcon} />
+                        <FileText size={14} strokeWidth={1.5} className={styles.statIcon} />
                         <span className={styles.statText}>
                           {patient.totalSessions} consultations
                         </span>
                       </div>
                       <div className={styles.stat}>
-                        <CheckCircle size={14} className={styles.statIcon} />
+                        <CheckCircle size={14} strokeWidth={1.5} className={styles.statIcon} />
                         <span className={styles.statText}>
                           {patient.completedSessions} completed
                         </span>
@@ -252,13 +262,14 @@ export default function MyPatients() {
 
                     <button
                       className={styles.aiIntelligenceBtn}
-                      title="AI Health Intelligence"
+                      title="Health intelligence"
                       onClick={(e) => {
                         e.stopPropagation();
                         setHistoryPatientId(patient.id);
                       }}
                     >
-                      🧠 AI Intelligence
+                      <Activity size={14} strokeWidth={1.5} />
+                      <span>Health intelligence</span>
                     </button>
                     <button
                       className={styles.expandBtn}
@@ -268,15 +279,12 @@ export default function MyPatients() {
                         )
                       }
                     >
-                      <FiChevronDown
-                        size={20}
-                        style={{
-                          transform:
-                            expandedPatient === patient.id
-                              ? "rotate(180deg)"
-                              : "rotate(0deg)",
-                          transition: "transform 0.2s ease",
-                        }}
+                      <ChevronDown
+                        size={18}
+                        strokeWidth={1.5}
+                        className={`${styles.expandIcon} ${
+                          expandedPatient === patient.id ? styles.expandIconOpen : ""
+                        }`}
                       />
                     </button>
                   </div>
@@ -286,13 +294,13 @@ export default function MyPatients() {
                       {/* Personal Info */}
                       <div className={styles.detailSection}>
                         <h4 className={styles.sectionTitle}>
-                          Personal Information
+                          Personal information
                         </h4>
                         <div className={styles.detailsGrid}>
                           <div className={styles.detailItem}>
                             <span className={styles.label}>Phone</span>
                             <span className={styles.value}>
-                              <FiPhone size={14} />
+                              <Phone size={14} strokeWidth={1.5} />
                               {patient.phone}
                             </span>
                           </div>
@@ -307,7 +315,7 @@ export default function MyPatients() {
                             </span>
                           </div>
                           <div className={styles.detailItem}>
-                            <span className={styles.label}>Blood Type</span>
+                            <span className={styles.label}>Blood type</span>
                             <span className={styles.value}>
                               {patient.bloodType}
                             </span>
@@ -318,13 +326,13 @@ export default function MyPatients() {
                       {/* Consultation Details */}
                       <div className={styles.detailSection}>
                         <h4 className={styles.sectionTitle}>
-                          Consultation Details
+                          Consultation details
                         </h4>
                         <div className={styles.consultationMetrics}>
                           <div className={styles.metric}>
                             <span className={styles.metricLabel}>
-                              <FiCalendar size={14} />
-                              Last Consultation
+                              <Calendar size={14} strokeWidth={1.5} />
+                              Last consultation
                             </span>
                             <span className={styles.metricValue}>
                               {formatDate(patient.lastConsultationDate)}
@@ -332,8 +340,8 @@ export default function MyPatients() {
                           </div>
                           <div className={styles.metric}>
                             <span className={styles.metricLabel}>
-                              <FiMessageSquare size={14} />
-                              Consultation Types
+                              <MessageSquare size={14} strokeWidth={1.5} />
+                              Consultation types
                             </span>
                             <span className={styles.metricValue}>
                               {patient.consultationTypes
@@ -349,7 +357,7 @@ export default function MyPatients() {
                       {/* Conditions */}
                       <div className={styles.detailSection}>
                         <h4 className={styles.sectionTitle}>
-                          Conditions Consulted For
+                          Conditions consulted for
                         </h4>
                         <div className={styles.conditionsList}>
                           {patient.conditions.map((condition, idx) => (
@@ -363,7 +371,7 @@ export default function MyPatients() {
                       {/* Consultation History */}
                       <div className={styles.detailSection}>
                         <h4 className={styles.sectionTitle}>
-                          Recent Consultations
+                          Recent consultations
                         </h4>
                         <div className={styles.consultationHistory}>
                           {patient.consultations

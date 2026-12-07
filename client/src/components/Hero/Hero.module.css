@@ -1,31 +1,18 @@
-/* Hero.module.css — Clean, trust-focused healthcare hero */
+/* ==========================================================================
+   Hero.module.css — Clinical Slate & Teal Landing Hero
+   ========================================================================== */
 
-/* ── Section ─────────────────────────────────── */
 .hero {
-  padding-top: 56px; /* navbar height */
+  padding-top: 56px;
   min-height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   overflow: visible;
-  background-color: var(--bg-subtle);
-  background-image: radial-gradient(circle at 50% -20%, rgba(14, 165, 164, 0.05) 0%, transparent 60%);
+  background-color: #f8fafc;
 }
 
-/* ── Dot grid background ─────────────────────── */
-/* Subtle directional cue without decoration */
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, var(--slate-200) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, black 0%, transparent 75%);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-/* ── Content wrapper ────────────────────────── */
 .container {
   position: relative;
   z-index: 1;
@@ -35,173 +22,172 @@
   align-items: center;
 }
 
-/* ── Text content ───────────────────────────── */
 .content {
   max-width: 680px;
   text-align: center;
-  padding: var(--sp-20) var(--sp-6) 0;
+  padding: 64px 24px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
-/* ── Announcement pill ──────────────────────── */
+/* ==========================================================================
+   ANNOUNCEMENT PILL
+   ========================================================================== */
+
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
+  gap: 8px;
+  padding: 4px 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--text-tertiary);
+  color: #475569;
   text-decoration: none;
-  transition: all var(--duration-fast) var(--ease);
-  box-shadow: var(--shadow-xs);
-  letter-spacing: 0.01em;
+  transition:
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pill:hover {
-  border-color: var(--slate-300);
-  color: var(--text-secondary);
+  border-color: rgba(13, 116, 115, 0.28);
+  color: #0d7473;
 }
 
 .pillDot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #0d7473;
   flex-shrink: 0;
-  animation: pulse 2.5s var(--ease) infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
+/* ==========================================================================
+   HEADLINE & COPY
+   ========================================================================== */
 
-/* ── Headline ───────────────────────────────── */
 .headline {
-  font-size: clamp(1.875rem, 4.5vw, 2.75rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.875rem, 4.2vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.15;
-  color: var(--text-primary);
+  color: #0f172a;
   margin: 0;
 }
 
 .highlight {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #0d7473;
   display: inline-block;
 }
 
-/* ── Subheadline ────────────────────────────── */
 .sub {
-  font-size: clamp(0.9375rem, 1.8vw, 1rem);
-  color: var(--text-tertiary);
-  line-height: 1.7;
-  max-width: 480px;
+  font-size: 16px;
+  color: #64748b;
+  line-height: 1.65;
+  max-width: 520px;
   font-weight: 400;
   margin: 0;
 }
 
-/* ── CTA buttons ────────────────────────────── */
+/* ==========================================================================
+   CTA BUTTONS
+   ========================================================================== */
+
 .ctas {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .btnPrimary {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   padding: 10px 20px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--white);
-  background: var(--slate-900);
-  border: 1px solid var(--slate-900);
-  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #0d7473;
+  border: 1px solid #0d7473;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btnPrimary:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
+  background: #0a5c5b;
+  border-color: #0a5c5b;
 }
 
-.btnPrimary:active { transform: scale(0.98); }
+.btnPrimary:active {
+  transform: scale(0.98);
+}
 
 .btnSecondary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 6px;
-  font-size: var(--text-sm);
+  padding: 10px 14px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-tertiary);
-  background: transparent;
-  border: none;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
-  letter-spacing: -0.01em;
+  transition:
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btnSecondary:hover { color: var(--text-primary); }
+.btnSecondary:hover {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.24);
+  background: #f8fafc;
+}
 
 .btnSecondary svg {
-  transition: transform var(--duration-fast) var(--ease);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btnSecondary:hover svg { transform: translateX(3px); }
+.btnSecondary:hover svg {
+  transform: translateX(2px);
+}
 
-/* ── Browser Mockup ─────────────────────────── */
+/* ==========================================================================
+   DASHBOARD PREVIEW FRAME
+   ========================================================================== */
+
 .dashboardAnchor {
   position: relative;
   width: 100%;
-  max-width: 1000px;
-  margin-top: 36px;
-  padding: 0 var(--sp-6);
+  max-width: 1040px;
+  margin-top: 40px;
+  padding: 0 24px;
   display: flex;
   justify-content: center;
   z-index: 10;
-  margin-bottom: -160px; /* Let it overlap the next section border */
+  margin-bottom: -140px;
 }
 
 .dashboardContainer {
   width: 100%;
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #ffffff;
   padding: 12px;
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 
-    0 30px 60px -15px rgba(15, 23, 42, 0.08), 
-    0 10px 20px -10px rgba(15, 23, 42, 0.04),
-    0 0 0 1px rgba(15, 23, 42, 0.02);
-  transition:
-    transform var(--duration) var(--ease),
-    box-shadow var(--duration) var(--ease);
-}
-
-.dashboardContainer:hover {
-  transform: translateY(-4px);
-  box-shadow: 
-    0 40px 80px -15px rgba(15, 23, 42, 0.12), 
-    0 15px 30px -10px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
 }
 
 .mockupContent {
@@ -210,10 +196,10 @@
   margin: 0;
   padding: 0;
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   overflow: hidden;
-  min-height: 480px;
+  min-height: 440px;
 }
 
 .dashboardImage {
@@ -227,64 +213,60 @@
 .mockupSkeleton {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
+  background: #f1f5f9;
 }
 
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
 
-/* ── Responsive ─────────────────────────────── */
 @media (max-width: 768px) {
-  .hero { padding-top: 56px; }
-
   .content {
-    padding: var(--sp-16) var(--sp-4) 0;
-    gap: var(--sp-4);
+    padding: 48px 16px 0;
   }
 
-  .headline { font-size: 2rem; }
+  .headline {
+    font-size: 2rem;
+  }
 
-  .sub { font-size: 0.9375rem; line-height: 1.65; }
+  .sub {
+    font-size: 15px;
+  }
 
   .dashboardAnchor {
-    padding: 0 var(--sp-4);
+    padding: 0 16px;
     margin-top: 28px;
-    margin-bottom: -100px;
+    margin-bottom: -96px;
   }
 
   .dashboardContainer {
     padding: 8px;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   .mockupContent {
-    border-radius: 10px;
-    min-height: 300px;
+    border-radius: 8px;
+    min-height: 280px;
   }
 }
 
 @media (max-width: 480px) {
   .content {
-    padding: var(--sp-12) var(--sp-4) 0;
-    gap: var(--sp-4);
+    padding: 40px 16px 0;
   }
 
   .headline {
-    font-size: 1.875rem;
-    letter-spacing: -0.03em;
+    font-size: 1.75rem;
   }
 
-  .ctas { flex-direction: column; width: 100%; }
-  .btnPrimary { width: 100%; justify-content: center; }
-  .btnSecondary { justify-content: center; }
-}
+  .ctas {
+    flex-direction: column;
+    width: 100%;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .pillDot { animation: none; }
-  .btnPrimary, .btnSecondary { transition: none; }
-  .mockupSkeleton { animation: none; }
+  .btnPrimary,
+  .btnSecondary {
+    width: 100%;
+    justify-content: center;
+  }
 }

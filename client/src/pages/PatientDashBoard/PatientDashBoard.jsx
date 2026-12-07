@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { PatientDashboardSkeleton } from "../../components/Skeletons";
 import {
-  Sparkles,
   Command,
   Paperclip,
   ArrowUp,
@@ -210,14 +209,14 @@ const mockRecords = [
 // ─── Healthcare Command Palette Suggestions ─────────────────────────────────
 const commandSuggestions = [
   {
-    icon: <Stethoscope size={14} />,
+    icon: <Stethoscope size={16} strokeWidth={1.5} />,
     label: "Symptom Triage",
     description: "Start clinical assessment",
     prefix: "/triage",
     prompt: "I want to describe my symptoms for a clinical assessment: ",
   },
   {
-    icon: <Thermometer size={14} />,
+    icon: <Thermometer size={16} strokeWidth={1.5} />,
     label: "E-Sanjeevani Triage",
     description: "5-category clinical ML triage",
     prefix: "/fever",
@@ -225,21 +224,21 @@ const commandSuggestions = [
     modelId: "e-sanjeevani-triage",
   },
   {
-    icon: <FileText size={14} />,
+    icon: <FileText size={16} strokeWidth={1.5} />,
     label: "Clinical Records",
     description: "Attach past medical records",
     prefix: "/records",
     action: "records",
   },
   {
-    icon: <Calendar size={14} />,
+    icon: <Calendar size={16} strokeWidth={1.5} />,
     label: "Find Specialist",
     description: "Connect with available doctors",
     prefix: "/doctor",
     prompt: "Help me find and consult an available doctor for ",
   },
   {
-    icon: <Pill size={14} />,
+    icon: <Pill size={16} strokeWidth={1.5} />,
     label: "Medication Info",
     description: "Dosage & precautions",
     prefix: "/meds",
@@ -407,7 +406,7 @@ export default function PatientDashboard() {
       ({ waitingUserRole, waitingUserName, message }) => {
         const roleText = waitingUserRole === "doctor" ? "Dr." : "Patient";
         NotificationService.showToast(
-          `${roleText} ${waitingUserName} is waiting for you to join the consultation!`,
+          `${roleText} ${waitingUserName} is waiting for you to join the consultation`,
           "warning"
         );
         NotificationService.playSound("alert");
@@ -594,7 +593,7 @@ export default function PatientDashboard() {
           });
           md += `\n*${remedyResult.disclaimer}*\n\n`;
         } else if (!remedyResult.isEligible) {
-          md += `\n> ⚠️ **${remedyResult.warning}**\n\n`;
+          md += `\n> **Urgent:** ${remedyResult.warning}\n\n`;
         }
 
         // Fallback Doctor match if backend didn't supply one
@@ -615,7 +614,7 @@ export default function PatientDashboard() {
           md += `• **${cleanDocName}** (${matchedDoc.specialization || "General Physician"})\n`;
           if (matchedDoc.distanceInKm) md += `  - **Distance:** ${matchedDoc.distanceInKm} km away\n`;
           md += `  - **Experience:** ${matchedDoc.experience || 5} years\n`;
-          md += `  - **Rating:** ⭐ ${matchedDoc.rating || matchedDoc.effectiveRating || 4.8}/5\n`;
+          md += `  - **Rating:** ${matchedDoc.rating || matchedDoc.effectiveRating || 4.8}/5\n`;
           if (matchedDoc.hospitalName) md += `  - **Hospital:** ${matchedDoc.hospitalName}\n`;
           md += `\n*Connect with ${cleanDocName} below to proceed directly to the booking form.*`;
         }
@@ -631,7 +630,7 @@ export default function PatientDashboard() {
             recommendedDoctor: matchedDoc,
             userPromptContext: `Fever Assessment: ${a.prediction}`,
             options: [
-              { label: "⚡ Retake Assessment", value: "start" },
+              { label: "Retake Assessment", value: "start" },
               { label: "Find a Doctor", value: "Help me find a doctor for fever" },
               { label: "View Available Doctors", value: "/available-doctors" },
             ],
@@ -692,7 +691,7 @@ export default function PatientDashboard() {
           fallbackMd += `---\n### Recommended Specialist\n`;
           fallbackMd += `• **${cleanDocName}** (${fallbackDoc.specialization || "General Physician"})\n`;
           fallbackMd += `  - **Experience:** ${fallbackDoc.experience || 5} years\n`;
-          fallbackMd += `  - **Rating:** ⭐ ${fallbackDoc.effectiveRating || 4.8}/5\n`;
+          fallbackMd += `  - **Rating:** ${fallbackDoc.effectiveRating || 4.8}/5\n`;
           fallbackMd += `\n*Connect with ${cleanDocName} below to proceed directly to the booking form.*\n\n`;
         }
       } catch {}
@@ -708,7 +707,7 @@ export default function PatientDashboard() {
           recommendedDoctor: fallbackDoc,
           userPromptContext: `Fever Assessment: ${suspect}`,
           options: [
-            { label: "⚡ Retake Assessment", value: "start" },
+            { label: "Retake Assessment", value: "start" },
             { label: "Find a Doctor", value: "Help me find a doctor for fever" },
             { label: "View Available Doctors", value: "/available-doctors" },
           ],
@@ -810,7 +809,7 @@ export default function PatientDashboard() {
             id: Date.now() + 50,
             type: "ai",
             text:
-              "## ⚠️ URGENT MEDICAL WARNING\n\n" +
+              "## Urgent Medical Warning\n\n" +
               "You reported one or more **serious emergency warning signs**.\n\n" +
               "**Please seek immediate medical attention or call emergency services immediately.**\n\n" +
               "Do not delay — early intervention is critical for many of these conditions.",
@@ -905,8 +904,8 @@ export default function PatientDashboard() {
             {
               id: Date.now() + 1,
               type: "ai",
-              text: "Fever assessment has been cancelled. Your previous answers have been cleared.\n\nYou can type **\"start\"** whenever you'd like to begin again, or ask any other health question!",
-              options: [{ label: "⚡ Start Fever Assessment", value: "start" }],
+              text: "Fever assessment has been cancelled. Your previous answers have been cleared.\n\nYou can type **\"start\"** whenever you'd like to begin again, or ask any other health question.",
+              options: [{ label: "Start Fever Assessment", value: "start" }],
               timestamp: new Date(),
             },
           ]);
@@ -932,16 +931,16 @@ export default function PatientDashboard() {
               id: Date.now() + 1,
               type: "ai",
               text:
-                "Hello! I'm **E-Sanjeevani**, your AI Clinical Differential Triage assistant.\n\n" +
+                "Hello. I am **E-Sanjeevani**, your clinical differential triage assistant.\n\n" +
                 "I assess symptoms across **5 clinical categories** using trained ML models:\n" +
-                "• 🌡️ **Fever** — Dengue, Malaria, Typhoid, Chikungunya, Viral Fever\n" +
-                "• 🫁 **Respiratory** — Asthma, Pneumonia, Bronchitis, Influenza, Cold\n" +
-                "• 🫃 **Digestive** — GERD, IBS, Gastroenteritis, Peptic Ulcer, Gastritis\n" +
-                "• 🧴 **Skin** — Acne, Eczema, Psoriasis, Fungal Infection, Urticaria\n" +
-                "• 💧 **Urinary Tract** — UTI, Kidney Stones, Pyelonephritis, OAB, BPH\n\n" +
+                "• **Fever** — Dengue, Malaria, Typhoid, Chikungunya, Viral Fever\n" +
+                "• **Respiratory** — Asthma, Pneumonia, Bronchitis, Influenza, Cold\n" +
+                "• **Digestive** — GERD, IBS, Gastroenteritis, Peptic Ulcer, Gastritis\n" +
+                "• **Skin** — Acne, Eczema, Psoriasis, Fungal Infection, Urticaria\n" +
+                "• **Urinary Tract** — UTI, Kidney Stones, Pyelonephritis, OAB, BPH\n\n" +
                 "**Ready to assess your symptoms?**",
               options: [
-                { label: "⚡ Start Triage Assessment", value: "start" },
+                { label: "Start Triage Assessment", value: "start" },
                 { label: "What are emergency warning signs?", value: "What are the emergency danger signs I should watch for?" },
                 { label: "Find a Doctor", value: "Help me find a doctor" },
               ],
@@ -1021,7 +1020,7 @@ export default function PatientDashboard() {
             text: aiMessageText,
             recommendedDoctor,
             userPromptContext: currentInput,
-            options: [{ label: "⚡ Start Fever Assessment", value: "start" }],
+            options: [{ label: "Start Fever Assessment", value: "start" }],
             timestamp: new Date(),
           },
         ]);
@@ -1035,7 +1034,7 @@ export default function PatientDashboard() {
             text:
               "I'm your **Fever Assessment Assistant**.\n\n" +
               "Whenever you'd like to evaluate your fever symptoms for conditions like Dengue, Malaria, or Typhoid, click **Start Assessment** below.",
-            options: [{ label: "⚡ Start Fever Assessment", value: "start" }],
+            options: [{ label: "Start Fever Assessment", value: "start" }],
             timestamp: new Date(),
           },
         ]);
@@ -1179,16 +1178,19 @@ export default function PatientDashboard() {
         {!hasStartedChat ? (
           /* ── Idle / Landing Hero State ── */
           <div className={styles.idleState}>
-            {/* Header Greeting & Date */}
+            {/* Header Context & Date */}
             <div className={styles.heroSection}>
               <div className={styles.dateBadge}>
-                <Calendar size={13} /> {formattedDate}
+                <Calendar size={14} strokeWidth={1.5} />
+                <span>{getGreeting()}, {firstName}</span>
+                <span className={styles.dateDivider}>·</span>
+                <span>{formattedDate}</span>
               </div>
               <h1 className={styles.greeting}>
-                {getGreeting()}, {firstName}
+                Patient care workspace
               </h1>
               <p className={styles.subtitle}>
-                Your trusted healthcare dashboard. Book consultations, check symptoms, or review records.
+                Book specialist consultations, run symptom triage, or review your clinical records
               </p>
             </div>
 
@@ -1197,10 +1199,10 @@ export default function PatientDashboard() {
               <div className={styles.upcomingApptCard}>
                 <div className={styles.upcomingApptHeader}>
                   <div className={styles.upcomingTag}>
-                    <span className={styles.pulseDot} /> Next Scheduled Consultation
+                    <span className={styles.pulseDot} /> Next scheduled consultation
                   </div>
                   <span className={styles.statusPillBadge}>
-                    {nextAppt.status?.toUpperCase() || "SCHEDULED"}
+                    {nextAppt.status || "Scheduled"}
                   </span>
                 </div>
                 <div className={styles.upcomingApptBody}>
@@ -1216,7 +1218,7 @@ export default function PatientDashboard() {
                     </p>
                     <div className={styles.apptTimeMeta}>
                       <span>
-                        <Calendar size={13} />{" "}
+                        <Calendar size={14} strokeWidth={1.5} />{" "}
                         {new Date(nextAppt.consultationDate).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -1224,10 +1226,10 @@ export default function PatientDashboard() {
                         })}
                       </span>
                       <span>
-                        <Clock size={13} /> {nextAppt.startTime} - {nextAppt.endTime}
+                        <Clock size={14} strokeWidth={1.5} /> {nextAppt.startTime} - {nextAppt.endTime}
                       </span>
                       <span className={styles.typeBadge}>
-                        {nextAppt.consultationType?.toUpperCase() || "VIDEO"}
+                        {nextAppt.consultationType || "Video"}
                       </span>
                     </div>
                   </div>
@@ -1236,13 +1238,13 @@ export default function PatientDashboard() {
                       className={styles.joinConsultationBtn}
                       onClick={() => navigate(`/video-call/${nextAppt._id}`)}
                     >
-                      <Video size={14} /> Join Consultation
+                      <Video size={16} strokeWidth={1.5} /> Join consultation
                     </button>
                     <button
                       className={styles.viewDetailsBtn}
                       onClick={() => navigate("/consultations")}
                     >
-                      View Details
+                      View details
                     </button>
                   </div>
                 </div>
@@ -1251,12 +1253,12 @@ export default function PatientDashboard() {
               <div className={styles.emptyApptBanner}>
                 <div className={styles.emptyApptLeft}>
                   <div className={styles.emptyApptIcon}>
-                    <Calendar size={18} />
+                    <Calendar size={16} strokeWidth={1.5} />
                   </div>
                   <div>
                     <h4 className={styles.emptyApptTitle}>No upcoming consultations</h4>
                     <p className={styles.emptyApptSub}>
-                      Connect with qualified specialists online from anywhere.
+                      Schedule a video visit with an available specialist
                     </p>
                   </div>
                 </div>
@@ -1264,7 +1266,7 @@ export default function PatientDashboard() {
                   className={styles.bookNowBannerBtn}
                   onClick={() => navigate("/available-doctors")}
                 >
-                  <Plus size={14} /> Book Consultation
+                  <Plus size={16} strokeWidth={1.5} /> Book consultation
                 </button>
               </div>
             )}
@@ -1276,13 +1278,13 @@ export default function PatientDashboard() {
                 onClick={() => navigate("/available-doctors")}
               >
                 <div className={`${styles.quickActionIcon} ${styles.actionBlue}`}>
-                  <Stethoscope size={18} />
+                  <Stethoscope size={16} strokeWidth={1.5} />
                 </div>
                 <div className={styles.quickActionText}>
-                  <h4>Find Specialist</h4>
-                  <p>Search doctors near you</p>
+                  <h4>Find specialist</h4>
+                  <p>Search doctors nearby</p>
                 </div>
-                <ArrowRight size={14} className={styles.quickActionArrow} />
+                <ArrowRight size={16} strokeWidth={1.5} className={styles.quickActionArrow} />
               </div>
 
               <div
@@ -1290,13 +1292,13 @@ export default function PatientDashboard() {
                 onClick={() => navigate("/consultations")}
               >
                 <div className={`${styles.quickActionIcon} ${styles.actionGreen}`}>
-                  <Calendar size={18} />
+                  <Calendar size={16} strokeWidth={1.5} />
                 </div>
                 <div className={styles.quickActionText}>
-                  <h4>My Consultations</h4>
+                  <h4>My consultations</h4>
                   <p>{consultations.length} total sessions</p>
                 </div>
-                <ArrowRight size={14} className={styles.quickActionArrow} />
+                <ArrowRight size={16} strokeWidth={1.5} className={styles.quickActionArrow} />
               </div>
 
               <div
@@ -1304,13 +1306,13 @@ export default function PatientDashboard() {
                 onClick={() => navigate("/clinical-records")}
               >
                 <div className={`${styles.quickActionIcon} ${styles.actionPurple}`}>
-                  <FileText size={18} />
+                  <FileText size={16} strokeWidth={1.5} />
                 </div>
                 <div className={styles.quickActionText}>
-                  <h4>Clinical Records</h4>
+                  <h4>Clinical records</h4>
                   <p>{records.length} digital records</p>
                 </div>
-                <ArrowRight size={14} className={styles.quickActionArrow} />
+                <ArrowRight size={16} strokeWidth={1.5} className={styles.quickActionArrow} />
               </div>
 
               <div
@@ -1321,13 +1323,13 @@ export default function PatientDashboard() {
                 }}
               >
                 <div className={`${styles.quickActionIcon} ${styles.actionTeal}`}>
-                  <Bot size={18} />
+                  <Bot size={16} strokeWidth={1.5} />
                 </div>
                 <div className={styles.quickActionText}>
-                  <h4>AI Symptom Check</h4>
-                  <p>Smart health guidance</p>
+                  <h4>Symptom check</h4>
+                  <p>Guided triage & clinical chat</p>
                 </div>
-                <ArrowRight size={14} className={styles.quickActionArrow} />
+                <ArrowRight size={16} strokeWidth={1.5} className={styles.quickActionArrow} />
               </div>
             </div>
 
@@ -1335,7 +1337,7 @@ export default function PatientDashboard() {
             <div className={styles.searchContainer}>
               <div className={styles.searchHeaderWrapper}>
                 <div className={styles.searchHeaderLabel}>
-                  <Sparkles size={14} /> AI Health Assistant & Symptom Checker
+                  <Activity size={16} strokeWidth={1.5} /> Symptom assessment & clinical chat
                 </div>
                 <button
                   type="button"
@@ -1346,7 +1348,7 @@ export default function PatientDashboard() {
                   }}
                   title="Start AI Symptom Assessment"
                 >
-                  <ClipboardList size={13} /> Start Assessment
+                  <ClipboardList size={16} strokeWidth={1.5} /> Start assessment
                 </button>
               </div>
               <div className={styles.searchInputWrapper}>
@@ -1355,14 +1357,14 @@ export default function PatientDashboard() {
                   <div className={styles.attachmentChips}>
                     {attachments.map((file, idx) => (
                       <div key={idx} className={styles.chip}>
-                        <FileText size={12} />
+                        <FileText size={14} strokeWidth={1.5} />
                         <span className={styles.chipText}>{file.name}</span>
                         <button
                           type="button"
                           onClick={() => removeAttachment(idx)}
                           title="Remove attachment"
                         >
-                          <X size={12} />
+                          <X size={14} strokeWidth={1.5} />
                         </button>
                       </div>
                     ))}
@@ -1402,7 +1404,7 @@ export default function PatientDashboard() {
                 <textarea
                   ref={textareaRef}
                   className={styles.largeInput}
-                  placeholder="Describe your symptoms, ask health questions, or type / for commands..."
+                  placeholder="Describe symptoms, ask a health question, or type / for commands"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -1419,7 +1421,7 @@ export default function PatientDashboard() {
                       title="Attach Records"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      <Paperclip size={15} />
+                      <Paperclip size={16} strokeWidth={1.5} />
                     </button>
 
                     {/* Toggle Command Palette */}
@@ -1435,7 +1437,7 @@ export default function PatientDashboard() {
                         }
                       }}
                     >
-                      <Command size={14} />
+                      <Command size={16} strokeWidth={1.5} />
                     </button>
 
                     {/* Model Picker Pill */}
@@ -1451,14 +1453,14 @@ export default function PatientDashboard() {
                           setShowRecordMenu(false);
                         }}
                       >
-                        <Bot size={13} />
+                        <Bot size={16} strokeWidth={1.5} />
                         <span>{selectedModel.name}</span>
-                        <ChevronDown size={12} />
+                        <ChevronDown size={14} strokeWidth={1.5} />
                       </button>
 
                       {showModelMenu && (
                         <div className={`${styles.popoverMenu} ${styles.modelMenuWide}`}>
-                          <div className={styles.popoverHeader}>Select AI Model</div>
+                          <div className={styles.popoverHeader}>Select model</div>
                           <div className={styles.modelList}>
                             {aiModelsData.map((model) => (
                               <div
@@ -1478,16 +1480,16 @@ export default function PatientDashboard() {
                                 }}
                               >
                                 <div className={styles.modelIconWrapper}>
-                                  {model.icon ? (
-                                    <img src={model.icon} alt={model.name} />
+                                  {model.id === "ii-medical-8b" ? (
+                                    <Bot size={16} strokeWidth={1.5} />
                                   ) : (
-                                    <Activity size={16} />
+                                    <Activity size={16} strokeWidth={1.5} />
                                   )}
                                 </div>
                                 <div className={styles.modelItemContent}>
                                   <div className={styles.modelItemHeader}>
                                     <span className={styles.modelItemTitle}>{model.name}</span>
-                                    {model.isPro && <span className={styles.proBadge}>PRO</span>}
+                                    {model.isPro && <span className={styles.proBadge}>Pro</span>}
                                   </div>
                                   <span className={styles.modelItemProvider}>
                                     {model.provider} · {model.description}
@@ -1495,7 +1497,7 @@ export default function PatientDashboard() {
                                 </div>
                                 {selectedModel.id === model.id && (
                                   <div className={styles.modelItemCheck}>
-                                    <Check size={15} />
+                                    <Check size={16} strokeWidth={1.5} />
                                   </div>
                                 )}
                               </div>
@@ -1518,14 +1520,14 @@ export default function PatientDashboard() {
                           setShowModelMenu(false);
                         }}
                       >
-                        <FileText size={13} />
+                        <FileText size={16} strokeWidth={1.5} />
                         <span>Records</span>
-                        <ChevronDown size={12} />
+                        <ChevronDown size={14} strokeWidth={1.5} />
                       </button>
 
                       {showRecordMenu && (
                         <div className={styles.popoverMenu}>
-                          <div className={styles.popoverHeader}>Clinical Records</div>
+                          <div className={styles.popoverHeader}>Clinical records</div>
                           {mockRecords.map((record) => (
                             <div
                               key={record}
@@ -1553,7 +1555,7 @@ export default function PatientDashboard() {
                       disabled={!inputValue.trim() && attachments.length === 0}
                       title="Send Message"
                     >
-                      <ArrowUp size={16} />
+                      <ArrowUp size={16} strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -1564,29 +1566,29 @@ export default function PatientDashboard() {
             <div className={styles.suggestionsRow}>
               {[
                 {
-                  icon: <Stethoscope size={14} />,
+                  icon: <Stethoscope size={16} strokeWidth={1.5} />,
                   label: "Check symptoms",
                   prompt: "I want to describe my symptoms for a medical assessment: ",
                 },
                 {
-                  icon: <Thermometer size={14} />,
+                  icon: <Thermometer size={16} strokeWidth={1.5} />,
                   label: "Assess fever",
                   prompt: "Start fever assessment",
                   modelId: "fever-assessment",
                 },
                 {
-                  icon: <Calendar size={14} />,
+                  icon: <Calendar size={16} strokeWidth={1.5} />,
                   label: "Find doctor",
                   prompt: "Help me find and consult an available specialist doctor for ",
                 },
                 {
-                  icon: <FileText size={14} />,
+                  icon: <FileText size={16} strokeWidth={1.5} />,
                   label: "Explain lab report",
                   prompt: "Please analyze and explain this medical report in plain language: ",
                 },
                 {
-                  icon: <Sparkles size={14} />,
-                  label: "AI Symptom Check",
+                  icon: <ClipboardList size={16} strokeWidth={1.5} />,
+                  label: "Detailed triage",
                   prompt: "I want to describe my symptoms for a detailed medical assessment: ",
                 },
               ].map((pill) => (
@@ -1623,7 +1625,7 @@ export default function PatientDashboard() {
               <div className={styles.activityCardBlock}>
                 <div className={styles.activityBlockHeader}>
                   <div className={styles.activityBlockTitle}>
-                    <Calendar size={16} /> Recent Consultations
+                    <Calendar size={16} strokeWidth={1.5} /> Recent consultations
                   </div>
                   <button
                     className={styles.viewAllLinkBtn}
@@ -1635,7 +1637,7 @@ export default function PatientDashboard() {
                 <div className={styles.activityList}>
                   {recentConsultations.length === 0 ? (
                     <div className={styles.emptyListNote}>
-                      No past consultations recorded yet.
+                      No past consultations recorded yet
                     </div>
                   ) : (
                     recentConsultations.map((c) => (
@@ -1664,7 +1666,7 @@ export default function PatientDashboard() {
               <div className={styles.activityCardBlock}>
                 <div className={styles.activityBlockHeader}>
                   <div className={styles.activityBlockTitle}>
-                    <FileText size={16} /> Clinical Records & Rx
+                    <FileText size={16} strokeWidth={1.5} /> Clinical records & prescriptions
                   </div>
                   <button
                     className={styles.viewAllLinkBtn}
@@ -1676,13 +1678,13 @@ export default function PatientDashboard() {
                 <div className={styles.activityList}>
                   {recentRecords.length === 0 ? (
                     <div className={styles.emptyListNote}>
-                      No clinical records or prescriptions uploaded yet.
+                      No clinical records uploaded yet
                     </div>
                   ) : (
                     recentRecords.map((r) => (
                       <div key={r.id} className={styles.activityItemRow}>
                         <div className={`${styles.activityItemAvatar} ${styles.recordAvatarBg}`}>
-                          <ShieldCheck size={14} />
+                          <ShieldCheck size={16} strokeWidth={1.5} />
                         </div>
                         <div className={styles.activityItemInfo}>
                           <div className={styles.activityItemName}>
@@ -1706,10 +1708,10 @@ export default function PatientDashboard() {
             {/* Header */}
             <div className={styles.chatHeader}>
               <div className={styles.chatHeaderLeft}>
-                <h2 className={styles.chatHeaderTitle}>Clinical Consultation</h2>
+                <h2 className={styles.chatHeaderTitle}>Clinical consultation</h2>
                 <span className={styles.liveTag}>
                   <span className={styles.liveDot} />
-                  Live
+                  Active
                 </span>
 
                 {/* Clickable Model Badge in Header */}
@@ -1725,17 +1727,17 @@ export default function PatientDashboard() {
                       setShowRecordMenu(false);
                     }}
                   >
-                    <Bot size={13} />
+                    <Bot size={16} strokeWidth={1.5} />
                     <span>{selectedModel.name}</span>
-                    <ChevronDown size={11} />
+                    <ChevronDown size={14} strokeWidth={1.5} />
                   </button>
 
                   {showModelMenu && (
                     <div
                       className={`${styles.popoverMenu} ${styles.modelMenuWide}`}
-                      style={{ top: "calc(100% + 6px)", bottom: "auto" }}
+                      style={{ top: "calc(100% + 8px)", bottom: "auto" }}
                     >
-                      <div className={styles.popoverHeader}>Switch Model</div>
+                      <div className={styles.popoverHeader}>Switch model</div>
                       <div className={styles.modelList}>
                         {aiModelsData.map((model) => (
                           <div
@@ -1757,10 +1759,10 @@ export default function PatientDashboard() {
                             }}
                           >
                             <div className={styles.modelIconWrapper}>
-                              {model.icon ? (
-                                <img src={model.icon} alt={model.name} />
+                              {model.id === "ii-medical-8b" ? (
+                                <Bot size={16} strokeWidth={1.5} />
                               ) : (
-                                <Activity size={16} />
+                                <Activity size={16} strokeWidth={1.5} />
                               )}
                             </div>
                             <div className={styles.modelItemContent}>
@@ -1769,7 +1771,7 @@ export default function PatientDashboard() {
                                   {model.name}
                                 </span>
                                 {model.isPro && (
-                                  <span className={styles.proBadge}>PRO</span>
+                                  <span className={styles.proBadge}>Pro</span>
                                 )}
                               </div>
                               <span className={styles.modelItemProvider}>
@@ -1778,7 +1780,7 @@ export default function PatientDashboard() {
                             </div>
                             {selectedModel.id === model.id && (
                               <div className={styles.modelItemCheck}>
-                                <Check size={14} />
+                                <Check size={16} strokeWidth={1.5} />
                               </div>
                             )}
                           </div>
@@ -1797,7 +1799,7 @@ export default function PatientDashboard() {
                   onClick={handleNewChat}
                   title="New Session"
                 >
-                  <Plus size={13} />
+                  <Plus size={14} strokeWidth={1.5} />
                   <span>New</span>
                 </button>
 
@@ -1807,7 +1809,7 @@ export default function PatientDashboard() {
                   onClick={handleClearChat}
                   title="Clear View"
                 >
-                  <Trash2 size={13} />
+                  <Trash2 size={14} strokeWidth={1.5} />
                   <span>Clear</span>
                 </button>
               </div>
@@ -1824,7 +1826,7 @@ export default function PatientDashboard() {
                 >
                   {message.type === "ai" ? (
                     <div className={`${styles.avatar} ${styles.aiAvatar}`}>
-                      <Bot size={15} />
+                      <Bot size={16} strokeWidth={1.5} />
                     </div>
                   ) : (
                     <div className={`${styles.avatar} ${styles.userAvatar}`}>
@@ -1897,11 +1899,11 @@ export default function PatientDashboard() {
                           <div className={styles.recommendedDoctorCard}>
                             <div className={styles.recCardHeader}>
                               <span className={styles.recDoctorBadge}>
-                                <Stethoscope size={13} /> Recommended Specialist
+                                <Stethoscope size={14} strokeWidth={1.5} /> Recommended specialist
                               </span>
                               {message.recommendedDoctor.distanceInKm != null && (
                                 <span className={styles.recDistancePill}>
-                                  <MapPin size={11} /> {message.recommendedDoctor.distanceInKm} km away
+                                  <MapPin size={14} strokeWidth={1.5} /> {message.recommendedDoctor.distanceInKm} km away
                                 </span>
                               )}
                             </div>
@@ -1917,7 +1919,7 @@ export default function PatientDashboard() {
                                     {formatDoctorName(message.recommendedDoctor.name)}
                                   </h4>
                                   <span className={styles.recVerifiedBadge}>
-                                    <ShieldCheck size={11} /> Verified
+                                    <ShieldCheck size={14} strokeWidth={1.5} /> Verified
                                   </span>
                                 </div>
 
@@ -1927,7 +1929,7 @@ export default function PatientDashboard() {
                                   </span>
                                   {message.recommendedDoctor.recommendationReason && (
                                     <span className={styles.recReasonText}>
-                                      • {message.recommendedDoctor.recommendationReason}
+                                      · {message.recommendedDoctor.recommendationReason}
                                     </span>
                                   )}
                                 </div>
@@ -1935,18 +1937,18 @@ export default function PatientDashboard() {
                                 <div className={styles.recMetaLine}>
                                   {message.recommendedDoctor.experience != null && (
                                     <span>
-                                      <Award size={12} /> {message.recommendedDoctor.experience} yrs exp
+                                      <Award size={14} strokeWidth={1.5} /> {message.recommendedDoctor.experience} yrs exp
                                     </span>
                                   )}
                                   {(message.recommendedDoctor.rating || message.recommendedDoctor.effectiveRating) != null && (
                                     <span>
-                                      <Star size={12} fill="#eab308" color="#eab308" />{" "}
+                                      <Star size={14} strokeWidth={1.5} />{" "}
                                       {message.recommendedDoctor.rating || message.recommendedDoctor.effectiveRating}/5
                                     </span>
                                   )}
                                   {message.recommendedDoctor.hospitalName && (
                                     <span>
-                                      <Building2 size={12} /> {message.recommendedDoctor.hospitalName}
+                                      <Building2 size={14} strokeWidth={1.5} /> {message.recommendedDoctor.hospitalName}
                                     </span>
                                   )}
                                 </div>
@@ -1954,7 +1956,7 @@ export default function PatientDashboard() {
 
                               <div className={styles.recActionArea}>
                                 <div className={styles.recFeeBlock}>
-                                  <span className={styles.recFeeLabel}>Consultation</span>
+                                  <span className={styles.recFeeLabel}>Consultation fee</span>
                                   <span className={styles.recFeeVal}>
                                     ₹{message.recommendedDoctor.consultationFee ?? message.recommendedDoctor.fees ?? 500}
                                   </span>
@@ -1978,8 +1980,8 @@ export default function PatientDashboard() {
                                     });
                                   }}
                                 >
-                                  <Video size={13} />
-                                  <span>Connect & Book Appointment</span>
+                                  <Video size={16} strokeWidth={1.5} />
+                                  <span>Book appointment</span>
                                 </button>
                               </div>
                             </div>
@@ -2022,7 +2024,7 @@ export default function PatientDashboard() {
                             <div className={styles.messageAttachments}>
                               {message.attachments.map((name, i) => (
                                 <span key={i} className={styles.attachmentTag}>
-                                  <FileText size={11} />
+                                  <FileText size={14} strokeWidth={1.5} />
                                   <span>{name}</span>
                                 </span>
                               ))}
@@ -2051,7 +2053,7 @@ export default function PatientDashboard() {
               {isTyping && (
                 <div className={styles.typingWrapper}>
                   <div className={`${styles.avatar} ${styles.aiAvatar}`}>
-                    <Bot size={15} />
+                    <Bot size={16} strokeWidth={1.5} />
                   </div>
                   <div className={styles.typingDots}>
                     <span />
@@ -2070,14 +2072,14 @@ export default function PatientDashboard() {
                 <div className={styles.chatAttachmentChips}>
                   {attachments.map((file, idx) => (
                     <div key={idx} className={styles.chip}>
-                      <FileText size={12} />
+                      <FileText size={14} strokeWidth={1.5} />
                       <span className={styles.chipText}>{file.name}</span>
                       <button
                         type="button"
                         onClick={() => removeAttachment(idx)}
                         title="Remove attachment"
                       >
-                        <X size={12} />
+                        <X size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                   ))}
@@ -2088,7 +2090,7 @@ export default function PatientDashboard() {
               {showCommandPalette && (
                 <div
                   className={styles.commandPaletteWrapper}
-                  style={{ maxWidth: "720px", margin: "0 auto 6px" }}
+                  style={{ maxWidth: "720px", margin: "0 auto 8px" }}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className={styles.commandPaletteHeader}>
@@ -2124,7 +2126,7 @@ export default function PatientDashboard() {
                   onClick={() => fileInputRef.current?.click()}
                   title="Attach Files"
                 >
-                  <Paperclip size={15} />
+                  <Paperclip size={16} strokeWidth={1.5} />
                 </button>
 
                 <button
@@ -2137,7 +2139,7 @@ export default function PatientDashboard() {
                   }}
                   title="Commands (/)"
                 >
-                  <Command size={14} />
+                  <Command size={16} strokeWidth={1.5} />
                 </button>
 
                 <input
@@ -2145,7 +2147,7 @@ export default function PatientDashboard() {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={`Ask ${selectedModel.name} or type / for commands...`}
+                  placeholder={`Message ${selectedModel.name} or type /`}
                   className={styles.chatInput}
                 />
 
@@ -2157,7 +2159,7 @@ export default function PatientDashboard() {
                   className={styles.chatSubmitBtn}
                   title="Send Message"
                 >
-                  <ArrowUp size={15} />
+                  <ArrowUp size={16} strokeWidth={1.5} />
                 </button>
               </form>
             </div>

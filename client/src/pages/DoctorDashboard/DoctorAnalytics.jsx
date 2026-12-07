@@ -2,15 +2,13 @@ import React, { useEffect, useState } from "react";
 import { DoctorAnalyticsSkeleton } from "../../components/Skeletons";
 import { useNavigate } from "react-router-dom";
 import {
-  FiCalendar,
-  FiCheckCircle,
-  FiClock,
-  FiTrendingUp,
-  FiUsers,
-  FiAlertTriangle,
-  FiFileText,
-  FiActivity,
-} from "react-icons/fi";
+  Calendar,
+  CheckCircle,
+  TrendingUp,
+  Users,
+  FileText,
+  Activity,
+} from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import { authApi, analyticsApi } from "../../utils/api";
 import styles from "./DoctorAnalytics.module.css";
@@ -64,9 +62,9 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
     summaryCards: {},
   });
 
-  const MODALITY_COLORS = ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
-  const GENDER_COLORS = ["#2563eb", "#ec4899", "#8b5cf6"];
-  const TRIAGE_COLORS = ["#ef4444", "#f59e0b", "#10b981"]; // Critical, Moderate, Low
+  const MODALITY_COLORS = ["#0d7473", "#475569", "#94a3b8", "#0f172a"];
+  const GENDER_COLORS = ["#0d7473", "#475569", "#94a3b8"];
+  const TRIAGE_COLORS = ["#b91c1c", "#b45309", "#0d7473"]; // Critical, Moderate, Low
 
   const handleLogout = () => performLogout();
 
@@ -192,7 +190,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
         {/* Header */}
         <div className={styles.pageHeader}>
           <div className={styles.headerLeft}>
-            <h1 className={styles.pageTitle}>Clinical & Practice Analytics</h1>
+            <h1 className={styles.pageTitle}>Clinical &amp; practice analytics</h1>
             <p className={styles.pageSubtitle}>
               Actionable clinical workload, triage, disease patterns, and patient follow-up metrics.
             </p>
@@ -207,7 +205,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
               }`}
               onClick={() => setTimeRange(7)}
             >
-              Last 7 Days
+              Last 7 days
             </button>
             <button
               type="button"
@@ -216,7 +214,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
               }`}
               onClick={() => setTimeRange(30)}
             >
-              Last 30 Days
+              Last 30 days
             </button>
           </div>
         </div>
@@ -224,10 +222,10 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
         <div className={styles.contentGrid}>
           {/* Top Summary Cards */}
           <div className={styles.statsRow}>
-            <div className={styles.statCard}>
+            <div className={`${styles.statCard} ${styles.statCardAccent}`}>
               <div className={styles.statHeader}>
-                <h3 className={styles.statTitle}>Total Consultations</h3>
-                <FiCalendar className={styles.statIcon} size={20} />
+                <h3 className={styles.statTitle}>Total consultations</h3>
+                <Calendar className={styles.statIconAccent} size={18} strokeWidth={1.5} />
               </div>
               <p className={styles.statValue}>{stats.total}</p>
               <p className={styles.statSubtitle}>All time recorded</p>
@@ -235,8 +233,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
 
             <div className={styles.statCard}>
               <div className={styles.statHeader}>
-                <h3 className={styles.statTitle}>Completed Visits</h3>
-                <FiCheckCircle className={styles.statIcon} size={20} />
+                <h3 className={styles.statTitle}>Completed visits</h3>
+                <CheckCircle className={styles.statIcon} size={18} strokeWidth={1.5} />
               </div>
               <p className={styles.statValue}>{stats.completed}</p>
               <p className={styles.statSubtitle}>{completionRate}% completion rate</p>
@@ -244,8 +242,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
 
             <div className={styles.statCard}>
               <div className={styles.statHeader}>
-                <h3 className={styles.statTitle}>First-Time Patients</h3>
-                <FiUsers className={styles.statIcon} size={20} />
+                <h3 className={styles.statTitle}>First-time patients</h3>
+                <Users className={styles.statIcon} size={18} strokeWidth={1.5} />
               </div>
               <p className={styles.statValue}>{retention?.firstTime || retention?.new || 0}</p>
               <p className={styles.statSubtitle}>Single-visit consultations</p>
@@ -253,8 +251,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
 
             <div className={styles.statCard}>
               <div className={styles.statHeader}>
-                <h3 className={styles.statTitle}>Returning Patients</h3>
-                <FiTrendingUp className={styles.statIcon} size={20} />
+                <h3 className={styles.statTitle}>Returning patients</h3>
+                <TrendingUp className={styles.statIcon} size={18} strokeWidth={1.5} />
               </div>
               <p className={styles.statValue}>{retention?.returning || 0}</p>
               <p className={styles.statSubtitle}>Multi-visit consultations</p>
@@ -262,11 +260,11 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
           </div>
 
           {/* Chart Section 1: Consultation Volume Over Time */}
-          <div className={styles.chartCard}>
+          <div className={`${styles.chartCard} ${styles.chartCardAccent}`}>
             <div className={styles.cardHeader}>
               <div>
                 <div className={styles.cardTitle}>
-                  Consultations Over Time ({timeRange} Days)
+                  Consultations over time ({timeRange} days)
                 </div>
                 <div className={styles.cardSubtitle}>
                   Daily volume of scheduled vs completed consultations
@@ -279,16 +277,6 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                   data={trend}
                   margin={{ top: 20, right: 25, left: 10, bottom: 20 }}
                 >
-                  <defs>
-                    <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#93c5fd" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#93c5fd" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0ea5a4" stopOpacity={0.7} />
-                      <stop offset="95%" stopColor="#0ea5a4" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
                   <XAxis
                     dataKey="displayDate"
                     axisLine={{ stroke: "#cbd5e1" }}
@@ -301,7 +289,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                       offset: -12,
                       fill: "#475569",
                       fontSize: 12,
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
                   />
                   <YAxis
@@ -316,7 +304,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                       offset: 0,
                       fill: "#475569",
                       fontSize: 12,
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
                   />
                   <CartesianGrid stroke="#f1f5f9" strokeDasharray="3 3" />
@@ -328,27 +316,27 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                   />
                   <Area
                     type="monotone"
-                    name="Total Scheduled"
+                    name="Total scheduled"
                     dataKey="total"
-                    stroke="#3b82f6"
+                    stroke="#64748b"
                     strokeWidth={2}
                     fillOpacity={1}
-                    fill="url(#colorTotal)"
+                    fill="rgba(100, 116, 139, 0.08)"
                   />
                   <Area
                     type="monotone"
                     name="Completed"
                     dataKey="completed"
-                    stroke="#0ea5a4"
-                    strokeWidth={2.5}
+                    stroke="#0d7473"
+                    strokeWidth={2}
                     fillOpacity={1}
-                    fill="url(#colorCompleted)"
+                    fill="rgba(13, 116, 115, 0.14)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
               <div className={styles.chartAxisNotes}>
-                <span>X-axis: Timeline (Day/Month)</span>
-                <span>Y-axis: Number of Consultations</span>
+                <span>X-axis: Timeline (day/month)</span>
+                <span>Y-axis: Number of consultations</span>
               </div>
             </div>
           </div>
@@ -359,7 +347,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             <div className={styles.chartCard}>
               <div className={styles.cardHeader}>
                 <div>
-                  <div className={styles.cardTitle}>Consultation Triage Distribution</div>
+                  <div className={styles.cardTitle}>Consultation triage distribution</div>
                   <div className={styles.cardSubtitle}>
                     Clinical urgency severity scored across doctor consultations
                   </div>
@@ -380,12 +368,12 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                         tick={{ fill: "#64748b", fontSize: 12 }}
                         dy={6}
                         label={{
-                          value: "Urgency Category",
+                          value: "Urgency category",
                           position: "insideBottom",
                           offset: -12,
                           fill: "#475569",
                           fontSize: 12,
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       />
                       <YAxis
@@ -400,7 +388,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                           offset: 0,
                           fill: "#475569",
                           fontSize: 12,
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       />
                       <Tooltip content={<CustomTooltip unit="consultations" />} />
@@ -425,8 +413,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                   </div>
                 )}
                 <div className={styles.chartAxisNotes}>
-                  <span>X-axis: Urgency Level</span>
-                  <span>Y-axis: Number of Consultations</span>
+                  <span>X-axis: Urgency level</span>
+                  <span>Y-axis: Number of consultations</span>
                 </div>
               </div>
             </div>
@@ -435,9 +423,9 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             <div className={styles.chartCard}>
               <div className={styles.cardHeader}>
                 <div>
-                  <div className={styles.cardTitle}>Consultation Modality Breakdown</div>
+                  <div className={styles.cardTitle}>Consultation modality breakdown</div>
                   <div className={styles.cardSubtitle}>
-                    Distribution of Video vs Audio vs In-person sessions
+                    Distribution of video vs audio vs in-person sessions
                   </div>
                 </div>
               </div>
@@ -480,7 +468,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             <div className={styles.cardHeader}>
               <div>
                 <div className={styles.cardTitle}>
-                  Patient Disease & Condition Distribution
+                  Patient disease &amp; condition distribution
                 </div>
                 <div className={styles.cardSubtitle}>
                   Confirmed clinical diagnoses compared with AI-assisted triage predictions
@@ -492,7 +480,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
               {/* Confirmed Diagnoses */}
               <div className={styles.diseaseSubCard}>
                 <h4 className={styles.diseaseSubTitle}>
-                  <FiFileText color="#059669" /> Confirmed Clinical Diagnoses
+                  <FileText size={16} strokeWidth={1.5} className={styles.diseaseIconAccent} />
+                  Confirmed clinical diagnoses
                 </h4>
                 <p className={styles.diseaseSubNote}>
                   Verified by doctor through issued medical prescriptions
@@ -511,7 +500,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                     ))}
                   </div>
                 ) : (
-                  <p style={{ fontSize: "13px", color: "#94a3b8" }}>
+                  <p className={styles.emptySubText}>
                     No confirmed prescription diagnoses recorded yet.
                   </p>
                 )}
@@ -520,7 +509,8 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
               {/* AI-Predicted Conditions */}
               <div className={styles.diseaseSubCard}>
                 <h4 className={styles.diseaseSubTitle}>
-                  <FiActivity color="#2563eb" /> AI-Predicted Conditions
+                  <Activity size={16} strokeWidth={1.5} className={styles.diseaseIconNeutral} />
+                  AI-predicted conditions
                 </h4>
                 <p className={styles.diseaseSubNote}>
                   Screened during pre-consultation patient triage assessment
@@ -539,7 +529,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                     ))}
                   </div>
                 ) : (
-                  <p style={{ fontSize: "13px", color: "#94a3b8" }}>
+                  <p className={styles.emptySubText}>
                     No AI triage predictions recorded for your patients yet.
                   </p>
                 )}
@@ -552,7 +542,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             <div className={styles.cardHeader}>
               <div>
                 <div className={styles.cardTitle}>
-                  Prescription & Medication Management
+                  Prescription &amp; medication management
                 </div>
                 <div className={styles.cardSubtitle}>
                   Prescription issuance status and medication treatment courses
@@ -565,42 +555,41 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                 <div className={styles.rxMiniVal}>
                   {rxStats?.prescriptions?.active || 0}
                 </div>
-                <div className={styles.rxMiniLabel}>Finalized Prescriptions</div>
+                <div className={styles.rxMiniLabel}>Finalized prescriptions</div>
               </div>
 
               <div className={styles.rxMiniCard}>
                 <div className={styles.rxMiniVal}>
                   {rxStats?.prescriptions?.amended || 0}
                 </div>
-                <div className={styles.rxMiniLabel}>Amended Prescriptions</div>
+                <div className={styles.rxMiniLabel}>Amended prescriptions</div>
               </div>
 
               <div className={styles.rxMiniCard}>
-                <div className={styles.rxMiniVal} style={{ color: "#059669" }}>
+                <div className={`${styles.rxMiniVal} ${styles.rxMiniValAccent}`}>
                   {rxStats?.medications?.active || 0}
                 </div>
-                <div className={styles.rxMiniLabel}>Active Medications</div>
+                <div className={styles.rxMiniLabel}>Active medications</div>
               </div>
 
               <div className={styles.rxMiniCard}>
-                <div className={styles.rxMiniVal} style={{ color: "#dc2626" }}>
+                <div className={`${styles.rxMiniVal} ${styles.rxMiniValDanger}`}>
                   {rxStats?.medications?.discontinued || 0}
                 </div>
-                <div className={styles.rxMiniLabel}>Discontinued Medications</div>
+                <div className={styles.rxMiniLabel}>Discontinued medications</div>
               </div>
             </div>
           </div>
 
           {/* Bottom Grid: Peak Hours & Demographics */}
-          <div
-            className={styles.chartsGrid}
-            style={{ gridTemplateColumns: "1fr 1fr 1fr" }}
-          >
+          <div className={styles.bottomChartsGrid}>
             {/* Peak Hours Chart */}
             <div className={styles.chartCard}>
               <div className={styles.cardHeader}>
-                <div className={styles.cardTitle}>Peak Consultation Hours</div>
-                <div className={styles.cardSubtitle}>Busiest hours of the day</div>
+                <div>
+                  <div className={styles.cardTitle}>Peak consultation hours</div>
+                  <div className={styles.cardSubtitle}>Busiest hours of the day</div>
+                </div>
               </div>
               <div className={styles.chartBody}>
                 {peakHours && peakHours.length > 0 ? (
@@ -614,28 +603,28 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                         dataKey="hour"
                         axisLine={{ stroke: "#cbd5e1" }}
                         tickLine={false}
-                        tick={{ fill: "#64748b", fontSize: 11 }}
+                        tick={{ fill: "#64748b", fontSize: 12 }}
                         dy={6}
                         label={{
                           value: "Hour (24h)",
                           position: "insideBottom",
                           offset: -12,
                           fill: "#475569",
-                          fontSize: 11,
-                          fontWeight: 600,
+                          fontSize: 12,
+                          fontWeight: 500,
                         }}
                       />
                       <YAxis
                         axisLine={{ stroke: "#cbd5e1" }}
                         tickLine={false}
-                        tick={{ fill: "#64748b", fontSize: 11 }}
+                        tick={{ fill: "#64748b", fontSize: 12 }}
                         allowDecimals={false}
                       />
                       <Tooltip content={<CustomTooltip unit="consultations" />} />
                       <Bar
                         dataKey="consultations"
                         name="Consultations"
-                        fill="#0ea5a4"
+                        fill="#0d7473"
                         radius={[4, 4, 0, 0]}
                         barSize={32}
                       />
@@ -647,7 +636,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                   </div>
                 )}
                 <div className={styles.chartAxisNotes}>
-                  <span>X-axis: Hour of Day</span>
+                  <span>X-axis: Hour of day</span>
                   <span>Y-axis: Consultations</span>
                 </div>
               </div>
@@ -656,8 +645,10 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             {/* Age Distribution Chart */}
             <div className={styles.chartCard}>
               <div className={styles.cardHeader}>
-                <div className={styles.cardTitle}>Patient Age Brackets</div>
-                <div className={styles.cardSubtitle}>Demographic age cohorts</div>
+                <div>
+                  <div className={styles.cardTitle}>Patient age brackets</div>
+                  <div className={styles.cardSubtitle}>Demographic age cohorts</div>
+                </div>
               </div>
               <div className={styles.chartBody}>
                 {demographics?.age && demographics.age.length > 0 ? (
@@ -671,28 +662,28 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                         dataKey="name"
                         axisLine={{ stroke: "#cbd5e1" }}
                         tickLine={false}
-                        tick={{ fill: "#64748b", fontSize: 11 }}
+                        tick={{ fill: "#64748b", fontSize: 12 }}
                         dy={6}
                         label={{
-                          value: "Age Group",
+                          value: "Age group",
                           position: "insideBottom",
                           offset: -12,
                           fill: "#475569",
-                          fontSize: 11,
-                          fontWeight: 600,
+                          fontSize: 12,
+                          fontWeight: 500,
                         }}
                       />
                       <YAxis
                         axisLine={{ stroke: "#cbd5e1" }}
                         tickLine={false}
-                        tick={{ fill: "#64748b", fontSize: 11 }}
+                        tick={{ fill: "#64748b", fontSize: 12 }}
                         allowDecimals={false}
                       />
                       <Tooltip content={<CustomTooltip unit="patients" />} />
                       <Bar
                         dataKey="value"
                         name="Patients"
-                        fill="#3b82f6"
+                        fill="#475569"
                         radius={[4, 4, 0, 0]}
                         barSize={28}
                       />
@@ -704,7 +695,7 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
                   </div>
                 )}
                 <div className={styles.chartAxisNotes}>
-                  <span>X-axis: Age Group (Years)</span>
+                  <span>X-axis: Age group (years)</span>
                   <span>Y-axis: Patients</span>
                 </div>
               </div>
@@ -713,8 +704,10 @@ export default function DoctorAnalytics({ isProfileIncomplete = false }) {
             {/* Gender Demographics Pie Chart */}
             <div className={styles.chartCard}>
               <div className={styles.cardHeader}>
-                <div className={styles.cardTitle}>Gender Demographics</div>
-                <div className={styles.cardSubtitle}>Patient gender representation</div>
+                <div>
+                  <div className={styles.cardTitle}>Gender demographics</div>
+                  <div className={styles.cardSubtitle}>Patient gender representation</div>
+                </div>
               </div>
               <div className={styles.chartBody}>
                 {demographics?.gender && demographics.gender.some((g) => g.value > 0) ? (

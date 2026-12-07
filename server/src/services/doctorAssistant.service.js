@@ -68,7 +68,7 @@ export class DoctorAssistantService {
     try {
       longitudinalIntelligence = await LongitudinalIntelligenceService.getLongitudinalIntelligence(
         consultation.patientId,
-        consultation.symptoms || consultation.problemDescription || ""
+        consultation.symptoms || consultation.currentProblem || ""
       );
     } catch (intErr) {
       console.warn("Could not load longitudinal intelligence for assistant:", intErr);
@@ -176,8 +176,8 @@ ${docsText}
 CURRENT CONSULTATION (LIVE NOW):
 Consultation ID: ${consultationId}
 Consultation Type: ${consultation.consultationType || "video"}
-Presenting Complaints / Symptoms: ${consultation.symptoms || consultation.problemDescription || "Routine consultation"}
-Patient Problem Description: ${consultation.problemDescription || "None recorded"}
+Presenting Complaints / Symptoms: ${consultation.symptoms || consultation.currentProblem || "Routine consultation"}
+Patient Problem Description: ${consultation.currentProblem || "None recorded"}
 AI Triage Evaluation: Predicted Condition "${triage.predictedDisease || "N/A"}", Urgency: "${triage.urgency || "Normal"}", Recommended Specialty: "${triage.doctorType || "General Physician"}"
 
 AI LONGITUDINAL HEALTH INTELLIGENCE & RECURRING SYMPTOM ALERT:

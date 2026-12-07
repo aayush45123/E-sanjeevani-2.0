@@ -1,54 +1,55 @@
 import React, { useState, useEffect } from "react";
-import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { FiMenu, FiX } from "react-icons/fi";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
-  FiGrid,
-  FiCalendar,
-  FiUsers,
-  FiFileText,
-  FiBarChart2,
-  FiSettings,
-  FiHelpCircle,
-  FiLogOut,
-  FiChevronDown,
-  FiChevronUp,
-} from "react-icons/fi";
-import logoImage from "../../assets/logo-svg.svg";
+  Menu,
+  X,
+  LayoutDashboard,
+  Calendar,
+  Users,
+  FileText,
+  BarChart3,
+  Settings,
+  HelpCircle,
+  LogOut,
+  ChevronDown,
+  ChevronUp,
+  Info,
+} from "lucide-react";
 import { formatDoctorName, getDoctorInitials } from "../../utils/doctorUtils";
 import styles from "./DoctorSidebar.module.css";
 
 const navSections = [
   {
-    label: "OVERVIEW",
+    label: "Overview",
     items: [
-      { to: "/dashboard", icon: FiGrid, label: "Dashboard" },
-      { to: "/doctor-dashboard/schedule", icon: FiCalendar, label: "Schedule" },
-      { to: "/doctor-dashboard/patients", icon: FiUsers, label: "My Patients" },
+      { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+      { to: "/doctor-dashboard/schedule", icon: Calendar, label: "Schedule" },
+      { to: "/doctor-dashboard/patients", icon: Users, label: "My patients" },
     ],
   },
   {
-    label: "PRACTICE",
+    label: "Practice",
     items: [
       {
         to: "/doctor-dashboard/records",
-        icon: FiFileText,
-        label: "Clinical Records",
+        icon: FileText,
+        label: "Clinical records",
       },
       {
         to: "/doctor-dashboard/analytics",
-        icon: FiBarChart2,
+        icon: BarChart3,
         label: "Analytics",
       },
     ],
   },
   {
-    label: "SUPPORT",
+    label: "Support",
     items: [
-      { to: "/doctor-dashboard/settings", icon: FiSettings, label: "Settings" },
+      { to: "/doctor-dashboard/settings", icon: Settings, label: "Settings" },
       {
         to: "/doctor-dashboard/help",
-        icon: FiHelpCircle,
-        label: "Help Center",
+        icon: HelpCircle,
+        label: "Help center",
       },
     ],
   },
@@ -99,7 +100,7 @@ export default function DoctorSidebar({
         onClick={() => setIsOpen((o) => !o)}
         aria-label={isOpen ? "Close menu" : "Open menu"}
       >
-        {isOpen ? <FiX size={18} /> : <FiMenu size={18} />}
+        {isOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
       </button>
       <div
         className={`${styles.backdrop} ${isOpen ? styles.visible : ""}`}
@@ -112,19 +113,23 @@ export default function DoctorSidebar({
       {/* Profile Incomplete Banner */}
       {isProfileIncomplete && (
         <div className={styles.lockBanner}>
-          <div className={styles.lockIcon}>ℹ️</div>
+          <Info size={14} strokeWidth={1.5} className={styles.lockIcon} />
           <p>Complete your profile details in Settings</p>
         </div>
       )}
 
       {/* Logo */}
-      <div className={styles.logo}>
-        <img
-          src={logoImage}
-          alt="eSanjeevani"
-          className={styles.logoImage}
-        />
-        <span className={styles.logoText}>eSanjeevani</span>
+      <div className={styles.logoHeader}>
+        <Link to="/" className={styles.logo} aria-label="eSanjeevani home">
+          <img
+            src="/logo-svg.svg"
+            alt="eSanjeevani Logo"
+            className={styles.logoImage}
+            width="24"
+            height="24"
+          />
+          <span className={styles.logoText}>eSanjeevani</span>
+        </Link>
       </div>
 
       {/* Navigation */}
@@ -137,9 +142,9 @@ export default function DoctorSidebar({
             >
               <span className={styles.sectionLabel}>{section.label}</span>
               {collapsed[section.label] ? (
-                <FiChevronDown size={12} />
+                <ChevronDown size={14} strokeWidth={1.5} />
               ) : (
-                <FiChevronUp size={12} />
+                <ChevronUp size={14} strokeWidth={1.5} />
               )}
             </button>
 
@@ -154,7 +159,7 @@ export default function DoctorSidebar({
                         `${styles.navItem} ${isActive ? styles.navItemActive : ""}`
                       }
                     >
-                      <item.icon size={16} className={styles.navIcon} />
+                      <item.icon size={16} strokeWidth={1.5} className={styles.navIcon} />
                       <span>{item.label}</span>
                     </NavLink>
                   </li>
@@ -170,7 +175,7 @@ export default function DoctorSidebar({
         <div
           className={styles.userCard}
           onClick={handleProfileClick}
-          title="Click to edit profile & workspace settings"
+          title="Click to edit profile and workspace settings"
         >
           <div className={styles.userAvatar}>{initials}</div>
           <div className={styles.userInfo}>
@@ -180,8 +185,8 @@ export default function DoctorSidebar({
         </div>
 
         <button className={styles.logoutBtn} onClick={onLogout}>
-          <FiLogOut size={15} />
-          <span>Logout</span>
+          <LogOut size={16} strokeWidth={1.5} />
+          <span>Sign out</span>
         </button>
       </div>
       </aside>

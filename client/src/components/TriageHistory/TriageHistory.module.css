@@ -1,57 +1,88 @@
+/* ==========================================================================
+   TriageHistory.module.css
+   Aligned with PatientDashBoard — neutral slate ramp + clinical teal (#0d7473)
+   ========================================================================== */
+
 .container {
+  --th-bg: #f8fafc;
+  --th-surface: #ffffff;
+  --th-subtle: #f1f5f9;
+  --th-border: rgba(15, 23, 42, 0.08);
+  --th-border-strong: rgba(15, 23, 42, 0.16);
+  --th-text-primary: #0f172a;
+  --th-text-secondary: #475569;
+  --th-text-muted: #64748b;
+  --th-accent: #0d7473;
+  --th-accent-tint: rgba(13, 116, 115, 0.08);
+  --th-accent-border: rgba(13, 116, 115, 0.24);
+  --th-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 15px;
-  background: #f5f5f5;
-  border-radius: 4px;
+  padding: 0 16px 16px;
+  background: var(--th-bg);
+  font-family: var(--font);
+  color: var(--th-text-primary);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #1a237e;
+  height: 56px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--th-border);
+  flex-shrink: 0;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .header h3 {
   margin: 0;
-  color: #1a237e;
-  font-size: 1.1rem;
+  color: var(--th-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .count {
-  background: #1a237e;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  background: var(--th-subtle);
+  color: var(--th-text-secondary);
+  border: 1px solid var(--th-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .toggleBtn {
-  background: none;
+  background: transparent;
   border: none;
-  color: #64748b;
+  color: var(--th-text-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--th-ease), color 150ms var(--th-ease);
 }
 
 .toggleBtn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--th-subtle);
+  color: var(--th-text-primary);
 }
 
 .containerMinimized {
   align-items: center;
-  padding: 10px 4px;
+  padding: 12px 8px;
   gap: 16px;
 }
 
@@ -59,34 +90,39 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  color: #1a237e;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: 8px;
+  color: var(--th-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .minimizedCount {
-  background: #1a237e;
-  color: white;
-  border-radius: 10px;
-  padding: 2px 6px;
+  background: var(--th-subtle);
+  color: var(--th-text-primary);
+  border: 1px solid var(--th-border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .empty {
   text-align: center;
-  padding: 30px 15px;
-  color: #999;
+  padding: 32px 16px;
+  color: var(--th-text-muted);
 }
 
 .empty p {
-  margin: 0 0 5px 0;
-  font-weight: 600;
-  color: #666;
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--th-text-secondary);
 }
 
 .empty small {
   display: block;
-  font-size: 0.85rem;
+  font-size: 12px;
+  color: var(--th-text-muted);
 }
 
 .historyList {
@@ -94,34 +130,33 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .historyItem {
-  background: white;
-  border-radius: 4px;
+  background: var(--th-surface);
+  border-radius: 8px;
   padding: 12px;
   cursor: pointer;
-  transition: all 0.3s;
-  border-left: 3px solid #ddd;
-  border: 1px solid #e0e0e0;
+  transition: background-color 150ms var(--th-ease), border-color 150ms var(--th-ease);
+  border: 1px solid var(--th-border);
 }
 
 .historyItem:hover {
-  transform: translateX(4px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-color: #1a237e;
+  background: var(--th-subtle);
+  border-color: var(--th-border-strong);
 }
 
 .historyItem.active {
-  background: #e3f2fd;
-  border-left: 3px solid #1a237e;
-  box-shadow: 0 2px 8px rgba(26, 35, 126, 0.2);
+  background: var(--th-accent-tint);
+  border-color: var(--th-accent-border);
+  border-left: 2px solid var(--th-accent);
 }
 
 .itemHeader {
   display: flex;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 8px;
 }
 
@@ -129,12 +164,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: white;
-  font-weight: bold;
-  font-size: 0.9rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
@@ -145,16 +181,41 @@
 
 .itemTitle h4 {
   margin: 0 0 4px 0;
-  font-size: 0.95rem;
-  color: #1a237e;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--th-text-primary);
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .date {
-  color: #999;
-  font-size: 0.8rem;
+  display: block;
+  color: var(--th-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.deleteBtn {
+  background: transparent;
+  border: none;
+  color: var(--th-text-muted);
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--th-ease), color 150ms var(--th-ease);
+}
+
+.deleteBtn:hover {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
 }
 
 .itemBody {
@@ -162,33 +223,36 @@
 }
 
 .description {
-  margin: 0 0 6px 0;
-  font-size: 0.85rem;
-  color: #666;
-  line-height: 1.4;
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: var(--th-text-secondary);
+  line-height: 1.5;
 }
 
 .specialty {
-  background: #f0f0f0;
+  background: var(--th-subtle);
   padding: 4px 8px;
-  border-radius: 3px;
-  margin-bottom: 6px;
+  border-radius: 6px;
+  margin-bottom: 8px;
 }
 
 .specialty small {
-  color: #1a237e;
+  color: var(--th-text-secondary);
   font-weight: 500;
-  font-size: 0.8rem;
+  font-size: 12px;
 }
 
 .badge {
-  display: inline-block;
-  background: #c8e6c9;
-  color: #1b5e20;
-  padding: 3px 8px;
-  border-radius: 3px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--th-accent-tint);
+  color: var(--th-accent);
+  border: 1px solid var(--th-accent-border);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .itemFooter {
@@ -197,63 +261,48 @@
 }
 
 .urgencyLevel {
-  color: #999;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
+  color: var(--th-text-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .footer {
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #e0e0e0;
+  padding-top: 12px;
+  border-top: 1px solid var(--th-border);
   text-align: center;
-  color: #999;
-  font-size: 0.8rem;
+  color: var(--th-text-muted);
+  font-size: 12px;
 }
 
 /* Scrollbar styling */
 .historyList::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 
 .historyList::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
+  background: transparent;
 }
 
 .historyList::-webkit-scrollbar-thumb {
-  background: #1a237e;
-  border-radius: 10px;
+  background: var(--th-border-strong);
+  border-radius: 4px;
 }
 
 .historyList::-webkit-scrollbar-thumb:hover {
-  background: #0d47a1;
+  background: var(--th-text-muted);
 }
 
 /* Loading state */
 .loading {
   text-align: center;
-  padding: 20px;
-  color: #999;
-  font-size: 0.95rem;
+  padding: 24px 16px;
+  color: var(--th-text-muted);
+  font-size: 13px;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .container {
-    padding: 12px;
-  }
-
-  .header h3 {
-    font-size: 1rem;
-  }
-
-  .itemTitle h4 {
-    font-size: 0.9rem;
-  }
-
-  .description {
-    font-size: 0.8rem;
+    padding: 0 12px 12px;
   }
 }

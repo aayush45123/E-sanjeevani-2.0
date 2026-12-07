@@ -11,8 +11,6 @@ import {
   ExternalLink,
   ShieldCheck,
   Paperclip,
-  Clock,
-  Filter,
   FilePen,
   GitBranch,
   Ban,
@@ -153,13 +151,13 @@ export default function ClinicalRecords() {
             <div>
               <h1 className={styles.pageTitle}>
                 {isDoctor
-                  ? "Issued Prescriptions & Consultations"
-                  : "Medical & Health Records"}
+                  ? "Issued prescriptions & consultations"
+                  : "Medical & health records"}
               </h1>
               <p className={styles.pageSubtitle}>
                 {isDoctor
-                  ? "Manage and review all digital prescriptions and clinical summaries you have prescribed to your patients."
-                  : "Access all your past medical history, hospital prescriptions, and eSanjeevani digital prescriptions."}
+                  ? "Review and manage digital prescriptions and clinical summaries issued to your patients"
+                  : "Access your medical history, uploaded documents, and eSanjeevani digital prescriptions"}
               </p>
             </div>
 
@@ -168,7 +166,7 @@ export default function ClinicalRecords() {
                 className={styles.addRecordBtn}
                 onClick={() => setIsAddModalOpen(true)}
               >
-                <Plus size={16} /> Add Previous Medical Record
+                <Plus size={16} strokeWidth={1.5} /> Add medical record
               </button>
             )}
           </div>
@@ -181,38 +179,38 @@ export default function ClinicalRecords() {
                   className={`${styles.tabBtn} ${activeTab === "all" ? styles.tabActive : ""}`}
                   onClick={() => setActiveTab("all")}
                 >
-                  All Records ({records.length})
+                  All records ({records.length})
                 </button>
                 <button
                   className={`${styles.tabBtn} ${activeTab === "consultation" ? styles.tabActive : ""}`}
                   onClick={() => setActiveTab("consultation")}
                 >
-                  eSanjeevani Prescriptions (
+                  eSanjeevani prescriptions (
                   {records.filter((r) => r.source === "consultation").length})
                 </button>
                 <button
                   className={`${styles.tabBtn} ${activeTab === "patient_upload" ? styles.tabActive : ""}`}
                   onClick={() => setActiveTab("patient_upload")}
                 >
-                  My Uploads ({records.filter((r) => r.source === "patient_upload").length})
+                  My uploads ({records.filter((r) => r.source === "patient_upload").length})
                 </button>
               </div>
             ) : (
               <div className={styles.tabGroup}>
                 <button className={`${styles.tabBtn} ${styles.tabActive}`}>
-                  All Prescriptions Issued ({records.length})
+                  All prescriptions issued ({records.length})
                 </button>
               </div>
             )}
 
             <div className={styles.searchBox}>
-              <Search size={16} className={styles.searchIcon} />
+              <Search size={16} strokeWidth={1.5} className={styles.searchIcon} />
               <input
                 type="text"
                 placeholder={
                   isDoctor
-                    ? "Search by patient name, diagnosis, medication..."
-                    : "Search by title, diagnosis, doctor..."
+                    ? "Search by patient, diagnosis, or medication"
+                    : "Search by title, diagnosis, or doctor"
                 }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -225,31 +223,31 @@ export default function ClinicalRecords() {
           {loading ? (
             <div className={styles.loadingState}>
               <div className={styles.spinner}></div>
-              <p>Loading records...</p>
+              <p>Loading records</p>
             </div>
           ) : filteredRecords.length === 0 ? (
             <div className={styles.emptyState}>
               <div className={styles.emptyIconCircle}>
-                <FileText size={36} />
+                <FileText size={24} strokeWidth={1.5} />
               </div>
               <h3>
                 {isDoctor
-                  ? "No Prescriptions Issued Yet"
-                  : "No Medical Records Found"}
+                  ? "No prescriptions issued yet"
+                  : "No medical records found"}
               </h3>
               <p>
                 {searchQuery || activeTab !== "all"
-                  ? "No records match your selected search criteria."
+                  ? "No records match your search criteria"
                   : isDoctor
-                  ? "When you conduct telemedicine consultations and generate digital prescriptions, they will be archived here."
-                  : "Upload your historical medical records or complete an eSanjeevani consultation to view digital prescriptions."}
+                  ? "Digital prescriptions generated during telemedicine consultations will appear here"
+                  : "Upload past medical records or complete an eSanjeevani consultation to view digital prescriptions"}
               </p>
               {!isDoctor && (
                 <button
                   className={styles.emptyAddBtn}
                   onClick={() => setIsAddModalOpen(true)}
                 >
-                  <Plus size={15} /> Upload First Medical Record
+                  <Plus size={16} strokeWidth={1.5} /> Upload first medical record
                 </button>
               )}
             </div>
@@ -267,16 +265,23 @@ export default function ClinicalRecords() {
                 const isConsultation = rec.source === "consultation";
 
                 return (
-                  <div key={rec.id} className={styles.recordCard}>
+                  <div
+                    key={rec.id}
+                    className={`${styles.recordCard} ${
+                      isConsultation ? styles.recordCardConsultation : ""
+                    }`}
+                  >
                     <div className={styles.cardHeader}>
                       <div className={styles.cardTitleBox}>
-                        <FileText size={20} className={styles.cardTitleIcon} />
+                        <div className={styles.cardTitleIcon}>
+                          <FileText size={16} strokeWidth={1.5} />
+                        </div>
                         <div>
                           <h3 className={styles.recordTitle}>
-                            {rec.recordTitle || (isConsultation ? "Digital Prescription" : "Medical Record")}
+                            {rec.recordTitle || (isConsultation ? "Digital prescription" : "Medical record")}
                           </h3>
                           <span className={styles.recordDate}>
-                            <Calendar size={13} /> {dateStr}
+                            <Calendar size={14} strokeWidth={1.5} /> {dateStr}
                           </span>
                         </div>
                       </div>
@@ -288,10 +293,10 @@ export default function ClinicalRecords() {
                       >
                         {isConsultation ? (
                           <>
-                            <ShieldCheck size={13} /> {isDoctor ? "Prescription Issued" : "eSanjeevani Digital"}
+                            <ShieldCheck size={14} strokeWidth={1.5} /> {isDoctor ? "Prescription issued" : "eSanjeevani digital"}
                           </>
                         ) : (
-                          "Patient Uploaded"
+                          "Patient uploaded"
                         )}
                       </span>
                     </div>
@@ -300,7 +305,7 @@ export default function ClinicalRecords() {
                       <div className={styles.metaRow}>
                         {isDoctor ? (
                           <div className={styles.metaItem}>
-                            <User size={14} className={styles.metaIcon} />
+                            <User size={14} strokeWidth={1.5} className={styles.metaIcon} />
                             <span>
                               <strong>Patient:</strong> {rec.patientName || "Patient"}
                             </span>
@@ -308,14 +313,14 @@ export default function ClinicalRecords() {
                         ) : (
                           rec.doctorName && (
                             <div className={styles.metaItem}>
-                              <User size={14} className={styles.metaIcon} />
+                              <User size={14} strokeWidth={1.5} className={styles.metaIcon} />
                               <span>Dr. {rec.doctorName.replace(/^Dr\.\s*/i, "")}</span>
                             </div>
                           )
                         )}
                         {rec.hospitalName && (
                           <div className={styles.metaItem}>
-                            <Building size={14} className={styles.metaIcon} />
+                            <Building size={14} strokeWidth={1.5} className={styles.metaIcon} />
                             <span>{rec.hospitalName}</span>
                           </div>
                         )}
@@ -323,7 +328,7 @@ export default function ClinicalRecords() {
 
                       {rec.diagnosis && (
                         <div className={styles.diagnosisBox}>
-                          <span className={styles.diagnosisLabel}>DIAGNOSIS</span>
+                          <span className={styles.diagnosisLabel}>Diagnosis</span>
                           <p className={styles.diagnosisText}>{rec.diagnosis}</p>
                         </div>
                       )}
@@ -331,7 +336,7 @@ export default function ClinicalRecords() {
                       {/* Structured Medicines Table if present */}
                       {rec.prescriptionItems && rec.prescriptionItems.length > 0 && (
                         <div className={styles.medsBox}>
-                          <h4 className={styles.medsTitle}>Rx — Prescribed Medicines</h4>
+                          <h4 className={styles.medsTitle}>Prescribed medicines</h4>
                           <div className={styles.medsGrid}>
                             {rec.prescriptionItems.map((med, idx) => (
                               <div key={med.id || idx} className={styles.medItem}>
@@ -339,7 +344,7 @@ export default function ClinicalRecords() {
                                   {idx + 1}. {med.medicineName} <span className={styles.medDosage}>{med.dosage}</span>
                                 </div>
                                 <div className={styles.medMeta}>
-                                  <span>{med.frequency}</span> • <span>{med.duration}</span>
+                                  <span>{med.frequency}</span> · <span>{med.duration}</span>
                                   {med.instructions && <span className={styles.medInstruction}> ({med.instructions})</span>}
                                 </div>
                               </div>
@@ -351,21 +356,21 @@ export default function ClinicalRecords() {
                       {/* General Prescription text if no structured items */}
                       {(!rec.prescriptionItems || rec.prescriptionItems.length === 0) && rec.prescription && (
                         <div className={styles.prescriptionTextBlock}>
-                          <h4 className={styles.medsTitle}>Prescription / Notes</h4>
+                          <h4 className={styles.medsTitle}>Prescription & notes</h4>
                           <p className={styles.prescriptionText}>{rec.prescription}</p>
                         </div>
                       )}
 
                       {rec.advice && (
                         <div className={styles.adviceBlock}>
-                          <span className={styles.subLabel}>ADVICE & RECOMMENDATIONS:</span>
+                          <span className={styles.subLabel}>Advice & recommendations</span>
                           <p className={styles.subText}>{rec.advice}</p>
                         </div>
                       )}
 
                       {rec.recommendedTests && (
                         <div className={styles.adviceBlock}>
-                          <span className={styles.subLabel}>RECOMMENDED TESTS:</span>
+                          <span className={styles.subLabel}>Recommended tests</span>
                           <p className={styles.subText}>{rec.recommendedTests}</p>
                         </div>
                       )}
@@ -374,7 +379,7 @@ export default function ClinicalRecords() {
                       {rec.attachments && rec.attachments.length > 0 && (
                         <div className={styles.attachmentsRow}>
                           <span className={styles.attachLabel}>
-                            <Paperclip size={13} /> Uploaded Documents:
+                            <Paperclip size={14} strokeWidth={1.5} /> Uploaded documents
                           </span>
                           <div className={styles.attachPills}>
                             {rec.attachments.map((att) => (
@@ -383,10 +388,10 @@ export default function ClinicalRecords() {
                                 type="button"
                                 onClick={() => handleViewAttachment(att)}
                                 className={styles.attachPill}
-                                style={{ background: "none", border: "1px solid #cbd5e1", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
                                 title="View clinical document securely"
                               >
-                                {att.fileName || "View Document"} <ExternalLink size={12} />
+                                <span>{att.fileName || "View document"}</span>
+                                <ExternalLink size={14} strokeWidth={1.5} />
                               </button>
                             ))}
                           </div>
@@ -399,7 +404,7 @@ export default function ClinicalRecords() {
                       {/* Amendment chain link — shown when this record was amended FROM another */}
                       {rec.amendedFromId && (
                         <div className={styles.amendChainBadge}>
-                          <GitBranch size={13} />
+                          <GitBranch size={14} strokeWidth={1.5} />
                           <span>Amendment — corrects prescription issued on {rec.originalDate || "a prior date"}</span>
                         </div>
                       )}
@@ -407,7 +412,7 @@ export default function ClinicalRecords() {
                       {/* Superseded badge — shown when this record has been superseded by an amendment */}
                       {rec.status === "amended" && (
                         <div className={styles.supersededBadge}>
-                          <Ban size={13} />
+                          <Ban size={14} strokeWidth={1.5} />
                           <span>Superseded — a corrected prescription has replaced this record</span>
                         </div>
                       )}
@@ -415,12 +420,11 @@ export default function ClinicalRecords() {
                       <div className={styles.cardFooterActions}>
                         {/* View Details button */}
                         <button
-                          className={styles.amendBtn}
-                          style={{ background: "#f0fdf4", color: "#166534", borderColor: "#bbf7d0" }}
+                          className={styles.viewDetailsBtn}
                           onClick={() => setSelectedRecord(rec)}
                           title="View complete prescription and clinical details"
                         >
-                          <FileText size={14} /> View Details
+                          <FileText size={14} strokeWidth={1.5} /> View details
                         </button>
 
                         {rec.prescriptionPdfUrl && (
@@ -429,9 +433,8 @@ export default function ClinicalRecords() {
                             onClick={() => handleDownloadPrescription(rec.prescriptionId || rec.id)}
                             disabled={downloadingId === (rec.prescriptionId || rec.id)}
                             className={styles.pdfDownloadBtn}
-                            style={{ cursor: "pointer", border: "none" }}
                           >
-                            <Download size={15} /> {downloadingId === (rec.prescriptionId || rec.id) ? "Downloading..." : "Download PDF"}
+                            <Download size={14} strokeWidth={1.5} /> {downloadingId === (rec.prescriptionId || rec.id) ? "Downloading..." : "Download PDF"}
                           </button>
                         )}
 
@@ -442,7 +445,7 @@ export default function ClinicalRecords() {
                             onClick={() => setAmendTarget(rec)}
                             title="Create a correction for this finalized prescription"
                           >
-                            <FilePen size={14} /> Amend
+                            <FilePen size={14} strokeWidth={1.5} /> Amend
                           </button>
                         )}
                       </div>

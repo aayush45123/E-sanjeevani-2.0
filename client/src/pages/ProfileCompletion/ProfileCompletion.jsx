@@ -4,6 +4,15 @@
 // Doctors should use DoctorProfileSetup instead
 
 import React, { useEffect, useState } from "react";
+import {
+  User,
+  Activity,
+  HeartPulse,
+  ClipboardList,
+  MapPin,
+  FilePen,
+  Check,
+} from "lucide-react";
 import { ProfileCompletionSkeleton } from "../../components/Skeletons";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import AddressInput from "../../components/AddressInput/AddressInput";
@@ -156,13 +165,23 @@ const ProfileCompletion = () => {
         <div className={styles.pageContainer}>
           <div className={styles.header}>
             <div>
-              <h1>Profile Settings</h1>
-              <p>Manage your personal information and medical history.</p>
+              <div className={styles.titleRow}>
+                <h1>Profile settings</h1>
+                <span
+                  className={`${styles.statusBadge} ${
+                    isProfileComplete ? styles.statusComplete : ""
+                  }`}
+                >
+                  <span className={styles.statusDot} />
+                  {isProfileComplete ? "Profile complete" : "Setup required"}
+                </span>
+              </div>
+              <p>Manage your personal details, physical vitals, lifestyle, and medical history</p>
             </div>
 
             {!isEditMode && (
               <button className={styles.editButton} onClick={handleEdit}>
-                Edit Profile
+                <FilePen size={14} strokeWidth={1.5} /> Edit profile
               </button>
             )}
           </div>
@@ -171,8 +190,12 @@ const ProfileCompletion = () => {
             {/* ===================================== */}
             {/* PERSONAL DETAILS */}
             {/* ===================================== */}
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>Personal Details</h2>
+            <div className={`${styles.section} ${isEditMode ? styles.sectionActive : ""}`}>
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionIndex}>01</span>
+                <User size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                <h2 className={styles.sectionTitle}>Personal details</h2>
+              </div>
               <div className={styles.formGrid}>
                 <div className={styles.inputGroup}>
                   <label>Age</label>
@@ -204,7 +227,7 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Blood Group</label>
+                  <label>Blood group</label>
                   <select
                     name="bloodGroup"
                     value={formData.bloodGroup}
@@ -226,7 +249,7 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Marital Status</label>
+                  <label>Marital status</label>
                   <select
                     name="maritalStatus"
                     value={formData.maritalStatus}
@@ -244,20 +267,22 @@ const ProfileCompletion = () => {
               </div>
             </div>
 
-            <div className={styles.divider}></div>
-
             {/* ===================================== */}
             {/* PHYSICAL VITALS */}
             {/* ===================================== */}
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>Physical Vitals</h2>
+            <div className={`${styles.section} ${isEditMode ? styles.sectionActive : ""}`}>
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionIndex}>02</span>
+                <Activity size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                <h2 className={styles.sectionTitle}>Physical vitals</h2>
+              </div>
               <div className={styles.formGrid}>
                 <div className={styles.inputGroup}>
                   <label>Height (cm)</label>
                   <input
                     type="number"
                     name="height"
-                    placeholder="E.g. 175"
+                    placeholder="175"
                     value={formData.height}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -269,7 +294,7 @@ const ProfileCompletion = () => {
                   <input
                     type="number"
                     name="weight"
-                    placeholder="E.g. 70"
+                    placeholder="70"
                     value={formData.weight}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -277,10 +302,10 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Blood Pressure</label>
+                  <label>Blood pressure</label>
                   <input
                     name="bloodPressure"
-                    placeholder="E.g. 120/80"
+                    placeholder="120/80"
                     value={formData.bloodPressure}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -289,16 +314,18 @@ const ProfileCompletion = () => {
               </div>
             </div>
 
-            <div className={styles.divider}></div>
-
             {/* ===================================== */}
             {/* LIFESTYLE */}
             {/* ===================================== */}
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>Lifestyle</h2>
+            <div className={`${styles.section} ${isEditMode ? styles.sectionActive : ""}`}>
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionIndex}>03</span>
+                <HeartPulse size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                <h2 className={styles.sectionTitle}>Lifestyle</h2>
+              </div>
               <div className={styles.formGrid}>
                 <div className={styles.inputGroup}>
-                  <label>Smoking Habit</label>
+                  <label>Smoking habit</label>
                   <select
                     name="smoking"
                     value={formData.smoking}
@@ -314,7 +341,7 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Alcohol Consumption</label>
+                  <label>Alcohol consumption</label>
                   <select
                     name="alcohol"
                     value={formData.alcohol}
@@ -330,7 +357,7 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Diet Preference</label>
+                  <label>Diet preference</label>
                   <select
                     name="diet"
                     value={formData.diet}
@@ -347,7 +374,7 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                  <label>Exercise Routine</label>
+                  <label>Exercise routine</label>
                   <select
                     name="exercise"
                     value={formData.exercise}
@@ -366,19 +393,21 @@ const ProfileCompletion = () => {
               </div>
             </div>
 
-            <div className={styles.divider}></div>
-
             {/* ===================================== */}
             {/* MEDICAL HISTORY */}
             {/* ===================================== */}
-            <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>Medical History</h2>
+            <div className={`${styles.section} ${isEditMode ? styles.sectionActive : ""}`}>
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionIndex}>04</span>
+                <ClipboardList size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                <h2 className={styles.sectionTitle}>Medical history</h2>
+              </div>
               <div className={styles.formGrid}>
                 <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
                   <label>Allergies</label>
                   <textarea
                     name="allergies"
-                    placeholder="List any allergies..."
+                    placeholder="List any known allergies"
                     value={formData.allergies}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -386,10 +415,10 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                  <label>Chronic Conditions</label>
+                  <label>Chronic conditions</label>
                   <textarea
                     name="chronicConditions"
-                    placeholder="E.g. Diabetes, Asthma..."
+                    placeholder="Diabetes, asthma, or other chronic conditions"
                     value={formData.chronicConditions}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -397,10 +426,10 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                  <label>Current Medications</label>
+                  <label>Current medications</label>
                   <textarea
                     name="currentMedications"
-                    placeholder="List current medications and dosages..."
+                    placeholder="List current medications and dosages"
                     value={formData.currentMedications}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -408,10 +437,10 @@ const ProfileCompletion = () => {
                 </div>
 
                 <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                  <label>Past Surgeries</label>
+                  <label>Past surgeries</label>
                   <textarea
                     name="pastSurgeries"
-                    placeholder="List any past surgeries..."
+                    placeholder="List any past surgeries"
                     value={formData.pastSurgeries}
                     onChange={handleChange}
                     disabled={!isEditMode}
@@ -420,13 +449,16 @@ const ProfileCompletion = () => {
               </div>
             </div>
 
-            <div className={styles.divider}></div>
-
             {/* ===================================== */}
             {/* ADDRESS INFORMATION */}
             {/* ===================================== */}
             {isEditMode && (
-              <>
+              <div className={`${styles.section} ${styles.sectionActive}`}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.sectionIndex}>05</span>
+                  <MapPin size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+                  <h2 className={styles.sectionTitle}>Residential address</h2>
+                </div>
                 <AddressInput
                   label="Patient Address"
                   address={formData.patientAddress}
@@ -435,38 +467,37 @@ const ProfileCompletion = () => {
                   showGeolocation={true}
                   required={false}
                 />
-                <div className={styles.divider}></div>
-              </>
+              </div>
             )}
 
             {/* ===================================== */}
             {/* ACTIONS */}
             {/* ===================================== */}
             {isEditMode && (
-              <>
-                <div className={styles.divider}></div>
-                <div className={styles.submitRow}>
-                  <button
-                    type="button"
-                    className={styles.cancelButton}
-                    onClick={() => setIsEditMode(false)}
-                    disabled={saving}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className={styles.saveButton}
-                    disabled={saving}
-                  >
-                    {saving ? (
-                      <span className={styles.buttonSpinner}></span>
-                    ) : (
-                      "Save Profile"
-                    )}
-                  </button>
-                </div>
-              </>
+              <div className={styles.submitRow}>
+                <button
+                  type="button"
+                  className={styles.cancelButton}
+                  onClick={() => setIsEditMode(false)}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={styles.saveButton}
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <span className={styles.buttonSpinner}></span>
+                  ) : (
+                    <>
+                      <Check size={16} strokeWidth={1.5} />
+                      <span>Save profile</span>
+                    </>
+                  )}
+                </button>
+              </div>
             )}
           </form>
         </div>

@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from "react";
 import {
-  FiHelpCircle,
-  FiVideo,
-  FiCalendar,
-  FiFileText,
-  FiShield,
-  FiChevronDown,
-  FiChevronUp,
-  FiMail,
-  FiPhoneCall,
-  FiZap,
-} from "react-icons/fi";
+  Video,
+  Calendar,
+  FileText,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  Mail,
+} from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import styles from "./DoctorHelp.module.css";
 import { authApi } from "../../utils/api";
@@ -80,107 +77,102 @@ export default function DoctorHelp({ isProfileIncomplete = false }) {
       />
 
       <main className={styles.mainContent}>
-        <div className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>Doctor Help Center & Guide</h1>
-          <p className={styles.pageSubtitle}>
-            Find guides, FAQs, and assistance for managing your practice on eSanjeevani 2.0.
-          </p>
-        </div>
-
-        {/* Quick Feature Cards */}
-        <div className={styles.quickCardsGrid}>
-          <div className={styles.card}>
-            <div
-              className={styles.iconWrapper}
-              style={{ background: "#eff6ff", color: "#2563eb" }}
-            >
-              <FiCalendar size={22} />
-            </div>
-            <h3 className={styles.cardTitle}>Schedule Management</h3>
-            <p className={styles.cardDescription}>
-              Easily configure working days, set slot durations, and manage recurring weekly availability.
+        <div className={styles.pageContainer}>
+          <div className={styles.pageHeader}>
+            <h1 className={styles.pageTitle}>Doctor help center &amp; guide</h1>
+            <p className={styles.pageSubtitle}>
+              Find guides, FAQs, and assistance for managing your practice on eSanjeevani 2.0.
             </p>
           </div>
 
-          <div className={styles.card}>
-            <div
-              className={styles.iconWrapper}
-              style={{ background: "#f0fdf4", color: "#059669" }}
-            >
-              <FiVideo size={22} />
+          {/* Quick Feature Cards */}
+          <div className={styles.quickCardsGrid}>
+            <div className={`${styles.card} ${styles.cardAccent}`}>
+              <div className={`${styles.iconWrapper} ${styles.iconWrapperAccent}`}>
+                <Calendar size={20} strokeWidth={1.5} />
+              </div>
+              <h3 className={styles.cardTitle}>Schedule management</h3>
+              <p className={styles.cardDescription}>
+                Easily configure working days, set slot durations, and manage recurring weekly availability.
+              </p>
             </div>
-            <h3 className={styles.cardTitle}>Tele-Consultations</h3>
-            <p className={styles.cardDescription}>
-              High-definition video & audio consultations equipped with real-time symptom triage notes.
-            </p>
+
+            <div className={styles.card}>
+              <div className={styles.iconWrapper}>
+                <Video size={20} strokeWidth={1.5} />
+              </div>
+              <h3 className={styles.cardTitle}>Tele-consultations</h3>
+              <p className={styles.cardDescription}>
+                High-definition video &amp; audio consultations equipped with real-time symptom triage notes.
+              </p>
+            </div>
+
+            <div className={styles.card}>
+              <div className={styles.iconWrapper}>
+                <FileText size={20} strokeWidth={1.5} />
+              </div>
+              <h3 className={styles.cardTitle}>Digital prescriptions</h3>
+              <p className={styles.cardDescription}>
+                Generate signed PDF prescriptions with auto-filled medicine dosages and clinical advice.
+              </p>
+            </div>
+
+            <div className={styles.card}>
+              <div className={styles.iconWrapper}>
+                <Zap size={20} strokeWidth={1.5} />
+              </div>
+              <h3 className={styles.cardTitle}>AI triage assistance</h3>
+              <p className={styles.cardDescription}>
+                Intelligent patient symptom analysis to categorize cases into urgency levels.
+              </p>
+            </div>
           </div>
 
-          <div className={styles.card}>
-            <div
-              className={styles.iconWrapper}
-              style={{ background: "#f5f3ff", color: "#7c3aed" }}
-            >
-              <FiFileText size={22} />
-            </div>
-            <h3 className={styles.cardTitle}>Digital Prescriptions</h3>
-            <p className={styles.cardDescription}>
-              Generate signed PDF prescriptions with auto-filled medicine dosages and clinical advice.
-            </p>
-          </div>
-
-          <div className={styles.card}>
-            <div
-              className={styles.iconWrapper}
-              style={{ background: "#fffbeb", color: "#d97706" }}
-            >
-              <FiZap size={22} />
-            </div>
-            <h3 className={styles.cardTitle}>AI Triage Assistance</h3>
-            <p className={styles.cardDescription}>
-              Intelligent patient symptom analysis to categorize cases into urgency levels.
-            </p>
-          </div>
-        </div>
-
-        {/* FAQs */}
-        <div className={styles.faqSection}>
-          <h2 className={styles.sectionTitle}>Frequently Asked Questions</h2>
-          <div className={styles.faqList}>
-            {faqs.map((faq) => {
-              const isOpen = openFaq === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className={`${styles.faqItem} ${isOpen ? styles.faqItemOpen : ""}`}
-                >
-                  <button
-                    className={styles.faqHeader}
-                    onClick={() => toggleFaq(faq.id)}
+          {/* FAQs */}
+          <div className={styles.faqSection}>
+            <h2 className={styles.sectionTitle}>Frequently asked questions</h2>
+            <div className={styles.faqList}>
+              {faqs.map((faq) => {
+                const isOpen = openFaq === faq.id;
+                return (
+                  <div
+                    key={faq.id}
+                    className={`${styles.faqItem} ${isOpen ? styles.faqItemOpen : ""}`}
                   >
-                    <span>{faq.question}</span>
-                    {isOpen ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
-                  </button>
-                  {isOpen && <div className={styles.faqBody}>{faq.answer}</div>}
-                </div>
-              );
-            })}
+                    <button
+                      className={styles.faqHeader}
+                      onClick={() => toggleFaq(faq.id)}
+                    >
+                      <span>{faq.question}</span>
+                      {isOpen ? (
+                        <ChevronUp size={16} strokeWidth={1.5} className={styles.faqChevron} />
+                      ) : (
+                        <ChevronDown size={16} strokeWidth={1.5} className={styles.faqChevron} />
+                      )}
+                    </button>
+                    {isOpen && <div className={styles.faqBody}>{faq.answer}</div>}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* Support Contact Banner */}
-        <div className={styles.supportBanner}>
-          <div className={styles.supportInfo}>
-            <h3>Need technical or medical support?</h3>
-            <p>
-              Our dedicated eSanjeevani support team is available 24/7 to assist with platform operations.
-            </p>
+          {/* Support Contact Banner */}
+          <div className={styles.supportBanner}>
+            <div className={styles.supportInfo}>
+              <h3>Need technical or medical support?</h3>
+              <p>
+                Our dedicated eSanjeevani support team is available 24/7 to assist with platform operations.
+              </p>
+            </div>
+            <button
+              className={styles.contactBtn}
+              onClick={() => window.open("mailto:support@esanjeevani.gov.in")}
+            >
+              <Mail size={15} strokeWidth={1.5} />
+              <span>Contact support</span>
+            </button>
           </div>
-          <button
-            className={styles.contactBtn}
-            onClick={() => window.open("mailto:support@esanjeevani.gov.in")}
-          >
-            Contact Support
-          </button>
         </div>
       </main>
     </div>

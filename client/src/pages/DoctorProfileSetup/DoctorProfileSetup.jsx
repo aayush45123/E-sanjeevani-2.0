@@ -2,7 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiEdit2, FiCheck } from "react-icons/fi";
+import {
+  Edit2,
+  Check,
+  User,
+  Briefcase,
+  Clock,
+  MapPin,
+  Calendar,
+  Plus,
+  X,
+  ArrowRight,
+} from "lucide-react";
 import { DoctorProfileSetupSkeleton } from "../../components/Skeletons";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import AddressInput from "../../components/AddressInput/AddressInput";
@@ -277,14 +288,14 @@ export default function DoctorProfileSetup({ isProfileIncomplete = true }) {
             <div className={styles.headerTop}>
               <h1 className={styles.title}>
                 {showAvailabilitySection
-                  ? "Set Availability Hours"
-                  : "Complete Your Profile"}
+                  ? "Set availability hours"
+                  : "Complete your profile"}
               </h1>
 
               {isProfileComplete && !showAvailabilitySection && (
                 <div className={styles.completeBadge}>
-                  <FiCheck size={16} />
-                  <span>Profile Complete</span>
+                  <Check size={14} strokeWidth={1.5} />
+                  <span>Profile complete</span>
                 </div>
               )}
             </div>
@@ -337,17 +348,26 @@ export default function DoctorProfileSetup({ isProfileIncomplete = true }) {
 
 function ViewMode({ formData, onEdit }) {
   return (
-    <div className={styles.viewMode}>
-      <button className={styles.editBtn} onClick={onEdit}>
-        <FiEdit2 size={16} />
-        Edit Profile
-      </button>
+    <div className={`${styles.viewMode} ${styles.section} ${styles.sectionActive}`}>
+      <div className={styles.viewModeHeader}>
+        <div className={styles.sectionHeaderLeft}>
+          <span className={styles.sectionIndex}>01</span>
+          <User size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+          <h2 className={styles.sectionTitle}>Professional profile summary</h2>
+        </div>
+        <button className={styles.editBtn} onClick={onEdit}>
+          <Edit2 size={14} strokeWidth={1.5} />
+          Edit profile
+        </button>
+      </div>
 
       <div className={styles.grid}>
         {Object.entries(formData).map(([key, value]) => (
           <div key={key} className={styles.formGroup}>
             <label>{key}</label>
-            <p>{Array.isArray(value) ? value.join(", ") : value || "-"}</p>
+            <p className={styles.viewValue}>
+              {Array.isArray(value) ? value.join(", ") : value || "-"}
+            </p>
           </div>
         ))}
       </div>
@@ -371,217 +391,231 @@ function EditForm({
 }) {
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
-      <div className={styles.grid}>
-        <Input
-          label="Phone Number"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          required
-        />
-
-        <Select
-          label="Gender"
-          name="gender"
-          value={formData.gender}
-          onChange={handleChange}
-          options={["male", "female", "other"]}
-          required
-        />
-
-        <Input
-          label="Date of Birth"
-          name="dateOfBirth"
-          type="date"
-          value={formData.dateOfBirth}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Specialization"
-          name="specialization"
-          value={formData.specialization}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Super Specialization"
-          name="superSpecialization"
-          value={formData.superSpecialization}
-          onChange={handleChange}
-        />
-
-        <Input
-          label="Qualification"
-          name="qualification"
-          value={formData.qualification}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Medical Registration Number"
-          name="medicalRegistrationNumber"
-          value={formData.medicalRegistrationNumber}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Experience (years)"
-          name="experience"
-          type="number"
-          value={formData.experience}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Hospital Name"
-          name="hospitalName"
-          value={formData.hospitalName}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Consultation Fee"
-          name="consultationFee"
-          type="number"
-          value={formData.consultationFee}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="Languages Spoken"
-          name="languagesSpoken"
-          value={formData.languagesSpoken}
-          onChange={handleChange}
-          placeholder="e.g., English, Hindi, Bengali"
-        />
-
-        <Input
-          label="About Doctor"
-          name="aboutDoctor"
-          value={formData.aboutDoctor}
-          onChange={handleChange}
-          placeholder="Brief description"
-        />
-
-        <Input
-          label="Short Bio"
-          name="shortBio"
-          value={formData.shortBio}
-          onChange={handleChange}
-        />
-
-        <Input
-          label="Start Time"
-          name="startTime"
-          type="time"
-          value={formData.startTime}
-          onChange={handleChange}
-          required
-        />
-
-        <Input
-          label="End Time"
-          name="endTime"
-          type="time"
-          value={formData.endTime}
-          onChange={handleChange}
-          required
-        />
-      </div>
-
-      <div className={styles.checkboxGroup}>
-        <label>Working Days</label>
-        <div className={styles.checkboxList}>
-          {workingDayOptions.map((day) => (
-            <label key={day} className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={formData.workingDays.includes(day)}
-                onChange={() => handleCheckboxChange("workingDays", day)}
-              />
-              {day}
-            </label>
-          ))}
+      {/* SECTION 01: PERSONAL DETAILS */}
+      <section className={`${styles.section} ${styles.sectionActive}`}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionIndex}>01</span>
+          <User size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+          <h2 className={styles.sectionTitle}>Personal details</h2>
         </div>
-      </div>
 
-      <div className={styles.checkboxGroup}>
-        <label>Consultation Modes</label>
-        <div className={styles.checkboxList}>
-          {modeOptions.map((mode) => (
-            <label key={mode} className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={formData.consultationModes.includes(mode)}
-                onChange={() => handleCheckboxChange("consultationModes", mode)}
-              />
-              {mode.charAt(0).toUpperCase() + mode.slice(1)}
-            </label>
-          ))}
+        <div className={styles.grid}>
+          <Input
+            label="Phone number"
+            name="phone"
+            value={formData.phone}
+            onChange={handleChange}
+            required
+          />
+
+          <Select
+            label="Gender"
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            options={["male", "female", "other"]}
+            required
+          />
+
+          <Input
+            label="Date of birth"
+            name="dateOfBirth"
+            type="date"
+            value={formData.dateOfBirth}
+            onChange={handleChange}
+            required
+          />
         </div>
-      </div>
+      </section>
 
-      {/* ===================================== */}
-      {/* CLINIC INFORMATION */}
-      {/* ===================================== */}
-      <div className={styles.sectionDivider}></div>
+      {/* SECTION 02: PROFESSIONAL CREDENTIALS */}
+      <section className={`${styles.section} ${styles.sectionActive}`}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionIndex}>02</span>
+          <Briefcase size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+          <h2 className={styles.sectionTitle}>Professional credentials</h2>
+        </div>
 
-      <div style={{ marginBottom: "24px" }}>
-        <h3
-          style={{
-            fontSize: "16px",
-            fontWeight: "600",
-            color: "#1f2937",
-            marginBottom: "12px",
-          }}
-        >
-          Clinic Location (Optional but Recommended)
-        </h3>
-        <p
-          style={{
-            fontSize: "14px",
-            color: "#6b7280",
-            marginBottom: "16px",
-            lineHeight: "1.5",
-          }}
-        >
-          Help patients find you! When you enable clinic location, your
-          profile will appear in location-based searches. Patients can filter
-          doctors by proximity to find nearby medical professionals.
+        <div className={styles.grid}>
+          <Input
+            label="Specialization"
+            name="specialization"
+            value={formData.specialization}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Super specialization"
+            name="superSpecialization"
+            value={formData.superSpecialization}
+            onChange={handleChange}
+          />
+
+          <Input
+            label="Qualification"
+            name="qualification"
+            value={formData.qualification}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Medical registration number"
+            name="medicalRegistrationNumber"
+            value={formData.medicalRegistrationNumber}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Experience (years)"
+            name="experience"
+            type="number"
+            value={formData.experience}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Hospital name"
+            name="hospitalName"
+            value={formData.hospitalName}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Consultation fee (₹)"
+            name="consultationFee"
+            type="number"
+            value={formData.consultationFee}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="Languages spoken"
+            name="languagesSpoken"
+            value={formData.languagesSpoken}
+            onChange={handleChange}
+            placeholder="e.g., English, Hindi, Bengali"
+          />
+
+          <Input
+            label="Short bio"
+            name="shortBio"
+            value={formData.shortBio}
+            onChange={handleChange}
+          />
+
+          <Input
+            label="About doctor"
+            name="aboutDoctor"
+            value={formData.aboutDoctor}
+            onChange={handleChange}
+            placeholder="Brief clinical background description"
+          />
+        </div>
+      </section>
+
+      {/* SECTION 03: WORKING HOURS & MODES */}
+      <section className={`${styles.section} ${styles.sectionActive}`}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionIndex}>03</span>
+          <Clock size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+          <h2 className={styles.sectionTitle}>Working hours &amp; consultation modes</h2>
+        </div>
+
+        <div className={styles.grid}>
+          <Input
+            label="Start time"
+            name="startTime"
+            type="time"
+            value={formData.startTime}
+            onChange={handleChange}
+            required
+          />
+
+          <Input
+            label="End time"
+            name="endTime"
+            type="time"
+            value={formData.endTime}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <div className={styles.checkboxGroup}>
+          <label className={styles.groupLabel}>Working days</label>
+          <div className={styles.checkboxList}>
+            {workingDayOptions.map((day) => (
+              <label key={day} className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.workingDays.includes(day)}
+                  onChange={() => handleCheckboxChange("workingDays", day)}
+                />
+                <span>{day}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.checkboxGroup}>
+          <label className={styles.groupLabel}>Consultation modes</label>
+          <div className={styles.checkboxList}>
+            {modeOptions.map((mode) => (
+              <label key={mode} className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={formData.consultationModes.includes(mode)}
+                  onChange={() => handleCheckboxChange("consultationModes", mode)}
+                />
+                <span>{mode.charAt(0).toUpperCase() + mode.slice(1)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 04: CLINIC LOCATION */}
+      <section className={`${styles.section} ${formData.hasClinic ? styles.sectionActive : ""}`}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionIndex}>04</span>
+          <MapPin size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+          <h2 className={styles.sectionTitle}>Clinic location (optional)</h2>
+        </div>
+
+        <p className={styles.clinicDescription}>
+          Add your clinic location so your profile appears in location-based searches and patients nearby can find you.
         </p>
-      </div>
 
-      <div className={styles.clinicSection}>
-        <label className={styles.clinicCheckboxLabel}>
-          <input
-            type="checkbox"
-            checked={formData.hasClinic}
-            onChange={handleHasClinicToggle}
-          />
-          <span>I have a clinic with a physical address</span>
-        </label>
-      </div>
-
-      {formData.hasClinic && (
-        <div style={{ marginTop: "24px" }}>
-          <AddressInput
-            label="Clinic Address"
-            address={formData.clinicAddress}
-            coordinates={formData.clinicCoordinates}
-            onChange={handleClinicAddressChange}
-            showGeolocation={true}
-            required={false}
-          />
+        <div className={styles.clinicSection}>
+          <label className={styles.clinicCheckboxLabel}>
+            <input
+              type="checkbox"
+              checked={formData.hasClinic}
+              onChange={handleHasClinicToggle}
+            />
+            <span>I have a clinic with a physical address</span>
+          </label>
         </div>
-      )}
+
+        {formData.hasClinic && (
+          <div className={styles.clinicAddressWrapper}>
+            <AddressInput
+              label="Clinic address"
+              address={formData.clinicAddress}
+              coordinates={formData.clinicCoordinates}
+              onChange={handleClinicAddressChange}
+              showGeolocation={true}
+              required={false}
+            />
+          </div>
+        )}
+      </section>
 
       <div className={styles.buttonGroup}>
         {isProfileComplete && (
@@ -591,7 +625,14 @@ function EditForm({
         )}
 
         <button type="submit" className={styles.submitBtn} disabled={loading}>
-          {loading ? "Saving..." : "Continue to Availability →"}
+          {loading ? (
+            "Saving..."
+          ) : (
+            <>
+              <span>Continue to availability</span>
+              <ArrowRight size={15} strokeWidth={1.5} />
+            </>
+          )}
         </button>
       </div>
     </form>
@@ -676,64 +717,74 @@ function AvailabilitySection({
       </div>
 
       <form onSubmit={onSubmit} className={styles.form}>
-        <div className={styles.formGroup}>
-          <label>Select Date *</label>
-          <input
-            type="date"
-            value={availabilityForm.availableDate}
-            onChange={(e) =>
-              setAvailabilityForm((prev) => ({
-                ...prev,
-                availableDate: e.target.value,
-              }))
-            }
-            required
-          />
-        </div>
+        <section className={`${styles.section} ${styles.sectionActive}`}>
+          <div className={styles.sectionHeader}>
+            <span className={styles.sectionIndex}>01</span>
+            <Calendar size={16} strokeWidth={1.5} className={styles.sectionIcon} />
+            <h2 className={styles.sectionTitle}>Initial availability schedule</h2>
+          </div>
 
-        <div className={styles.slotsContainer}>
-          <label>Time Slots (30-minute intervals)</label>
-          {availabilityForm.slots.map((slot, index) => (
-            <div key={index} className={styles.slotRow}>
-              <input
-                type="time"
-                value={slot.startTime}
-                onChange={(e) =>
-                  handleSlotChange(index, "startTime", e.target.value)
-                }
-                placeholder="Start Time"
-                required
-              />
-              <span className={styles.separator}>-</span>
-              <input
-                type="time"
-                value={slot.endTime}
-                onChange={(e) =>
-                  handleSlotChange(index, "endTime", e.target.value)
-                }
-                placeholder="End Time"
-                required
-              />
-              {availabilityForm.slots.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveSlot(index)}
-                  className={styles.removeSlotBtn}
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-          ))}
+          <div className={styles.formGroup}>
+            <label>Select date *</label>
+            <input
+              type="date"
+              value={availabilityForm.availableDate}
+              onChange={(e) =>
+                setAvailabilityForm((prev) => ({
+                  ...prev,
+                  availableDate: e.target.value,
+                }))
+              }
+              required
+            />
+          </div>
 
-          <button
-            type="button"
-            onClick={handleAddSlot}
-            className={styles.addSlotBtn}
-          >
-            + Add Another Slot
-          </button>
-        </div>
+          <div className={styles.slotsContainer}>
+            <label className={styles.groupLabel}>Time slots (30-minute intervals)</label>
+            {availabilityForm.slots.map((slot, index) => (
+              <div key={index} className={styles.slotRow}>
+                <input
+                  type="time"
+                  value={slot.startTime}
+                  onChange={(e) =>
+                    handleSlotChange(index, "startTime", e.target.value)
+                  }
+                  placeholder="Start time"
+                  required
+                />
+                <span className={styles.separator}>–</span>
+                <input
+                  type="time"
+                  value={slot.endTime}
+                  onChange={(e) =>
+                    handleSlotChange(index, "endTime", e.target.value)
+                  }
+                  placeholder="End time"
+                  required
+                />
+                {availabilityForm.slots.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSlot(index)}
+                    className={styles.removeSlotBtn}
+                    title="Remove slot"
+                  >
+                    <X size={15} strokeWidth={1.5} />
+                  </button>
+                )}
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={handleAddSlot}
+              className={styles.addSlotBtn}
+            >
+              <Plus size={15} strokeWidth={1.5} />
+              <span>Add another slot</span>
+            </button>
+          </div>
+        </section>
 
         <div className={styles.buttonGroup}>
           <button
@@ -741,11 +792,11 @@ function AvailabilitySection({
             onClick={handleSkipAvailability}
             className={styles.skipBtn}
           >
-            Skip & Continue
+            Skip &amp; continue
           </button>
 
           <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? "Saving..." : "Save & Complete Setup"}
+            {loading ? "Saving..." : "Save & complete setup"}
           </button>
         </div>
       </form>

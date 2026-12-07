@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./TriageHistory.module.css";
 import { apiClient } from "../../utils/api";
-import { PanelRightClose, PanelRightOpen, History, Trash2 } from "lucide-react";
+import { PanelRightClose, PanelRightOpen, History, Trash2, Check } from "lucide-react";
 import toast from "react-hot-toast";
 
 const TriageHistory = ({
@@ -68,18 +68,18 @@ const TriageHistory = ({
   };
 
   const getUrgencyColor = (score) => {
-    if (score >= 8) return "#d32f2f"; // red
-    if (score >= 6) return "#f57c00"; // orange
-    if (score >= 4) return "#fbc02d"; // yellow
-    return "#388e3c"; // green
+    if (score >= 8) return "#dc2626"; // critical
+    if (score >= 6) return "#b45309"; // high
+    if (score >= 4) return "#0d7473"; // moderate
+    return "#475569"; // low
   };
 
   const getUrgencyLabel = (level) => {
     const labels = {
-      critical: "CRITICAL",
-      high: "HIGH",
-      moderate: "MODERATE",
-      low: "LOW",
+      critical: "Critical",
+      high: "High",
+      moderate: "Moderate",
+      low: "Low",
     };
     return labels[level] || level;
   };
@@ -118,10 +118,10 @@ const TriageHistory = ({
           onClick={onToggleMinimize}
           title="Expand Triage History"
         >
-          <PanelRightOpen size={18} />
+          <PanelRightOpen size={16} strokeWidth={1.5} />
         </button>
         <div className={styles.minimizedBadge} title={`${triageHistory.length} Sessions`}>
-          <History size={16} />
+          <History size={16} strokeWidth={1.5} />
           <span className={styles.minimizedCount}>{triageHistory.length}</span>
         </div>
       </div>
@@ -139,8 +139,8 @@ const TriageHistory = ({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <h3>Triage History</h3>
+        <div className={styles.headerLeft}>
+          <h3>Triage history</h3>
           <span className={styles.count}>{triageHistory.length}</span>
         </div>
         {onToggleMinimize && (
@@ -149,7 +149,7 @@ const TriageHistory = ({
             onClick={onToggleMinimize}
             title="Minimize Triage History"
           >
-            <PanelRightClose size={18} />
+            <PanelRightClose size={16} strokeWidth={1.5} />
           </button>
         )}
       </div>
@@ -193,16 +193,8 @@ const TriageHistory = ({
                     className={styles.deleteBtn}
                     onClick={(e) => handleDeleteSession(e, sessionId)}
                     title="Delete Conversation"
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "#94a3b8",
-                      cursor: "pointer",
-                      padding: "4px",
-                      marginLeft: "auto",
-                    }}
                   >
-                    ✕
+                    <Trash2 size={14} strokeWidth={1.5} />
                   </button>
                 </div>
 
@@ -221,7 +213,8 @@ const TriageHistory = ({
 
                   {triage.status === "assigned_doctor" && (
                     <div className={styles.badge}>
-                      <small>✓ Doctor Assigned</small>
+                      <Check size={14} strokeWidth={1.5} />
+                      <span>Doctor assigned</span>
                     </div>
                   )}
                 </div>
@@ -238,7 +231,7 @@ const TriageHistory = ({
       )}
 
       <div className={styles.footer}>
-        <small>Tip: Click on any assessment to view full conversation history</small>
+        <small>Select an assessment to load its thread</small>
       </div>
     </div>
   );

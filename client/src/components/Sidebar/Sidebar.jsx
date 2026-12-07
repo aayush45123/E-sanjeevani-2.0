@@ -1,23 +1,23 @@
 // Sidebar.jsx — Patient sidebar with mobile hamburger drawer
 import React, { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import { performLogout } from "../../utils/auth";
-import { Menu, X } from "lucide-react";
-
 import {
+  Menu,
+  X,
   LayoutDashboard,
   Calendar,
   FileText,
   User,
   Stethoscope,
   LogOut,
-  Settings,
   HelpCircle,
   ClipboardList,
   Users,
   BarChart3,
   Sparkles,
+  ChevronRight,
 } from "lucide-react";
 
 const Sidebar = () => {
@@ -75,24 +75,24 @@ const Sidebar = () => {
   };
 
   const patientMenu = [
-    { label: "Dashboard",        icon: <LayoutDashboard size={15} />, path: "/dashboard" },
-    { label: "Find Doctors",     icon: <Stethoscope size={15} />,     path: "/available-doctors" },
-    { label: "Consultations",    icon: <Calendar size={15} />,        path: "/consultations" },
-    { label: "Clinical Records", icon: <FileText size={15} />,        path: "/clinical-records" },
-    { label: "AI Symptom Check", icon: <Sparkles size={15} />,        path: "/dashboard" },
+    { label: "Dashboard",        icon: <LayoutDashboard size={16} strokeWidth={1.5} />, path: "/dashboard" },
+    { label: "Find doctors",     icon: <Stethoscope size={16} strokeWidth={1.5} />,     path: "/available-doctors" },
+    { label: "Consultations",    icon: <Calendar size={16} strokeWidth={1.5} />,        path: "/consultations" },
+    { label: "Clinical records", icon: <FileText size={16} strokeWidth={1.5} />,        path: "/clinical-records" },
+    { label: "AI symptom check", icon: <Sparkles size={16} strokeWidth={1.5} />,        path: "/dashboard" },
   ];
 
   const doctorMenu = [
-    { label: "Dashboard",        icon: <LayoutDashboard size={15} />, path: "/dashboard" },
-    { label: "My Patients",      icon: <Users size={15} />,           path: "/doctor-dashboard/patients" },
-    { label: "Schedule",         icon: <Calendar size={15} />,        path: "/doctor-dashboard/schedule" },
-    { label: "Clinical Records", icon: <ClipboardList size={15} />,   path: "/clinical-records" },
-    { label: "Analytics",        icon: <BarChart3 size={15} />,       path: "/doctor-dashboard/analytics" },
+    { label: "Dashboard",        icon: <LayoutDashboard size={16} strokeWidth={1.5} />, path: "/dashboard" },
+    { label: "My patients",      icon: <Users size={16} strokeWidth={1.5} />,           path: "/doctor-dashboard/patients" },
+    { label: "Schedule",         icon: <Calendar size={16} strokeWidth={1.5} />,        path: "/doctor-dashboard/schedule" },
+    { label: "Clinical records", icon: <ClipboardList size={16} strokeWidth={1.5} />,   path: "/clinical-records" },
+    { label: "Analytics",        icon: <BarChart3 size={16} strokeWidth={1.5} />,       path: "/doctor-dashboard/analytics" },
   ];
 
   const supportMenu = [
-    { label: "Health Profile", icon: <User size={15} />, path: user.role === "doctor" ? "/doctor-profile-edit" : "/profile-setup" },
-    { label: "Help Center",    icon: <HelpCircle size={15} />, path: user.role === "doctor" ? "/doctor-dashboard/help" : "/dashboard" },
+    { label: "Health profile", icon: <User size={16} strokeWidth={1.5} />, path: user.role === "doctor" ? "/doctor-profile-edit" : "/profile-setup" },
+    { label: "Help center",    icon: <HelpCircle size={16} strokeWidth={1.5} />, path: user.role === "doctor" ? "/doctor-dashboard/help" : "/dashboard" },
   ];
 
   const activeMenu = user.role === "doctor" ? doctorMenu : patientMenu;
@@ -116,7 +116,7 @@ const Sidebar = () => {
         onClick={() => setIsOpen((o) => !o)}
         aria-label={isOpen ? "Close menu" : "Open menu"}
       >
-        {isOpen ? <X size={18} /> : <Menu size={18} />}
+        {isOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
       </button>
 
       {/* Backdrop */}
@@ -130,16 +130,16 @@ const Sidebar = () => {
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
         {/* Header */}
         <div className={styles.header}>
-          <button className={styles.logoBtn} onClick={() => navigate("/dashboard")}>
+          <Link to="/" className={styles.logoBtn} aria-label="eSanjeevani home">
             <img
               src="/logo-svg.svg"
-              alt="eSanjeevani"
+              alt="eSanjeevani Logo"
               className={styles.logoImg}
-              width="22"
-              height="22"
+              width="24"
+              height="24"
             />
             <span className={styles.logoText}>eSanjeevani</span>
-          </button>
+          </Link>
         </div>
 
         {/* Nav */}
@@ -165,12 +165,10 @@ const Sidebar = () => {
               <div className={styles.profileName}>{user.name || "User"}</div>
               <div className={styles.profileRole}>{user.role === "doctor" ? "Doctor" : "Patient"}</div>
             </div>
-            <svg className={styles.profileChevron} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 18l6-6-6-6"/>
-            </svg>
+            <ChevronRight size={14} strokeWidth={1.5} className={styles.profileChevron} />
           </div>
           <button className={styles.logoutBtn} onClick={handleLogout}>
-            <LogOut size={15} />
+            <LogOut size={16} strokeWidth={1.5} />
             Sign out
           </button>
         </div>

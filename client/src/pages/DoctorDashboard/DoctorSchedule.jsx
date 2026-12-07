@@ -1,24 +1,22 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FiLoader,
-  FiCalendar,
-  FiClock,
-  FiCheckCircle,
-  FiX,
-  FiUser,
-  FiPhone,
-  FiVideo,
-  FiChevronLeft,
-  FiChevronRight,
-  FiTrendingUp,
-  FiAlertCircle,
-  FiPlus,
-  FiTrash2,
-  FiRepeat,
-  FiGrid,
-  FiSettings,
-} from "react-icons/fi";
+  Loader2,
+  Calendar,
+  Clock,
+  X,
+  User,
+  Phone,
+  Video,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+  Repeat,
+  LayoutGrid,
+  Settings,
+  Zap,
+} from "lucide-react";
 import DoctorSidebar from "../../components/DoctorSidebar/DoctorSidebar";
 import { DoctorScheduleSkeleton } from "../../components/Skeletons";
 import {
@@ -267,11 +265,11 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
   const getConsultationIcon = (type) => {
     switch (type) {
       case "video":
-        return <FiVideo className={styles.videoIcon} />;
+        return <Video size={14} strokeWidth={1.5} className={styles.videoIcon} />;
       case "call":
-        return <FiPhone className={styles.callIcon} />;
+        return <Phone size={14} strokeWidth={1.5} className={styles.callIcon} />;
       default:
-        return <FiUser />;
+        return <User size={14} strokeWidth={1.5} />;
     }
   };
 
@@ -477,7 +475,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                 className={styles.addSlotsBtn}
                 onClick={() => handleOpenAddModal(selectedDateObj)}
               >
-                <FiPlus size={16} /> Add / Edit Slots
+                <Plus size={16} strokeWidth={1.5} /> Add / Edit slots
               </button>
               <button
                 className={styles.manageScheduleBtn}
@@ -486,7 +484,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                   setIsEditModalOpen(true);
                 }}
               >
-                <FiRepeat size={15} /> Recurring Engine
+                <Repeat size={15} strokeWidth={1.5} /> Recurring engine
               </button>
             </div>
           </div>
@@ -496,7 +494,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
         <div className={styles.ghostStatsContainer}>
           <div className={styles.ghostStat}>
             <span className={styles.ghostValue}>{analytics.totalSlots}</span>
-            <span className={styles.ghostLabel}>Total Slots</span>
+            <span className={styles.ghostLabel}>Total slots</span>
           </div>
           <div className={styles.ghostStat}>
             <span className={styles.ghostValue}>{analytics.bookedSlots}</span>
@@ -504,7 +502,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
           </div>
           <div className={styles.ghostStat}>
             <span className={styles.ghostValue}>{analytics.freeSlots}</span>
-            <span className={styles.ghostLabel}>Available Free</span>
+            <span className={styles.ghostLabel}>Available free</span>
           </div>
           <div className={styles.ghostStat}>
             <span className={styles.ghostValue}>
@@ -531,7 +529,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
               )
             }
           >
-            <FiChevronLeft size={22} />
+            <ChevronLeft size={20} strokeWidth={1.5} />
           </button>
 
           <div className={styles.daysWrapper}>
@@ -583,7 +581,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
               )
             }
           >
-            <FiChevronRight size={22} />
+            <ChevronRight size={20} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -608,7 +606,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                 className={styles.quickAddSlotBtn}
                 onClick={() => handleOpenAddModal(selectedDateObj)}
               >
-                <FiPlus size={15} /> Add Slots for this Day
+                <Plus size={15} strokeWidth={1.5} /> Add slots for this day
               </button>
             </div>
           </div>
@@ -639,7 +637,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                   <div key={slot._id || slot.id || idx} className={styles.timelineRow}>
                     {/* Left: Time */}
                     <div className={styles.timeCol}>
-                      <FiClock size={14} className={styles.clockIcon} />
+                      <Clock size={14} strokeWidth={1.5} className={styles.clockIcon} />
                       {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
                     </div>
 
@@ -657,14 +655,14 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                                 ? consultation.consultationType.charAt(0).toUpperCase() +
                                   consultation.consultationType.slice(1)
                                 : "Video"}{" "}
-                              Consultation
+                              consultation
                             </p>
                           </>
                         ) : (
-                          <span className={styles.bookedText}>Booked Consultation</span>
+                          <span className={styles.bookedText}>Booked consultation</span>
                         )
                       ) : slotExpired ? (
-                        <span className={styles.expiredText}>Expired Slot</span>
+                        <span className={styles.expiredText}>Expired slot</span>
                       ) : (
                         <span className={styles.freeText}>
                           Available for patient booking
@@ -707,7 +705,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                           onClick={() => handleDeleteSlot(slot.id || slot._id)}
                           title="Remove this slot"
                         >
-                          <FiTrash2 size={14} />
+                          <Trash2 size={14} strokeWidth={1.5} />
                         </button>
                       )}
                     </div>
@@ -717,13 +715,13 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
             </div>
           ) : (
             <div className={styles.emptyState}>
-              <FiCalendar size={42} className={styles.emptyCalendarIcon} />
+              <Calendar size={36} strokeWidth={1.5} className={styles.emptyCalendarIcon} />
               <p>No slots scheduled for {selectedDateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" })}.</p>
               <button
                 className={styles.emptyStateAddBtn}
                 onClick={() => handleOpenAddModal(selectedDateObj)}
               >
-                <FiPlus size={16} /> Configure Availability for this Day
+                <Plus size={15} strokeWidth={1.5} /> Configure availability for this day
               </button>
             </div>
           )}
@@ -735,7 +733,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
             <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
               <div className={styles.modalHeader}>
                 <div>
-                  <h3 className={styles.modalTitle}>Manage Schedule Availability</h3>
+                  <h3 className={styles.modalTitle}>Manage schedule availability</h3>
                   <p className={styles.modalSubtitle}>
                     {modalTab === "recurring"
                       ? "Create weekly recurring or monthly availability"
@@ -746,7 +744,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                   className={styles.modalCloseBtn}
                   onClick={() => setIsEditModalOpen(false)}
                 >
-                  <FiX size={18} />
+                  <X size={18} strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -757,21 +755,21 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                   className={`${styles.modalTabBtn} ${modalTab === "single" ? styles.modalTabBtnActive : ""}`}
                   onClick={() => setModalTab("single")}
                 >
-                  <FiClock size={14} /> This Day Slots
+                  <Clock size={14} strokeWidth={1.5} /> This day slots
                 </button>
                 <button
                   type="button"
                   className={`${styles.modalTabBtn} ${modalTab === "generator" ? styles.modalTabBtnActive : ""}`}
                   onClick={() => setModalTab("generator")}
                 >
-                  <FiSettings size={14} /> Quick Slot Generator
+                  <Settings size={14} strokeWidth={1.5} /> Quick slot generator
                 </button>
                 <button
                   type="button"
                   className={`${styles.modalTabBtn} ${modalTab === "recurring" ? styles.modalTabBtnActive : ""}`}
                   onClick={() => setModalTab("recurring")}
                 >
-                  <FiRepeat size={14} /> Recurring Engine
+                  <Repeat size={14} strokeWidth={1.5} /> Recurring engine
                 </button>
               </div>
 
@@ -783,7 +781,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                   </p>
                   <div className={styles.genRow}>
                     <div className={styles.genField}>
-                      <label>Start Time</label>
+                      <label>Start time</label>
                       <input
                         type="time"
                         value={genStartTime}
@@ -791,7 +789,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                       />
                     </div>
                     <div className={styles.genField}>
-                      <label>End Time</label>
+                      <label>End time</label>
                       <input
                         type="time"
                         value={genEndTime}
@@ -817,7 +815,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                     className={styles.generateBtn}
                     onClick={handleGenerateSlots}
                   >
-                    ⚡ Generate Slots
+                    <Zap size={14} strokeWidth={1.5} /> Generate slots
                   </button>
                 </div>
               )}
@@ -831,20 +829,20 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                       className={`${styles.recurringTypeBtn} ${recurringType === "weekly" ? styles.recurringTypeBtnActive : ""}`}
                       onClick={() => setRecurringType("weekly")}
                     >
-                      <FiRepeat size={14} /> Weekly Recurring
+                      <Repeat size={14} strokeWidth={1.5} /> Weekly recurring
                     </button>
                     <button
                       type="button"
                       className={`${styles.recurringTypeBtn} ${recurringType === "monthly" ? styles.recurringTypeBtnActive : ""}`}
                       onClick={() => setRecurringType("monthly")}
                     >
-                      <FiGrid size={14} /> Monthly Calendar
+                      <LayoutGrid size={14} strokeWidth={1.5} /> Monthly calendar
                     </button>
                   </div>
 
                   {recurringType === "weekly" ? (
                     <div className={styles.recurringConfig}>
-                      <label className={styles.boxLabel}>Select Working Days:</label>
+                      <label className={styles.boxLabel}>Select working days:</label>
                       <div className={styles.dayPillRow}>
                         {WORKING_DAYS.map((day) => {
                           const active = weeklyDays.includes(day);
@@ -894,15 +892,15 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                         />
                       </div>
                       <div className={styles.durationRow}>
-                        <label className={styles.boxLabel}>Day Filter:</label>
+                        <label className={styles.boxLabel}>Day filter:</label>
                         <select
                           value={monthDayFilter}
                           onChange={(e) => setMonthDayFilter(e.target.value)}
                           className={styles.styledSelect}
                         >
-                          <option value="weekdays">Weekdays Only (Mon–Fri)</option>
-                          <option value="weekends">Weekends Only (Sat–Sun)</option>
-                          <option value="all">All Days in Month</option>
+                          <option value="weekdays">Weekdays only (Mon–Fri)</option>
+                          <option value="weekends">Weekends only (Sat–Sun)</option>
+                          <option value="all">All days in month</option>
                         </select>
                       </div>
                     </div>
@@ -915,14 +913,14 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                 <div className={styles.slotsEditorSection}>
                   <div className={styles.slotsEditorHeader}>
                     <span className={styles.slotsEditorTitle}>
-                      Configured Time Slots ({editSlots.length})
+                      Configured time slots ({editSlots.length})
                     </span>
                     <button
                       type="button"
                       className={styles.addSlotRowBtn}
                       onClick={handleAddSlotRow}
                     >
-                      <FiPlus size={14} /> Add Slot
+                      <Plus size={14} strokeWidth={1.5} /> Add slot
                     </button>
                   </div>
 
@@ -960,7 +958,7 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                             onClick={() => handleRemoveSlotRow(i)}
                             title="Remove slot"
                           >
-                            <FiX size={15} />
+                            <X size={15} strokeWidth={1.5} />
                           </button>
                         )}
                       </div>
@@ -982,9 +980,9 @@ export default function DoctorSchedule({ isProfileIncomplete = false }) {
                     disabled={savingSchedule}
                   >
                     {savingSchedule ? (
-                      <><FiLoader className={styles.spinner} /> Saving...</>
+                      <><Loader2 size={14} strokeWidth={1.5} className={styles.spinner} /> Saving…</>
                     ) : (
-                      <>Save Schedule</>
+                      <>Save schedule</>
                     )}
                   </button>
                 </div>

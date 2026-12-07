@@ -6,7 +6,6 @@ import {
 import Sidebar from "../../components/Sidebar/Sidebar";
 import { patientHistoryApi, prescriptionApi, getFullFileUrl } from "../../utils/api";
 import LongitudinalHealthIntelligence from "../../components/LongitudinalHealthIntelligence/LongitudinalHealthIntelligence";
-import { Sparkles } from "lucide-react";
 import styles from "./PatientHistory.module.css";
 
 export default function PatientHistory() {
@@ -58,20 +57,21 @@ export default function PatientHistory() {
       <Sidebar onLogout={() => {}} />
 
       <main className={styles.main}>
+        <div className={styles.contentWrapper}>
         {/* ── Header ── */}
         <div className={styles.header}>
           <div>
-            <h1 className={styles.title}>My Clinical History</h1>
+            <h1 className={styles.title}>Clinical history</h1>
             <p className={styles.subtitle}>
-              Your complete longitudinal medical record — consultations, prescriptions &amp; documents
+              Longitudinal medical record — consultations, prescriptions, and uploaded documents
             </p>
           </div>
           <div className={styles.statsRow}>
-            <StatChip icon={<Calendar size={14} />} label="Consultations"
+            <StatChip icon={<Calendar size={14} strokeWidth={1.5} />} label="Consultations"
               value={patientOverview?.totalConsultations ?? "—"} color="blue" />
-            <StatChip icon={<FileText size={14} />} label="Prescriptions"
+            <StatChip icon={<FileText size={14} strokeWidth={1.5} />} label="Prescriptions"
               value={patientOverview?.totalPrescriptions ?? "—"} color="green" />
-            <StatChip icon={<Pill size={14} />} label="Active Medicines"
+            <StatChip icon={<Pill size={14} strokeWidth={1.5} />} label="Active medicines"
               value={activeMeds.length} color="amber" />
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function PatientHistory() {
           <div className={styles.patientCard}>
             <div className={styles.patientCardRow}>
               <div className={styles.avatarCircle}>
-                <User size={24} />
+                <User size={20} strokeWidth={1.5} />
               </div>
               <div>
                 <div className={styles.patientName}>{patientOverview.name}</div>
@@ -94,12 +94,12 @@ export default function PatientHistory() {
             <div className={styles.patientAlerts}>
               {patientOverview.knownAllergies !== "None reported" && (
                 <div className={styles.alertChip}>
-                  <AlertCircle size={12} /> Allergies: {patientOverview.knownAllergies}
+                  <AlertCircle size={14} strokeWidth={1.5} /> Allergies: {patientOverview.knownAllergies}
                 </div>
               )}
               {patientOverview.existingConditions !== "None reported" && (
                 <div className={styles.conditionChip}>
-                  <Shield size={12} /> {patientOverview.existingConditions}
+                  <Shield size={14} strokeWidth={1.5} /> {patientOverview.existingConditions}
                 </div>
               )}
             </div>
@@ -109,11 +109,11 @@ export default function PatientHistory() {
         {/* ── Tabs ── */}
         <div className={styles.tabs}>
           {[
-            { id: "intelligence", label: "AI Health Intelligence & Trends", icon: <Sparkles size={14} /> },
-            { id: "timeline", label: "Timeline", icon: <Clock size={14} /> },
-            { id: "prescriptions", label: "Prescriptions", icon: <FileText size={14} /> },
-            { id: "medications", label: "Medications", icon: <Pill size={14} /> },
-            { id: "documents", label: "Documents", icon: <Activity size={14} /> },
+            { id: "intelligence", label: "Health intelligence & trends", icon: <Activity size={16} strokeWidth={1.5} /> },
+            { id: "timeline", label: "Timeline", icon: <Clock size={16} strokeWidth={1.5} /> },
+            { id: "prescriptions", label: "Prescriptions", icon: <FileText size={16} strokeWidth={1.5} /> },
+            { id: "medications", label: "Medications", icon: <Pill size={16} strokeWidth={1.5} /> },
+            { id: "documents", label: "Documents", icon: <ClipboardList size={16} strokeWidth={1.5} /> },
           ].map((t) => (
             <button
               key={t.id}
@@ -127,7 +127,7 @@ export default function PatientHistory() {
 
         {/* ── TAB: AI HEALTH INTELLIGENCE ── */}
         {activeTab === "intelligence" && (
-          <div style={{ padding: "8px 0" }}>
+          <div className={styles.intelligenceSection}>
             <LongitudinalHealthIntelligence
               patientId={patientId}
               patientName={patientOverview?.name}
@@ -179,7 +179,7 @@ export default function PatientHistory() {
             {activeMeds.length > 0 && (
               <>
                 <h3 className={styles.medGroupTitle}>
-                  <span className={styles.activeDot} /> Active Medications ({activeMeds.length})
+                  <span className={styles.activeDot} /> Active medications ({activeMeds.length})
                 </h3>
                 <div className={styles.medGrid}>
                   {activeMeds.map((med) => (
@@ -191,7 +191,7 @@ export default function PatientHistory() {
             {completedMeds.length > 0 && (
               <>
                 <h3 className={`${styles.medGroupTitle} ${styles.completedTitle}`}>
-                  Completed Medications ({completedMeds.length})
+                  Completed medications ({completedMeds.length})
                 </h3>
                 <div className={styles.medGrid}>
                   {completedMeds.map((med) => (
@@ -216,6 +216,7 @@ export default function PatientHistory() {
             )}
           </div>
         )}
+        </div>
       </main>
     </div>
   );
@@ -235,13 +236,13 @@ function StatChip({ icon, label, value, color }) {
 
 function TimelineEvent({ event }) {
   const iconMap = {
-    consultation: <Stethoscope size={16} />,
-    prescription: <Pill size={16} />,
-    document_upload: <FileText size={16} />,
+    consultation: <Stethoscope size={16} strokeWidth={1.5} />,
+    prescription: <Pill size={16} strokeWidth={1.5} />,
+    document_upload: <FileText size={16} strokeWidth={1.5} />,
   };
   return (
     <div className={styles.timelineEvent}>
-      <div className={styles.timelineIcon}>{iconMap[event.type] || <ClipboardList size={16} />}</div>
+      <div className={styles.timelineIcon}>{iconMap[event.type] || <ClipboardList size={16} strokeWidth={1.5} />}</div>
       <div className={styles.timelineBody}>
         <div className={styles.timelineTitle}>{event.title}</div>
         <div className={styles.timelineDate}>
@@ -255,7 +256,7 @@ function TimelineEvent({ event }) {
         {event.details?.pdfUrl && (
           <a href={getFullFileUrl(event.details.pdfUrl)} target="_blank" rel="noopener noreferrer"
             className={styles.pdfLink}>
-            <Download size={12} /> Download PDF
+            <Download size={14} strokeWidth={1.5} /> Download PDF
           </a>
         )}
       </div>
@@ -267,7 +268,7 @@ function PrescriptionCard({ rx, expanded, onToggle }) {
   const statusColorMap = { finalized: "green", draft: "amber", amended: "blue" };
   const badgeColor = statusColorMap[rx.status] || "green";
   return (
-    <div className={styles.rxCard}>
+    <div className={`${styles.rxCard} ${expanded ? styles.rxCardExpanded : ""}`}>
       <div className={styles.rxCardHeader} onClick={onToggle}>
         <div>
           <div className={styles.rxDiagnosis}>{rx.diagnosis || "Prescription"}</div>
@@ -287,11 +288,11 @@ function PrescriptionCard({ rx, expanded, onToggle }) {
             <a href={getFullFileUrl(rx.pdfUrl)} target="_blank" rel="noopener noreferrer"
               className={styles.pdfIconBtn} onClick={(e) => e.stopPropagation()}
               title="Download PDF">
-              <Download size={14} />
+              <Download size={14} strokeWidth={1.5} />
             </a>
           )}
           <span className={styles.expandIcon}>
-            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            {expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}
           </span>
         </div>
       </div>
@@ -312,7 +313,7 @@ function PrescriptionCard({ rx, expanded, onToggle }) {
           )}
           {rx.recommendedTests?.trim() && (
             <div className={styles.rxSection}>
-              <span className={styles.rxSectionLabel}>Recommended Tests</span>
+              <span className={styles.rxSectionLabel}>Recommended tests</span>
               <p>{rx.recommendedTests}</p>
             </div>
           )}
@@ -324,13 +325,13 @@ function PrescriptionCard({ rx, expanded, onToggle }) {
           )}
           {rx.followUpInstructions?.trim() && (
             <div className={styles.rxSection}>
-              <span className={styles.rxSectionLabel}>Follow-up Instructions</span>
+              <span className={styles.rxSectionLabel}>Follow-up instructions</span>
               <p>{rx.followUpInstructions}</p>
             </div>
           )}
           {rx.followUpRequired && (
             <div className={styles.rxSection}>
-              <span className={styles.rxSectionLabel}>Follow-up Required</span>
+              <span className={styles.rxSectionLabel}>Follow-up required</span>
               <p>In {rx.followUpDays || "?"} days</p>
             </div>
           )}
@@ -359,11 +360,11 @@ function PrescriptionCard({ rx, expanded, onToggle }) {
           ) : (
             <div className={styles.rxSection}>
               <span className={styles.rxSectionLabel}>Medicines</span>
-              <p style={{ color: "var(--text-muted, #888)", fontStyle: "italic" }}>No medicines listed in this prescription.</p>
+              <p className={styles.rxEmptyNote}>No medicines listed in this prescription</p>
             </div>
           )}
           {!rx.advice?.trim() && !rx.recommendedTests?.trim() && !rx.referralInfo?.trim() && !rx.followUpInstructions?.trim() && !rx.items?.length && (
-            <p style={{ color: "var(--text-muted, #888)", fontStyle: "italic", padding: "8px 0" }}>No additional details recorded for this prescription.</p>
+            <p className={styles.rxEmptyNote}>No additional details recorded for this prescription</p>
           )}
         </div>
       )}
@@ -394,9 +395,9 @@ function MedCard({ med, status }) {
 
 function MedStatusBadge({ status }) {
   const cfg = {
-    active: { icon: <CheckCircle size={10} />, cls: styles.badge_active, label: "Active" },
-    completed: { icon: <Clock size={10} />, cls: styles.badge_completed, label: "Completed" },
-    discontinued: { icon: <XCircle size={10} />, cls: styles.badge_discontinued, label: "Discontinued" },
+    active: { icon: <CheckCircle size={14} strokeWidth={1.5} />, cls: styles.badge_active, label: "Active" },
+    completed: { icon: <Clock size={14} strokeWidth={1.5} />, cls: styles.badge_completed, label: "Completed" },
+    discontinued: { icon: <XCircle size={14} strokeWidth={1.5} />, cls: styles.badge_discontinued, label: "Discontinued" },
   };
   const c = cfg[status] || cfg.completed;
   return (
@@ -409,7 +410,7 @@ function MedStatusBadge({ status }) {
 function DocumentCard({ doc }) {
   return (
     <div className={styles.docCard}>
-      <div className={styles.docIcon}><FileText size={20} /></div>
+      <div className={styles.docIcon}><FileText size={16} strokeWidth={1.5} /></div>
       <div className={styles.docBody}>
         <div className={styles.docTitle}>{doc.recordTitle || "Document"}</div>
         <div className={styles.docMeta}>
@@ -421,7 +422,7 @@ function DocumentCard({ doc }) {
           <a key={att.id} href={getFullFileUrl(att.fileUrl)} target="_blank" rel="noopener noreferrer"
             download
             className={styles.attLink}>
-            <Download size={12} /> {att.fileName}
+            <Download size={14} strokeWidth={1.5} /> {att.fileName}
           </a>
         ))}
       </div>
@@ -430,14 +431,14 @@ function DocumentCard({ doc }) {
 }
 
 function EmptyState({ text }) {
-  return <div className={styles.empty}><FileText size={36} /><p>{text}</p></div>;
+  return <div className={styles.empty}><FileText size={24} strokeWidth={1.5} /><p>{text}</p></div>;
 }
 
 function LoadingState() {
   return (
     <div className={styles.loading}>
       <div className={styles.spinner} />
-      <p>Loading clinical history…</p>
+      <p>Loading clinical history</p>
     </div>
   );
 }
@@ -445,7 +446,7 @@ function LoadingState() {
 function ErrorState({ message, onRetry }) {
   return (
     <div className={styles.error}>
-      <AlertCircle size={36} />
+      <AlertCircle size={24} strokeWidth={1.5} />
       <p>{message}</p>
       <button onClick={onRetry}>Retry</button>
     </div>

@@ -1,46 +1,63 @@
 /* ==========================================================================
    ProfileCompletion.module.css
-   Minimalist + Brutalist Clinical Profile Page
-   Clean design system variables, crisp borders, fully responsive
+   Clinical intake clipboard — neutral slate ramp + clinical teal (#0d7473)
    ========================================================================== */
 
 .pageLayout {
+  --pc-bg: #f8fafc;
+  --pc-surface: #ffffff;
+  --pc-subtle: #f1f5f9;
+  --pc-border: rgba(15, 23, 42, 0.08);
+  --pc-border-strong: rgba(15, 23, 42, 0.16);
+  --pc-text-primary: #0f172a;
+  --pc-text-secondary: #475569;
+  --pc-text-muted: #64748b;
+  --pc-accent: #0d7473;
+  --pc-accent-hover: #0a5c5b;
+  --pc-accent-tint: rgba(13, 116, 115, 0.08);
+  --pc-accent-border: rgba(13, 116, 115, 0.24);
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+
   min-height: 100vh;
   display: flex;
-  background: var(--bg);
+  background: var(--pc-bg);
   font-family: var(--font);
-  color: var(--text-primary);
+  color: var(--pc-text-primary);
 }
 
 .contentArea {
+  flex: 1;
   margin-left: var(--sidebar-width, 240px);
-  width: calc(100% - var(--sidebar-width, 240px));
   min-height: 100vh;
-  padding: var(--sp-8) var(--sp-8);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  padding: 32px;
   min-width: 0;
+}
+
+@media (max-width: 1280px) {
+  .contentArea {
+    margin-left: 220px;
+  }
 }
 
 @media (max-width: 1024px) {
   .contentArea {
     margin-left: 200px;
-    width: calc(100% - 200px);
+    padding: 24px 20px;
   }
 }
 
 @media (max-width: 768px) {
   .contentArea {
     margin-left: 0;
-    width: 100%;
-    padding: 64px var(--sp-4) var(--sp-6);
+    padding: 64px 16px 24px;
   }
 }
 
 .pageContainer {
   width: 100%;
-  max-width: 768px;
+  max-width: 1040px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
 }
@@ -53,26 +70,67 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: var(--sp-6);
-  padding-bottom: var(--sp-4);
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pc-border);
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  gap: 16px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
 }
 
 .header h1 {
-  margin: 0 0 4px 0;
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--text-primary);
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--pc-text-primary);
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .header p {
   margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pc-text-secondary);
   line-height: 1.5;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--pc-subtle);
+  color: var(--pc-text-secondary);
+  border: 1px solid var(--pc-border);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pc-text-muted);
+  flex-shrink: 0;
+}
+
+.statusComplete {
+  background: var(--pc-accent-tint);
+  color: var(--pc-accent);
+  border-color: var(--pc-accent-border);
+}
+
+.statusComplete .statusDot {
+  background: var(--pc-accent);
 }
 
 /* ==========================================================================
@@ -80,104 +138,153 @@
    ========================================================================== */
 
 .editButton {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border-strong);
+  color: var(--pc-text-primary);
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
   font-family: var(--font);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
 .editButton:hover {
-  background: var(--bg-subtle);
-  border-color: var(--border-strong);
+  background: var(--pc-subtle);
 }
 
 .cancelButton {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-weight: 600;
-  font-size: var(--text-xs);
+  height: 36px;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border-strong);
+  color: var(--pc-text-primary);
+  font-weight: 500;
+  font-size: 13px;
   font-family: var(--font);
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
-.cancelButton:hover {
-  background: var(--bg-subtle);
-  border-color: var(--border-strong);
+.cancelButton:hover:not(:disabled) {
+  background: var(--pc-subtle);
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .saveButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--slate-900);
-  background: var(--slate-900);
-  color: var(--white);
-  padding: 8px 18px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  gap: 8px;
+  height: 36px;
+  border: 1px solid var(--pc-accent);
+  background: var(--pc-accent);
+  color: var(--pc-surface);
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
   font-family: var(--font);
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease);
-  min-width: 100px;
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease), transform 150ms var(--pc-ease);
+  min-width: 120px;
 }
 
 .saveButton:hover:not(:disabled) {
-  background: var(--slate-800);
+  background: var(--pc-accent-hover);
+  border-color: var(--pc-accent-hover);
+}
+
+.saveButton:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .saveButton:disabled {
-  background: var(--slate-300);
-  border-color: var(--slate-300);
-  color: var(--slate-500);
+  background: var(--pc-subtle);
+  border-color: var(--pc-border);
+  color: var(--pc-text-muted);
   cursor: not-allowed;
 }
 
 /* ==========================================================================
-   FORM STRUCTURE
+   FORM STRUCTURE & SECTION CARDS
    ========================================================================== */
 
 .formContainer {
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  margin-bottom: var(--sp-6);
+  gap: 16px;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--pc-shadow-sm);
+  transition: border-color 150ms var(--pc-ease);
+}
+
+.sectionActive {
+  border-left: 2px solid var(--pc-accent);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pc-border);
+}
+
+.sectionIndex {
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-accent);
+  background: var(--pc-accent-tint);
+  border: 1px solid var(--pc-accent-border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.sectionIcon {
+  color: var(--pc-text-muted);
+  flex-shrink: 0;
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pc-text-primary);
+  letter-spacing: 0;
 }
 
 .divider {
   height: 1px;
-  background: var(--border);
-  margin: 0 0 var(--sp-6) 0;
+  background: var(--pc-border);
+  margin: 0;
 }
 
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
 @media (max-width: 640px) {
@@ -201,37 +308,41 @@
 }
 
 .inputGroup label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pc-text-secondary);
 }
 
 .inputGroup input,
 .inputGroup select,
 .inputGroup textarea {
   width: 100%;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  border: 1px solid var(--pc-border-strong);
+  background: var(--pc-surface);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--pc-text-primary);
   font-family: var(--font);
-  transition: border-color var(--duration-fast) var(--ease);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 150ms var(--pc-ease), background-color 150ms var(--pc-ease);
   outline: none;
+}
+
+.inputGroup input,
+.inputGroup select {
+  height: 40px;
 }
 
 .inputGroup input:focus,
 .inputGroup select:focus,
 .inputGroup textarea:focus {
-  border-color: var(--text-primary);
+  border-color: var(--pc-accent);
 }
 
 .inputGroup input::placeholder,
 .inputGroup textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--pc-text-muted);
 }
 
 .inputGroup textarea {
@@ -243,19 +354,19 @@
 .inputGroup input:disabled,
 .inputGroup select:disabled,
 .inputGroup textarea:disabled {
-  background: var(--bg-subtle);
-  color: var(--text-tertiary);
-  border-color: var(--border);
+  background: var(--pc-bg);
+  color: var(--pc-text-secondary);
+  border-color: var(--pc-border);
   cursor: not-allowed;
 }
 
 .inputGroup select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M8 9l4-4 4 4m0 6l-4 4-4-4'%3E%3C/path%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px;
-  padding-right: 32px;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
 }
 
 .inputGroup select:disabled {
@@ -266,8 +377,8 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-2);
+  gap: 12px;
+  padding-top: 8px;
 }
 
 /* ==========================================================================
@@ -284,23 +395,42 @@
 .spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--pc-border);
   border-radius: 50%;
-  border-top-color: var(--text-primary);
-  animation: spin 0.8s linear infinite;
+  border-top-color: var(--pc-accent);
+  animation: spin 0.7s linear infinite;
 }
 
 .buttonSpinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
-  border-top-color: var(--white);
-  animation: spin 0.8s linear infinite;
+  border-top-color: var(--pc-surface);
+  animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .section {
+    padding: 16px;
+  }
+
+  .submitRow {
+    width: 100%;
+  }
+
+  .cancelButton,
+  .saveButton {
+    flex: 1;
   }
 }

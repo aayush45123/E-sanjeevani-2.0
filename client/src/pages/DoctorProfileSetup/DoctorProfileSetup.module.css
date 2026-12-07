@@ -1,212 +1,368 @@
 /* ==========================================================================
    DoctorProfileSetup.module.css
-   Minimalist + Brutalist Clinical Profile Setup
-   Consistent design tokens, crisp 1px borders, fully responsive
+   Clinical intake clipboard — neutral slate ramp + clinical teal (#0d7473)
    ========================================================================== */
 
 .dashboardLayout {
-  display: flex;
+  --pc-bg: #f8fafc;
+  --pc-surface: #ffffff;
+  --pc-subtle: #f1f5f9;
+  --pc-border: rgba(15, 23, 42, 0.08);
+  --pc-border-strong: rgba(15, 23, 42, 0.16);
+  --pc-text-primary: #0f172a;
+  --pc-text-secondary: #475569;
+  --pc-text-muted: #64748b;
+  --pc-accent: #0d7473;
+  --pc-accent-hover: #0a5c5b;
+  --pc-accent-tint: rgba(13, 116, 115, 0.08);
+  --pc-accent-border: rgba(13, 116, 115, 0.24);
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+
   min-height: 100vh;
-  width: calc(100% - var(--sidebar-width, 240px));
-  margin-left: var(--sidebar-width, 240px);
-  background: var(--bg);
-  font-family: var(--font);
-  color: var(--text-primary);
-}
-
-@media (max-width: 1024px) {
-  .dashboardLayout {
-    width: calc(100% - 200px);
-    margin-left: 200px;
-  }
-}
-
-@media (max-width: 768px) {
-  .dashboardLayout {
-    width: 100%;
-    margin-left: 0;
-    padding-top: 56px;
-  }
+  display: flex;
+  background: var(--pc-bg);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--pc-text-primary);
 }
 
 .mainContent {
   flex: 1;
-  background: var(--bg);
-  overflow-y: auto;
+  margin-left: 240px;
+  min-height: 100vh;
+  padding: 32px;
   min-width: 0;
 }
 
-.wrapper {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: var(--sp-8) var(--sp-8);
-}
-
-@media (max-width: 640px) {
-  .wrapper {
-    padding: var(--sp-5) var(--sp-4);
+@media (max-width: 1280px) {
+  .mainContent {
+    margin-left: 220px;
   }
 }
 
-.title {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  margin: 0 0 4px;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
+@media (max-width: 1024px) {
+  .mainContent {
+    margin-left: 200px;
+    padding: 24px 20px;
+  }
 }
 
-.subtitle {
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
-  margin-bottom: var(--sp-6);
+@media (max-width: 768px) {
+  .mainContent {
+    margin-left: 0;
+    padding: 64px 16px 24px;
+  }
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ==========================================================================
-   FORM
+   HEADER
+   ========================================================================== */
+
+.header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pc-border);
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--pc-text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--pc-text-muted);
+  line-height: 1.5;
+}
+
+.completeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--pc-accent-tint);
+  border: 1px solid var(--pc-accent-border);
+  border-radius: 6px;
+  color: var(--pc-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   NUMBERED SECTION CARDS & FORM GRID
    ========================================================================== */
 
 .form {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--sp-6);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  box-shadow: var(--shadow-xs);
+  gap: 16px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--pc-shadow-sm);
+  transition: border-color 150ms var(--pc-ease);
+}
+
+.sectionActive {
+  border-left: 2px solid var(--pc-accent);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pc-border);
+}
+
+.sectionHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sectionIndex {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-accent);
+  background: var(--pc-accent-tint);
+  border: 1px solid var(--pc-accent-border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.sectionIcon {
+  color: var(--pc-text-muted);
+  flex-shrink: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pc-text-primary);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
   }
 }
 
 .formGroup {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .formGroup label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pc-text-secondary);
 }
 
 .formGroup input,
 .formGroup select,
 .formGroup textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  height: 40px;
+  border: 1px solid var(--pc-border-strong);
+  background: var(--pc-surface);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--pc-text-primary);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 150ms var(--pc-ease), background-color 150ms var(--pc-ease);
   outline: none;
-  font-family: var(--font);
-  transition: border-color var(--duration-fast) var(--ease);
-}
-
-.formGroup textarea {
-  min-height: 110px;
-  resize: vertical;
-  line-height: 1.5;
 }
 
 .formGroup input:focus,
 .formGroup select:focus,
 .formGroup textarea:focus {
-  border-color: var(--text-primary);
+  border-color: var(--pc-accent);
+}
+
+.formGroup input::placeholder,
+.formGroup textarea::placeholder {
+  color: var(--pc-text-muted);
+}
+
+.formGroup select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
 }
 
 /* ==========================================================================
-   CHECKBOX SECTION
+   CHECKBOX GROUPS & CLINIC LOCATION
    ========================================================================== */
 
-.checkboxSection {
+.checkboxGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 8px;
 }
 
-.checkboxSection h3 {
-  margin: 0;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
+.groupLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pc-text-secondary);
 }
 
-.checkboxGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-}
-
-.checkboxGrid label {
+.checkboxList {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
+  padding: 8px 12px;
+  background: var(--pc-bg);
+  border: 1px solid var(--pc-border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--pc-text-primary);
   cursor: pointer;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease);
+  transition: border-color 150ms var(--pc-ease), background-color 150ms var(--pc-ease);
 }
 
-.checkboxGrid label:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+.checkboxLabel:hover {
+  border-color: var(--pc-border-strong);
+  background: var(--pc-subtle);
 }
 
-.checkboxGrid input[type="checkbox"] {
+.checkboxLabel input[type="checkbox"] {
+  accent-color: var(--pc-accent);
   width: 15px;
   height: 15px;
   cursor: pointer;
-  accent-color: var(--slate-900);
+}
+
+.clinicDescription {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pc-text-muted);
+  line-height: 1.5;
+}
+
+.clinicSection {
+  display: flex;
+  align-items: center;
+}
+
+.clinicCheckboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pc-text-primary);
+  cursor: pointer;
+}
+
+.clinicCheckboxLabel input[type="checkbox"] {
+  accent-color: var(--pc-accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.clinicAddressWrapper {
+  padding-top: 8px;
 }
 
 /* ==========================================================================
-   BUTTONS
+   VIEW MODE
    ========================================================================== */
 
-.submitBtn {
-  height: 42px;
-  border: 1px solid var(--slate-900);
-  border-radius: var(--radius-sm);
-  background: var(--slate-900);
-  color: var(--white);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-family: var(--font);
+.viewModeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pc-border);
+  flex-wrap: wrap;
+}
+
+.viewValue {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pc-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.editBtn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--pc-border-strong);
+  border-radius: 8px;
+  background: var(--pc-surface);
+  color: var(--pc-text-primary);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
-.submitBtn:hover:not(:disabled) {
-  background: var(--slate-800);
-}
-
-.submitBtn:disabled {
-  background: var(--slate-300);
-  border-color: var(--slate-300);
-  cursor: not-allowed;
+.editBtn:hover {
+  background: var(--pc-subtle);
 }
 
 /* ==========================================================================
@@ -216,224 +372,162 @@
 .availabilitySection {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: 16px;
 }
 
 .availabilityInfo {
-  padding: 12px 16px;
-  background: var(--accent-light);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-sm);
-  color: var(--accent-dark);
-  font-size: var(--text-xs);
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border);
+  border-left: 2px solid var(--pc-accent);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.availabilityInfo p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pc-text-secondary);
   line-height: 1.5;
-  font-weight: 500;
-}
-
-.checkboxGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.checkboxGroup label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-}
-
-.checkboxList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
-}
-
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  background: var(--bg-card);
-  cursor: pointer;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  transition: all var(--duration-fast) var(--ease);
-}
-
-.checkboxLabel input[type="checkbox"] {
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-  accent-color: var(--slate-900);
-}
-
-.checkboxLabel:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--text-primary);
-}
-
-.buttonGroup {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: var(--sp-4);
-}
-
-.cancelBtn,
-.skipBtn,
-.removeSlotBtn {
-  padding: 9px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-family: var(--font);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
-}
-
-.cancelBtn:hover,
-.skipBtn:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--text-primary);
 }
 
 .slotsContainer {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-subtle);
-  padding: var(--sp-4);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-}
-
-.slotsContainer label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
 }
 
 .slotRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .slotRow input {
   flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  background: var(--bg-card);
-  font-size: var(--text-xs);
-  color: var(--text-primary);
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--pc-border-strong);
+  border-radius: 8px;
+  background: var(--pc-surface);
+  font-size: 14px;
+  color: var(--pc-text-primary);
+  font-variant-numeric: tabular-nums;
   outline: none;
-  font-family: var(--font);
+  transition: border-color 150ms var(--pc-ease);
 }
 
 .slotRow input:focus {
-  border-color: var(--text-primary);
+  border-color: var(--pc-accent);
 }
 
 .separator {
-  color: var(--text-muted);
-  font-weight: bold;
+  color: var(--pc-text-muted);
+  font-weight: 500;
 }
 
 .removeSlotBtn {
-  padding: 6px 10px;
-  min-width: 32px;
-  color: var(--danger-text);
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(185, 28, 28, 0.24);
+  background: #fef2f2;
+  color: #b91c1c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
 .removeSlotBtn:hover {
-  background: var(--danger);
-  color: var(--white);
+  background: #fee2e2;
+  border-color: #b91c1c;
 }
 
 .addSlotBtn {
-  padding: 8px 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-family: var(--font);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px dashed var(--pc-accent-border);
+  border-radius: 8px;
+  background: var(--pc-accent-tint);
+  color: var(--pc-accent);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease);
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
 .addSlotBtn:hover {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-  background: var(--bg-card);
+  background: rgba(13, 116, 115, 0.14);
+  border-color: var(--pc-accent);
 }
 
-.completeBadge {
+/* ==========================================================================
+   BUTTONS & ACTIONS
+   ========================================================================== */
+
+.buttonGroup {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
-  border-radius: var(--radius-xs);
-  color: var(--success-text);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.header {
-  margin-bottom: var(--sp-6);
-}
-
-.headerTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 12px;
+  padding-top: 8px;
   flex-wrap: wrap;
 }
 
-.viewMode {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.editBtn {
-  padding: 9px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-family: var(--font);
+.cancelBtn,
+.skipBtn {
+  height: 40px;
+  padding: 0 16px;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border-strong);
+  color: var(--pc-text-primary);
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: 8px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all var(--duration-fast) var(--ease);
-  width: fit-content;
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease);
 }
 
-.editBtn:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
+.cancelBtn:hover,
+.skipBtn:hover {
+  background: var(--pc-subtle);
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--pc-accent);
+  background: var(--pc-accent);
+  color: var(--pc-surface);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms var(--pc-ease), border-color 150ms var(--pc-ease), transform 150ms var(--pc-ease);
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--pc-accent-hover);
+  border-color: var(--pc-accent-hover);
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.submitBtn:disabled {
+  background: var(--pc-subtle);
+  border-color: var(--pc-border);
+  color: var(--pc-text-muted);
+  cursor: not-allowed;
 }

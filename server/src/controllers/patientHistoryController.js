@@ -325,10 +325,30 @@ export const regeneratePatientHealthSummary = async (req, res) => {
   try {
     let { patientId } = req.params;
     const { currentComplaint } = req.body;
-    const { id: requesterId } = req.user;
+    const { id: requesterId, role } = req.user;
 
     if (!patientId || patientId === "null" || patientId === "undefined" || patientId === "me") {
       patientId = requesterId;
+    }
+
+    if (role === "patient" && requesterId !== patientId) {
+      return res.status(403).json({
+        success: false,
+        message: "You may only regenerate your own health summary",
+      });
+    }
+
+    if (role === "doctor") {
+      const hasRelationship = await PatientHistoryService.verifyDoctorPatientRelationship(
+        requesterId,
+        patientId
+      );
+      if (!hasRelationship) {
+        return res.status(403).json({
+          success: false,
+          message: "No consultation relationship found with this patient",
+        });
+      }
     }
 
     const intelligence = await LongitudinalIntelligenceService.getLongitudinalIntelligence(
