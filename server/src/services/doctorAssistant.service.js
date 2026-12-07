@@ -103,6 +103,7 @@ export class DoctorAssistantService {
     const patientName = data.patientBasicInfo?.name || "Patient";
     const doctorName = data.consultationDetails?.doctor?.name || "Doctor";
     const profile = data.patientProfile || {};
+    const history = data.patientHistory || {};
     const overview = history.patientOverview || {};
     const consultation = data.consultationDetails || {};
     const triage = data.latestAITriage || {};

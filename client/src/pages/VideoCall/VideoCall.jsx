@@ -1819,6 +1819,7 @@ export default function VideoCall() {
                           ""
                         }
                         initialData={doctorAssistantData?.longitudinalIntelligence}
+                        hideVitals={true}
                       />
                     )}
                   </div>

@@ -58,6 +58,7 @@ export default function LongitudinalHealthIntelligence({
   consultationId = null,
   currentComplaint = "",
   initialData = null,
+  hideVitals = false,
 }) {
   const [data, setData] = useState(initialData);
   const [loading, setLoading] = useState(!initialData && Boolean(patientId));
@@ -220,22 +221,26 @@ export default function LongitudinalHealthIntelligence({
             Longitudinal health overview
           </h3>
           <p className={styles.sectionSubtitle}>
-            Recurring symptoms, vital trajectories, and worsening thresholds.
+            {hideVitals
+              ? "Recurring symptoms and longitudinal clinical intelligence."
+              : "Recurring symptoms, vital trajectories, and worsening thresholds."}
           </p>
         </div>
 
         <div className={styles.actionBtnGroup}>
-          <button
-            type="button"
-            className={styles.logVitalsBtn}
-            onClick={() => {
-              setVitalError("");
-              setShowLogModal(true);
-            }}
-            title="Record current consultation vitals"
-          >
-            <PlusCircle size={15} strokeWidth={1.5} /> Log vitals
-          </button>
+          {!hideVitals && (
+            <button
+              type="button"
+              className={styles.logVitalsBtn}
+              onClick={() => {
+                setVitalError("");
+                setShowLogModal(true);
+              }}
+              title="Record current consultation vitals"
+            >
+              <PlusCircle size={15} strokeWidth={1.5} /> Log vitals
+            </button>
+          )}
           <button
             type="button"
             className={styles.regenerateBtn}
@@ -346,7 +351,7 @@ export default function LongitudinalHealthIntelligence({
         </div>
 
         {/* Worsening Parameter Alerts in Summary */}
-        {worseningTrends.length > 0 && (
+        {!hideVitals && worseningTrends.length > 0 && (
           <div className={styles.worseningAlertList}>
             <div className={styles.worseningHeader}>
               <TrendingDown size={15} strokeWidth={1.5} /> Deteriorating trends ({worseningTrends.length})
@@ -379,6 +384,7 @@ export default function LongitudinalHealthIntelligence({
       </div>
 
       {/* ── 3. TIME-SERIES HEALTH PARAMETER VISUALIZATIONS (RECHARTS) ── */}
+      {!hideVitals && (
       <div className={styles.chartSectionCard}>
         <div className={styles.chartSectionHeader}>
           <div>
@@ -606,8 +612,10 @@ export default function LongitudinalHealthIntelligence({
           </div>
         )}
       </div>
+      )}
 
       {/* ── 4. COMPARATIVE HEALTH PARAMETERS MATRIX ── */}
+      {!hideVitals && (
       <div className={styles.matrixCard}>
         <div className={styles.matrixHeader}>
           <h4><Sliders size={16} strokeWidth={1.5} /> Comparative parameter matrix</h4>
@@ -675,9 +683,10 @@ export default function LongitudinalHealthIntelligence({
           <p className={styles.mutedText}>No comparative vital data available yet.</p>
         )}
       </div>
+      )}
 
       {/* ── 5. QUICK VITALS LOGGING MODAL ── */}
-      {showLogModal && (
+      {!hideVitals && showLogModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLogModal(false)}>
           <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
