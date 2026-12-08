@@ -228,6 +228,20 @@ export default function VideoCall() {
   const dataChannelRef = useRef(null);
   // Buffer ICE candidates that arrive before setRemoteDescription
   const iceCandidateQueueRef = useRef([]);
+  const iceServersRef = useRef([
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:global.stun.twilio.com:3478" },
+    {
+      urls: [
+        "turn:openrelay.metered.ca:80",
+        "turn:openrelay.metered.ca:443",
+        "turn:openrelay.metered.ca:443?transport=tcp",
+      ],
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+  ]);
 
   // Mic/camera toggles
   const [isMuted, setIsMuted] = useState(false);
@@ -293,14 +307,8 @@ export default function VideoCall() {
   const createPeerConnection = useCallback(() => {
     console.log("[WebRTC] Creating new RTCPeerConnection");
     const peer = new RTCPeerConnection({
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" },
-        { urls: "stun:stun2.l.google.com:19302" },
-        { urls: "stun:stun3.l.google.com:19302" },
-        { urls: "stun:stun4.l.google.com:19302" },
-        { urls: "stun:global.stun.twilio.com:3478" },
-      ],
+      iceServers: iceServersRef.current,
+      iceCandidatePoolSize: 10,
     });
 
     peer.onicecandidate = (event) => {
@@ -323,13 +331,6 @@ export default function VideoCall() {
       const updatedStream = new MediaStream(baseStream.getTracks());
       remoteStreamRef.current = updatedStream;
       setRemoteStream(updatedStream);
-
-      if (remoteVideo.current) {
-        remoteVideo.current.srcObject = updatedStream;
-        remoteVideo.current.play?.().catch((err) =>
-          console.warn("[WebRTC] remoteVideo play:", err),
-        );
-      }
 
       if (event.track?.kind === "video") {
         setRemoteVideoEnabled(event.track.enabled);
@@ -574,6 +575,14 @@ export default function VideoCall() {
     NotificationService.requestPermission().catch((err) =>
       console.error("Notification permission error:", err),
     );
+    apiClient
+      .get("/consultations/ice-servers")
+      .then((res) => {
+        if (Array.isArray(res.data?.iceServers) && res.data.iceServers.length > 0) {
+          iceServersRef.current = res.data.iceServers;
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {

@@ -12,6 +12,7 @@ import {
   getDoctorsNearMe,
   markUserJoined,
   getConsultationById,
+  getIceServers,
 } from "../controllers/consultationController.js";
 import { validate } from "../validators/validation.middleware.js";
 import {
@@ -41,6 +42,9 @@ router.get("/doctor-slots", validate(getDoctorAvailableSlotsSchema), getDoctorAv
 
 // Doctor dashboard
 router.get("/doctor-dashboard", getDoctorConsultations);
+
+// WebRTC ICE/TURN config
+router.get("/ice-servers", getIceServers);
 
 // Status and notes update
 router.get("/:consultationId", getConsultationById);
