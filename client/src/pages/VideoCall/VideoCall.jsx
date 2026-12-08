@@ -228,6 +228,7 @@ export default function VideoCall() {
   const dataChannelRef = useRef(null);
   // Buffer ICE candidates that arrive before setRemoteDescription
   const iceCandidateQueueRef = useRef([]);
+  const isInitiatorRef = useRef(false);
   const iceServersRef = useRef([
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
@@ -237,6 +238,7 @@ export default function VideoCall() {
         "turn:openrelay.metered.ca:80",
         "turn:openrelay.metered.ca:443",
         "turn:openrelay.metered.ca:443?transport=tcp",
+        "turns:openrelay.metered.ca:443?transport=tcp",
       ],
       username: "openrelayproject",
       credential: "openrelayproject",
@@ -313,6 +315,7 @@ export default function VideoCall() {
 
     peer.onicecandidate = (event) => {
       if (event.candidate) {
+        console.log(`[ICE] Gathered candidate (${event.candidate.type || "unknown"})`);
         socketRef.current?.emit("ice-candidate", {
           consultationId,
           candidate: event.candidate,
@@ -342,13 +345,26 @@ export default function VideoCall() {
       startTimer();
     };
 
-    peer.oniceconnectionstatechange = () => {
+    peer.oniceconnectionstatechange = async () => {
       console.log("[WebRTC] ICE connection state:", peer.iceConnectionState);
       if (
         peer.iceConnectionState === "connected" ||
         peer.iceConnectionState === "completed"
       ) {
         setCallStatus("active");
+      } else if (peer.iceConnectionState === "failed" && isInitiatorRef.current) {
+        try {
+          console.log("[WebRTC] ICE failed — attempting ICE restart...");
+          const offer = await peer.createOffer({ iceRestart: true });
+          await peer.setLocalDescription(offer);
+          socketRef.current?.emit("call-user", {
+            consultationId,
+            signalData: offer,
+            from: socketRef.current.id,
+          });
+        } catch (restartErr) {
+          console.warn("[WebRTC] ICE restart failed:", restartErr);
+        }
       }
     };
 
@@ -695,8 +711,12 @@ export default function VideoCall() {
           setUsersInRoom(usersInRoom || 2);
           loadChatHistory();
 
-          if (!shouldInitiate) return;
+          if (!shouldInitiate) {
+            isInitiatorRef.current = false;
+            return;
+          }
 
+          isInitiatorRef.current = true;
           const peer = createPeerConnection();
 
           const channel = peer.createDataChannel("chat");
