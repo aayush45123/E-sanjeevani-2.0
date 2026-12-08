@@ -224,6 +224,7 @@ export default function VideoCall() {
   const socketRef = useRef(null);
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
+  const remoteStreamRef = useRef(null);
   const dataChannelRef = useRef(null);
   // Buffer ICE candidates that arrive before setRemoteDescription
   const iceCandidateQueueRef = useRef([]);
@@ -312,26 +313,41 @@ export default function VideoCall() {
     };
 
     peer.ontrack = (event) => {
-      console.log("[WebRTC] Remote stream track received:", event.streams);
-      if (event.streams && event.streams[0]) {
-        const stream = event.streams[0];
-        setRemoteStream(stream);
-        if (remoteVideo.current) {
-          remoteVideo.current.srcObject = stream;
-        }
-        const hasVideo =
-          stream.getVideoTracks().length > 0 &&
-          stream.getVideoTracks().some((t) => t.enabled);
-        setRemoteVideoEnabled(hasVideo);
+      console.log("[WebRTC] Remote stream track received:", event.track?.kind, event.streams);
+      const baseStream = event.streams?.[0] || remoteStreamRef.current || new MediaStream();
+      if (event.track && !baseStream.getTracks().some((t) => t.id === event.track.id)) {
+        baseStream.addTrack(event.track);
+      }
 
-        stream.getVideoTracks().forEach((track) => {
-          track.onmute = () => setRemoteVideoEnabled(false);
-          track.onunmute = () => setRemoteVideoEnabled(true);
-          track.onended = () => setRemoteVideoEnabled(false);
-        });
+      // Create a new MediaStream reference so React & <video> always re-bind when video track arrives after audio
+      const updatedStream = new MediaStream(baseStream.getTracks());
+      remoteStreamRef.current = updatedStream;
+      setRemoteStream(updatedStream);
 
+      if (remoteVideo.current) {
+        remoteVideo.current.srcObject = updatedStream;
+        remoteVideo.current.play?.().catch((err) =>
+          console.warn("[WebRTC] remoteVideo play:", err),
+        );
+      }
+
+      if (event.track?.kind === "video") {
+        setRemoteVideoEnabled(event.track.enabled);
+        event.track.onended = () => setRemoteVideoEnabled(false);
+        event.track.onunmute = () => setRemoteVideoEnabled(true);
+      }
+
+      setCallStatus("active");
+      startTimer();
+    };
+
+    peer.oniceconnectionstatechange = () => {
+      console.log("[WebRTC] ICE connection state:", peer.iceConnectionState);
+      if (
+        peer.iceConnectionState === "connected" ||
+        peer.iceConnectionState === "completed"
+      ) {
         setCallStatus("active");
-        startTimer();
       }
     };
 
@@ -358,12 +374,6 @@ export default function VideoCall() {
     peerRef.current = peer;
     return peer;
   }, [consultationId, isCameraOff]);
-
-  useEffect(() => {
-    if (remoteStream && remoteVideo.current) {
-      remoteVideo.current.srcObject = remoteStream;
-    }
-  }, [remoteStream, callStatus]);
 
   /*
   =============================================
